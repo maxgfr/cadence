@@ -88,10 +88,8 @@ describe('sessions in progress', () => {
     expect(after.programRef).toEqual(ref(0))
     expect(after.startedAt).toBe(now.toISOString())
     expect(after.entries.map((e) => e.id)).toEqual([planned.id, added.id])
-    expect(after.entries[0]?.sets).toEqual([
-      { done: false, reps: 5, weight: 100 },
-      { done: false, reps: 5, weight: 100 },
-    ])
+    // Last time beats the plan's two sets: one set of 100 kg for 5.
+    expect(after.entries[0]?.sets).toEqual([{ done: false, reps: 5, weight: 100 }])
     expect(after.entries[1]?.sets).toEqual([{ done: false }])
     expect(started.entries[0]?.sets[0]?.done).toBe(true)
   })
@@ -185,19 +183,66 @@ describe('what was done last time', () => {
 describe('starting from last time', () => {
   const last = { date: '2026-11-05', sets: [set({ weight: 60, reps: 5 }), set({ weight: 62.5, reps: 4 })] }
 
-  test('the load lifted last time comes first, set by set, over the load of the plan; reps stay the plan’s', () => {
+  test('last time comes back whole over the plan: its count of sets, and each set’s reps and load', () => {
     const sets = plannedSets(block({ intensity: { kind: 'kg', value: 100 } }), squat, undefined, last)
-    expect(sets.map((s) => s.weight)).toEqual([60, 62.5, 62.5])
-    expect(sets.map((s) => s.reps)).toEqual([5, 5, 5])
-    expect(sets.every((s) => !s.done)).toBe(true)
+    expect(sets).toEqual([
+      { done: false, reps: 5, weight: 60 },
+      { done: false, reps: 4, weight: 62.5 },
+    ])
     const pct = plannedSets(block({ intensity: { kind: 'pct1rm', value: 80 } }), squat, 200, last)
-    expect(pct[0]?.weight).toBe(60)
+    expect(pct.map((s) => s.weight)).toEqual([60, 62.5])
+    const more = {
+      date: 'x',
+      sets: [
+        set({ weight: 60, reps: 8 }),
+        set({ weight: 60, reps: 8 }),
+        set({ weight: 60, reps: 6 }),
+        set({ weight: 55, reps: 6 }),
+      ],
+    }
+    expect(plannedSets(block(), squat, undefined, more).map((s) => [s.reps, s.weight])).toEqual([
+      [8, 60],
+      [8, 60],
+      [6, 60],
+      [6, 55],
+    ])
+  })
+
+  test('a set of last time that left out its reps or load takes the plan’s', () => {
+    const gaps = { date: 'x', sets: [set({ reps: 6 }), set({ weight: 70 })] }
+    expect(plannedSets(block({ intensity: { kind: 'kg', value: 100 } }), squat, undefined, gaps)).toEqual([
+      { done: false, reps: 6, weight: 100 },
+      { done: false, reps: 5, weight: 70 },
+    ])
+  })
+
+  test('an RPE target stays on the sets taken from last time', () => {
+    const sets = plannedSets(block({ intensity: { kind: 'rpe', value: 8 } }), squat, undefined, last)
+    expect(sets.map((s) => [s.reps, s.weight, s.rpe])).toEqual([
+      [5, 60, 8],
+      [4, 62.5, 8],
+    ])
+  })
+
+  test('a time is a result to beat: a timed block keeps its plan whatever was done', () => {
+    const timed: Block = { id: 'b', exerciseId: plank.id, sets: 3, duration: 45 }
+    const held = { date: 'x', sets: [set({ time: 90 })] }
+    expect(plannedSets(timed, plank, undefined, held)).toEqual([
+      { done: false, time: 45 },
+      { done: false, time: 45 },
+      { done: false, time: 45 },
+    ])
   })
 
   test('with no history the plan still fills it', () => {
     const sets = plannedSets(block({ intensity: { kind: 'pct1rm', value: 80 } }), squat, 200)
-    expect(sets[0]?.weight).toBe(160)
+    expect(sets.map((s) => [s.reps, s.weight])).toEqual([
+      [5, 160],
+      [5, 160],
+      [5, 160],
+    ])
     expect(plannedSets(block(), squat, undefined)[0]?.weight).toBeUndefined()
+    expect(plannedSets(block(), squat, undefined, { date: 'x', sets: [] })).toHaveLength(3)
   })
 
   test('sessionFromDay asks for last time per exercise and names its day', () => {

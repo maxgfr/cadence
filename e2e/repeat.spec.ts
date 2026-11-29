@@ -31,6 +31,10 @@ test('a session done this week can be done again, starting from what was lifted'
 
   await expect(page.getByLabel('Back squat, set 1, kg')).toHaveValue('82.5')
   await expect(page.getByText(/Last time .*1×5 · 82\.5.kg/).first()).toBeVisible()
+  // Last time comes back whole, its one set rather than the plan's; the plan stays beside it as the reference.
+  const squat = page.getByRole('article', { name: 'Back squat' })
+  await expect(squat.getByLabel(/^Back squat, set \d+, kg$/)).toHaveCount(1)
+  await expect(squat.getByText(/^Plan 3×5/)).toBeVisible()
   // An exercise with no history says nothing.
   await expect(page.getByRole('article', { name: 'Bench press' }).getByText(/Last time/)).toHaveCount(0)
 
