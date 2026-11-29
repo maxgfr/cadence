@@ -38,6 +38,9 @@ test is fixed in the code. A release step rejected by GitHub with no change on o
   example data: stable `preset-*` ids, written through `app/data.tsx`, and an exercise or discipline they already have
   (under any language's name) is reused, not duplicated. New exercise and machine names follow
   `settings.exerciseLanguage` (English by default), for presets and AI alike; a preset's other text follows the interface.
+  Preset programs follow the code: built with stable ids (week, day and block by position), rebuilt on load
+  (`core/presets/refresh.ts`, idempotent, never re-adding one deleted), read-only in the interface and changed only
+  through a customized copy of the athlete's own (the coach's changes too).
 - AI is optional and never writes data: every AI result is a draft the user edits and saves. Keys and the endpoint live
   in `llm-connect`'s `sealedStore` (database `cadence-sealed`), encrypted at rest, never in clear text, and never appear in exports; a sync always sends them (user request: sync everything),
   sealed with the pairing key, and the most recently saved (`savedAt`) win on both devices. The Anthropic browser header goes to Anthropic's own host only.

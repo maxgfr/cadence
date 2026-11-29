@@ -1,4 +1,4 @@
-import { Copy, Play, Plus, Trash2 } from 'lucide-react'
+import { Copy, Pencil, Play, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'wouter'
 import { useStartSession } from '../../app/actions.ts'
@@ -18,6 +18,7 @@ import {
   restartProgram,
 } from '../../core/model/program.ts'
 import type { Block, Day, Program } from '../../core/model/schemas.ts'
+import { customizeProgram, isPresetProgram } from '../../core/presets/refresh.ts'
 import { Button, buttonClass } from '../../ui/components/Button.tsx'
 import { EmptyState } from '../../ui/components/EmptyState.tsx'
 import { Field } from '../../ui/components/Field.tsx'
@@ -89,6 +90,8 @@ function ProgramForm({ initial, draft, saved }: { initial: Program; draft?: Prog
   const [adding, setAdding] = useState<number | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const advanced = data.settings.mode === 'advanced'
+  // A preset program follows the code: shown as it is, changed only on a copy of their own.
+  const locked = saved && isPresetProgram(program)
   const week = program.weeks[weekIndex] ?? program.weeks[0]
   const set = isSessionSet(program)
   // A set's items are sessions, a plan's are days.
@@ -109,9 +112,11 @@ function ProgramForm({ initial, draft, saved }: { initial: Program; draft?: Prog
     .join(' | ')
   useCoachScreen({
     where: [
-      saved
-        ? `editing their program "${program.name}" (id ${program.id})`
-        : `looking at a program draft, "${program.name}", not saved yet`,
+      locked
+        ? `looking at the ready-made program "${program.name}" (id ${program.id}), read-only: a change to it is made on a copy of their own`
+        : saved
+          ? `editing their program "${program.name}" (id ${program.id})`
+          : `looking at a program draft, "${program.name}", not saved yet`,
       `${set ? 'its sessions' : `week ${weekIndex + 1} of ${program.weeks.length}`}: ${shown || 'empty'}`,
     ].join('; '),
     starters: [
@@ -155,6 +160,13 @@ function ProgramForm({ initial, draft, saved }: { initial: Program; draft?: Prog
     toast(saved ? m.programSaved : m.namedSaved(final.name))
   }
 
+  async function customize() {
+    const copy = customizeProgram(program, newId(), m.copyOf(program.name))
+    await data.put('programs', copy)
+    navigate(`/programs/${copy.id}`)
+    toast(m.customized)
+  }
+
   return (
     <Screen
       title={program.name || t.common.program}
@@ -179,40 +191,59 @@ function ProgramForm({ initial, draft, saved }: { initial: Program; draft?: Prog
         </div>
       )}
 
-      <div className={styles.meta}>
-        <Field
-          label={t.common.name}
-          value={program.name}
-          maxLength={80}
-          onChange={(e) => change((p) => ({ ...p, name: e.target.value }))}
-        />
-        <TextArea
-          label={m.goal}
-          rows={2}
-          value={program.goal}
-          maxLength={300}
-          onChange={(e) => change((p) => ({ ...p, goal: e.target.value }))}
-        />
-        <Segmented
-          label={m.structure}
-          options={[
-            { value: 'sessions', label: m.setOfSessions },
-            { value: 'weeks', label: m.weekByWeek },
-          ]}
-          value={set ? 'sessions' : 'weeks'}
-          onChange={(v) => {
-            change(({ layout: _old, ...p }) => (v === 'sessions' ? { ...p, layout: 'sessions' } : p))
-            setWeekIndex(0)
-          }}
-        />
-        <p className={styles.muted}>
-          {set
-            ? `${m.sessionsHelp}${
-                program.weeks.length > 1 ? ` ${m.onlyFirstWeekKept(program.weeks[0]?.name || m.firstWeek)}` : ''
-              }`
-            : m.weeksHelp}
-        </p>
-      </div>
+      {locked && (
+        <div className={styles.notice} role="note">
+          <p>{m.presetHint}</p>
+          <div className={styles.noticeActions}>
+            <Button
+              variant="secondary"
+              icon={<Pencil size={18} strokeWidth={1.75} aria-hidden="true" />}
+              onClick={customize}
+            >
+              {m.customize}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {locked ? (
+        program.goal && <p className={styles.goalText}>{program.goal}</p>
+      ) : (
+        <div className={styles.meta}>
+          <Field
+            label={t.common.name}
+            value={program.name}
+            maxLength={80}
+            onChange={(e) => change((p) => ({ ...p, name: e.target.value }))}
+          />
+          <TextArea
+            label={m.goal}
+            rows={2}
+            value={program.goal}
+            maxLength={300}
+            onChange={(e) => change((p) => ({ ...p, goal: e.target.value }))}
+          />
+          <Segmented
+            label={m.structure}
+            options={[
+              { value: 'sessions', label: m.setOfSessions },
+              { value: 'weeks', label: m.weekByWeek },
+            ]}
+            value={set ? 'sessions' : 'weeks'}
+            onChange={(v) => {
+              change(({ layout: _old, ...p }) => (v === 'sessions' ? { ...p, layout: 'sessions' } : p))
+              setWeekIndex(0)
+            }}
+          />
+          <p className={styles.muted}>
+            {set
+              ? `${m.sessionsHelp}${
+                  program.weeks.length > 1 ? ` ${m.onlyFirstWeekKept(program.weeks[0]?.name || m.firstWeek)}` : ''
+                }`
+              : m.weeksHelp}
+          </p>
+        </div>
+      )}
 
       {!set && (
         <section aria-label={m.weeksLabel}>
@@ -229,27 +260,29 @@ function ProgramForm({ initial, draft, saved }: { initial: Program; draft?: Prog
                 </button>
               </li>
             ))}
-            <li>
-              <button
-                type="button"
-                className={`${styles.weekChip} ${styles.addChip}`}
-                onClick={() => {
-                  const last = program.weeks[program.weeks.length - 1]
-                  change((p) => ({
-                    ...p,
-                    weeks: [
-                      ...p.weeks,
-                      last
-                        ? { ...cloneWeek(last), name: t.programs.weekN(p.weeks.length + 1) }
-                        : { id: newId(), name: t.programs.weekN(p.weeks.length + 1), days: [] },
-                    ],
-                  }))
-                  setWeekIndex(program.weeks.length)
-                }}
-              >
-                {m.addWeek}
-              </button>
-            </li>
+            {!locked && (
+              <li>
+                <button
+                  type="button"
+                  className={`${styles.weekChip} ${styles.addChip}`}
+                  onClick={() => {
+                    const last = program.weeks[program.weeks.length - 1]
+                    change((p) => ({
+                      ...p,
+                      weeks: [
+                        ...p.weeks,
+                        last
+                          ? { ...cloneWeek(last), name: t.programs.weekN(p.weeks.length + 1) }
+                          : { id: newId(), name: t.programs.weekN(p.weeks.length + 1), days: [] },
+                      ],
+                    }))
+                    setWeekIndex(program.weeks.length)
+                  }}
+                >
+                  {m.addWeek}
+                </button>
+              </li>
+            )}
           </ul>
         </section>
       )}
@@ -259,7 +292,7 @@ function ProgramForm({ initial, draft, saved }: { initial: Program; draft?: Prog
           aria-label={set ? m.sessionsLabel : week.name || t.programs.weekN(weekIndex + 1)}
           className={styles.meta}
         >
-          {!set && (
+          {!set && !locked && (
             <div className={styles.weekBar}>
               <Field
                 label={m.weekName}
@@ -309,62 +342,80 @@ function ProgramForm({ initial, draft, saved }: { initial: Program; draft?: Prog
           <ol className={styles.days}>
             {week.days.map((day, d) => (
               <li key={day.id} className={styles.day}>
-                <div className={styles.dayFields}>
-                  <Field
-                    label={unitN(d + 1)}
-                    value={day.name}
-                    maxLength={60}
-                    onChange={(e) => changeDay(d, (x) => ({ ...x, name: e.target.value }))}
-                  />
-                  <SelectField
-                    label={t.common.discipline}
-                    value={day.disciplineId ?? ''}
-                    options={[
-                      { value: '', label: m.noDiscipline },
-                      ...data.disciplines.map((x) => ({ value: x.id, label: x.name })),
-                      ...(draft?.newDisciplines ?? []).map((x) => ({ value: x.id, label: m.newDiscipline(x.name) })),
-                    ]}
-                    onChange={(e) =>
-                      changeDay(d, ({ disciplineId: _old, ...x }) =>
-                        e.target.value ? { ...x, disciplineId: e.target.value } : x,
-                      )
-                    }
-                  />
-                  <IconButton
-                    icon={Trash2}
-                    label={m.deleteItem(day.name || unitLower(d + 1))}
-                    onClick={() => changeWeek((days) => days.filter((_, i) => i !== d))}
-                  />
-                </div>
+                {locked ? (
+                  <h2 className={styles.dayTitle}>{day.name || unitN(d + 1)}</h2>
+                ) : (
+                  <div className={styles.dayFields}>
+                    <Field
+                      label={unitN(d + 1)}
+                      value={day.name}
+                      maxLength={60}
+                      onChange={(e) => changeDay(d, (x) => ({ ...x, name: e.target.value }))}
+                    />
+                    <SelectField
+                      label={t.common.discipline}
+                      value={day.disciplineId ?? ''}
+                      options={[
+                        { value: '', label: m.noDiscipline },
+                        ...data.disciplines.map((x) => ({ value: x.id, label: x.name })),
+                        ...(draft?.newDisciplines ?? []).map((x) => ({ value: x.id, label: m.newDiscipline(x.name) })),
+                      ]}
+                      onChange={(e) =>
+                        changeDay(d, ({ disciplineId: _old, ...x }) =>
+                          e.target.value ? { ...x, disciplineId: e.target.value } : x,
+                        )
+                      }
+                    />
+                    <IconButton
+                      icon={Trash2}
+                      label={m.deleteItem(day.name || unitLower(d + 1))}
+                      onClick={() => changeWeek((days) => days.filter((_, i) => i !== d))}
+                    />
+                  </div>
+                )}
                 {day.blocks.length > 0 && (
                   <ol className={styles.blocks}>
                     {day.blocks.map((b) => (
                       <li key={b.id} className={styles.block}>
-                        <button
-                          type="button"
-                          className={styles.blockButton}
-                          onClick={() => setEditing({ day: d, block: b })}
-                        >
-                          <span className={styles.blockName}>
-                            {exName(b.exerciseId)}
-                            {isOptional(b) && <Tag>{m.optional}</Tag>}
-                          </span>
-                          <span className={styles.blockPlan}>
-                            {describeBlock(b, exOf(b.exerciseId), units, advanced)}
-                          </span>
-                        </button>
+                        {locked ? (
+                          <div className={styles.blockStatic}>
+                            <span className={styles.blockName}>
+                              {exName(b.exerciseId)}
+                              {isOptional(b) && <Tag>{m.optional}</Tag>}
+                            </span>
+                            <span className={styles.blockPlan}>
+                              {describeBlock(b, exOf(b.exerciseId), units, advanced)}
+                            </span>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            className={styles.blockButton}
+                            onClick={() => setEditing({ day: d, block: b })}
+                          >
+                            <span className={styles.blockName}>
+                              {exName(b.exerciseId)}
+                              {isOptional(b) && <Tag>{m.optional}</Tag>}
+                            </span>
+                            <span className={styles.blockPlan}>
+                              {describeBlock(b, exOf(b.exerciseId), units, advanced)}
+                            </span>
+                          </button>
+                        )}
                       </li>
                     ))}
                   </ol>
                 )}
                 <div className={styles.dayActions}>
-                  <Button
-                    variant="plain"
-                    icon={<Plus size={18} strokeWidth={2} aria-hidden="true" />}
-                    onClick={() => setAdding(d)}
-                  >
-                    {m.addExercise}
-                  </Button>
+                  {!locked && (
+                    <Button
+                      variant="plain"
+                      icon={<Plus size={18} strokeWidth={2} aria-hidden="true" />}
+                      onClick={() => setAdding(d)}
+                    >
+                      {m.addExercise}
+                    </Button>
+                  )}
                   {saved && !dirty && day.blocks.length > 0 && (
                     <Button
                       variant="plain"
@@ -382,24 +433,28 @@ function ProgramForm({ initial, draft, saved }: { initial: Program; draft?: Prog
               </li>
             ))}
           </ol>
-          <Button
-            variant="secondary"
-            full
-            icon={<Plus size={18} strokeWidth={2} aria-hidden="true" />}
-            onClick={() =>
-              changeWeek((days) => [
-                ...days,
-                {
-                  id: newId(),
-                  name: unitN(days.length + 1),
-                  ...(days[days.length - 1]?.disciplineId ? { disciplineId: days[days.length - 1]?.disciplineId } : {}),
-                  blocks: [],
-                },
-              ])
-            }
-          >
-            {set ? m.addSession : m.addDay}
-          </Button>
+          {!locked && (
+            <Button
+              variant="secondary"
+              full
+              icon={<Plus size={18} strokeWidth={2} aria-hidden="true" />}
+              onClick={() =>
+                changeWeek((days) => [
+                  ...days,
+                  {
+                    id: newId(),
+                    name: unitN(days.length + 1),
+                    ...(days[days.length - 1]?.disciplineId
+                      ? { disciplineId: days[days.length - 1]?.disciplineId }
+                      : {}),
+                    blocks: [],
+                  },
+                ])
+              }
+            >
+              {set ? m.addSession : m.addDay}
+            </Button>
+          )}
         </section>
       )}
 
@@ -455,22 +510,24 @@ function ProgramForm({ initial, draft, saved }: { initial: Program; draft?: Prog
         </div>
       )}
 
-      <div className={styles.footer}>
-        {draft && (
-          <Button
-            variant="plain"
-            onClick={() => {
-              setDraft(null)
-              navigate(draft.origin === 'adjust' ? `/programs/${program.id}` : '/programs', { replace: true })
-            }}
-          >
-            {m.discard}
+      {!locked && (
+        <div className={styles.footer}>
+          {draft && (
+            <Button
+              variant="plain"
+              onClick={() => {
+                setDraft(null)
+                navigate(draft.origin === 'adjust' ? `/programs/${program.id}` : '/programs', { replace: true })
+              }}
+            >
+              {m.discard}
+            </Button>
+          )}
+          <Button variant="primary" disabled={!dirty} onClick={save}>
+            {dirty ? (draft ? m.saveProgram : m.saveChanges) : m.saved}
           </Button>
-        )}
-        <Button variant="primary" disabled={!dirty} onClick={save}>
-          {dirty ? (draft ? m.saveProgram : m.saveChanges) : m.saved}
-        </Button>
-      </div>
+        </div>
+      )}
 
       <BlockSheet
         block={editing?.block ?? null}

@@ -24,6 +24,9 @@ test('presets add real libraries, named in English even in French, and a block c
   await page.getByRole('link', { name: /^Upper Lower/ }).click()
   await expect(page.getByText('1×6, 1×8, 1×10').first()).toBeVisible()
 
+  // A preset program is edited on a copy of their own.
+  await page.getByRole('button', { name: 'Personnaliser' }).click()
+  await expect(page.getByText('Votre copie est prête à être modifiée')).toBeVisible()
   await page
     .getByRole('button', { name: /^Machine lateral raise/ })
     .first()

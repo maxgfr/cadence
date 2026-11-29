@@ -31,19 +31,24 @@ test('optional exercises are offered beside the session, and one added becomes a
   // The program marks its optional exercises, in their place at the end of the day.
   await page.goto('./#/programs')
   await page.getByRole('link', { name: /^Push Pull Legs/ }).click()
-  const hammer = page.getByRole('button', { name: /^Hammer curl\s*Optional/ })
+  // A preset program is read, not edited: its planned exercises are items of each day's list, not buttons.
+  const block = (text: RegExp) => page.locator('li li', { hasText: text })
+  await expect(page.getByRole('button', { name: /^Shrug/ })).toHaveCount(0)
+  const hammer = block(/^Hammer curl\s*Optional/)
   await expect(hammer).toBeVisible()
-  await expect(page.getByRole('button', { name: /^Shrug\s*Optional/ })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: /^Overhead triceps extension\s*Optional/ })).toBeVisible()
-  await expect(page.getByRole('button', { name: /^Ab crunch machine\s*Optional/ })).toHaveCount(3)
-  await expect(page.getByRole('button', { name: /^Cable crunch/ })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: /^Leg press\s*Optional/ })).toHaveCount(0)
+  await expect(block(/^Shrug/)).toBeVisible()
+  await expect(block(/^Shrug\s*Optional/)).toHaveCount(0)
+  await expect(block(/^Overhead triceps extension\s*Optional/)).toBeVisible()
+  await expect(block(/^Ab crunch machine\s*Optional/)).toHaveCount(3)
+  await expect(block(/^Cable crunch/)).toHaveCount(0)
+  await expect(block(/^Leg press/)).toBeVisible()
+  await expect(block(/^Leg press\s*Optional/)).toHaveCount(0)
   await accessible(page, 'program with optional blocks')
 
   // The Pull session starts with its required exercises; the optional ones are offered after them.
   await page
     .locator('li')
-    .filter({ has: hammer })
+    .filter({ has: page.locator('li', { hasText: /^Hammer curl\s*Optional/ }) })
     .getByRole('button', { name: /^Start/ })
     .click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pull' })).toBeVisible()
@@ -86,6 +91,14 @@ test('a planned exercise can be made optional in the editor', async ({ page }) =
 
   await page.goto('./#/programs')
   await page.getByRole('link', { name: /^Push Pull Legs/ }).click()
+  // The preset follows the app: it is changed on a copy of their own.
+  await expect(page.getByRole('note')).toContainText('updated automatically')
+  await expect(page.getByRole('button', { name: /^Machine biceps curl/ })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Save/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Customize' }).click()
+  await expect(page.getByText('Your copy is ready to edit')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Push Pull Legs — machines (copy)' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Customize' })).toHaveCount(0)
   await page.getByRole('button', { name: /^Machine biceps curl/ }).click()
   const sheet = page.getByRole('dialog')
   const optional = sheet.getByRole('checkbox', { name: /^Optional/ })
@@ -95,4 +108,60 @@ test('a planned exercise can be made optional in the editor', async ({ page }) =
   await expect(page.getByRole('button', { name: /^Machine biceps curl\s*Optional/ })).toBeVisible()
   await page.getByRole('button', { name: 'Save changes' }).click()
   await expect(page.getByText('Program saved')).toBeVisible()
+
+  // The preset is still there as it was, beside their copy.
+  await page.goto('./#/programs')
+  await expect(page.getByRole('link', { name: /^Push Pull Legs/ })).toHaveCount(2)
+  await page
+    .getByRole('link', { name: /^Push Pull Legs/ })
+    .filter({ hasNotText: '(copy)' })
+    .click()
+  await expect(page.locator('li li', { hasText: /^Machine biceps curl/ })).toBeVisible()
+  await expect(page.locator('li li', { hasText: /^Machine biceps curl\s*Optional/ })).toHaveCount(0)
+})
+
+test('a preset program stored by an older version of the app is rebuilt from the code on load', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Start empty' }).click()
+  await page.goto('./#/settings/presets')
+  await page.getByRole('checkbox', { name: /^Gym/ }).check()
+  await page.getByRole('button', { name: 'Add to my library' }).click()
+  await expect(page.getByText(/exercises and 4 programs added/)).toBeVisible()
+
+  // As an older version stored it: another name, fewer exercises a day, random ids.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('cadence')
+        open.onerror = () => reject(open.error)
+        open.onsuccess = () => {
+          const tx = open.result.transaction('programs', 'readwrite')
+          const programs = tx.objectStore('programs')
+          const get = programs.get('preset-program-gym-machines-ppl')
+          get.onsuccess = () => {
+            const p = get.result
+            p.name = 'Old Push Pull Legs'
+            p.weeks = p.weeks.map((w: { id: string; days: { id: string; blocks: { id: string }[] }[] }) => ({
+              ...w,
+              id: crypto.randomUUID(),
+              days: w.days.map((d) => ({
+                ...d,
+                id: crypto.randomUUID(),
+                blocks: d.blocks.slice(0, 2).map((b) => ({ ...b, id: crypto.randomUUID() })),
+              })),
+            }))
+            programs.put(p)
+          }
+          tx.oncomplete = () => resolve()
+          tx.onerror = () => reject(tx.error)
+        }
+      }),
+  )
+  await page.reload()
+  await page.goto('./#/programs')
+  await expect(page.getByRole('link', { name: /^Push Pull Legs/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Old Push Pull Legs/ })).toHaveCount(0)
+  await page.getByRole('link', { name: /^Push Pull Legs/ }).click()
+  await expect(page.locator('li li', { hasText: /^Hammer curl\s*Optional/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Customize' })).toBeVisible()
 })

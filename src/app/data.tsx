@@ -1,6 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { DemoSport } from '../core/demo/catalog.ts'
 import { buildDemo, demoRemoval } from '../core/demo/demo.ts'
+import { resolveLocale, setDisplayLocale } from '../core/i18n/index.ts'
 import { type ExerciseIndex, indexExercises, sortedExercises } from '../core/library/exercises.ts'
 import { presetSlugOf } from '../core/library/search.ts'
 import { todayIso } from '../core/model/dates.ts'
@@ -19,6 +20,7 @@ import {
 } from '../core/model/schemas.ts'
 import { PRESET_EXERCISES, type PresetSlug, type PresetSport } from '../core/presets/catalog.ts'
 import { buildPreset } from '../core/presets/presets.ts'
+import { refreshPresets } from '../core/presets/refresh.ts'
 import { applyImport, type ImportMode, type ImportPlan, isWhole, partsOf } from '../core/storage/backup.ts'
 import { idbStore } from '../core/storage/idb.ts'
 import { migrateGoals, migrateV1, needsGoalMigration, needsMigration } from '../core/storage/migrate.ts'
@@ -128,7 +130,39 @@ async function loadFrom(store: Store, persistent: boolean): Promise<Loaded> {
     // Migrated in memory either way; a refused write is retried on the next load.
     await store.replaceAll({ ...lists, notes, settings }).catch(() => {})
   }
+  // A preset that cannot be rebuilt must not cost the athlete their data: it stays as stored.
+  lists = await refreshStoredPresets(store, lists, settings).catch(() => lists)
   return { store, persistent, settings, ...lists, notes }
+}
+
+/**
+ * Brings the preset programs up to their definition in the code, once per load: what differs is written, dated like
+ * any change, so a sync carries it; the exercises they use and the library lacks are added. A second load writes
+ * nothing. Not run after a sync, so two devices on different languages do not rewrite each other's in a loop.
+ */
+async function refreshStoredPresets<L extends Pick<Loaded, 'disciplines' | 'exercises' | 'programs' | 'sessions'>>(
+  store: Store,
+  lists: L,
+  settings: Settings,
+): Promise<L> {
+  // The program text follows the interface language, set here before the interface is.
+  setDisplayLocale(resolveLocale(settings.language, typeof navigator === 'undefined' ? [] : navigator.languages))
+  const changes = refreshPresets(lists, settings.exerciseLanguage)
+  const updatedAt = new Date().toISOString()
+  const next = { ...lists }
+  for (const key of ['disciplines', 'exercises', 'programs', 'sessions'] as const) {
+    const changed = (changes[key] as { id: string }[]).map((x) => ({ ...x, updatedAt }))
+    if (changed.length === 0) continue
+    // A refused write keeps the change in memory; it is made again on the next load.
+    for (const x of changed) await store.put(key, x as never).catch(() => {})
+    const byId = new Map(changed.map((x) => [x.id, x]))
+    const list = lists[key] as { id: string }[]
+    ;(next as Record<string, unknown[]>)[key] = [
+      ...list.map((x) => byId.get(x.id) ?? x),
+      ...changed.filter((x) => !list.some((y) => y.id === x.id)),
+    ]
+  }
+  return next
 }
 
 function useToday(): string {

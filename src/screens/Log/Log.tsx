@@ -24,6 +24,7 @@ import {
 import type { Entry, Exercise, Session, SetLog } from '../../core/model/schemas.ts'
 import { sessionPosition } from '../../core/model/sessionProgress.ts'
 import { formatTime } from '../../core/model/units.ts'
+import { isPresetProgram } from '../../core/presets/refresh.ts'
 import { lastPerformance } from '../../core/stats/metrics.ts'
 import { ExerciseArt, hasArt } from '../../ui/art/ExerciseArt.tsx'
 import { Button } from '../../ui/components/Button.tsx'
@@ -179,11 +180,12 @@ export function Log() {
       ...session,
       entries: session.entries.map((e) => (e.id === replacing.id ? swapEntryExercise(e, from, ex, last) : e)),
     })
-    // The program can follow only when the block's sets and reps still mean something on the new exercise.
+    // The program can follow only when the block's sets and reps still mean something on the new exercise, and when
+    // it is theirs: a preset program follows the code, changed only through a customized copy.
     const ref = session.programRef
     const program = ref && data.programs.find((p) => p.id === ref.programId)
     const updated =
-      program && ref && replacing.planned && from?.metric === ex.metric
+      program && ref && replacing.planned && from?.metric === ex.metric && !isPresetProgram(program)
         ? replaceBlockExercise(program, ref, replacing.planned.id, ex.id)
         : undefined
     toast(t.log.swapped(from?.name ?? t.common.exercise, ex.name), [

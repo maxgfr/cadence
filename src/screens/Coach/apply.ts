@@ -3,8 +3,11 @@ import { useLocation } from 'wouter'
 import { useCoach } from '../../app/coach.tsx'
 import { useData } from '../../app/data.tsx'
 import { useDraft } from '../../app/drafts.tsx'
+import { useT } from '../../app/i18n.tsx'
 import type { CoachProposal } from '../../core/ai/coach.ts'
+import { newId } from '../../core/model/ids.ts'
 import { applyLoggedSets, freeSession, sessionInFocus } from '../../core/model/program.ts'
+import { programToChange } from '../../core/presets/refresh.ts'
 
 /**
  * Applies one proposal the athlete confirmed: the only place the coach's work reaches their data. A program opens as
@@ -15,6 +18,7 @@ export function useApplyProposal() {
   const { setDraft, setExercises, setDescription } = useDraft()
   const [, navigate] = useLocation()
   const sessionId = useCoach().screen?.sessionId
+  const t = useT()
   return useCallback(
     async (p: CoachProposal) => {
       switch (p.kind) {
@@ -33,10 +37,17 @@ export function useApplyProposal() {
           setDescription({ exerciseId: p.exercise.id, text: p.description })
           navigate('/exercises')
           return
-        case 'program':
-          setDraft({ ...p.draft, origin: p.origin })
+        case 'program': {
+          // A preset program is never changed in place: the change becomes a copy of their own.
+          const { program, customized } = programToChange(
+            p.draft.program,
+            newId(),
+            t.programs.editor.copyOf(p.draft.program.name),
+          )
+          setDraft({ ...p.draft, program, origin: customized ? 'customize' : p.origin })
           navigate('/programs/draft')
           return
+        }
         case 'add_goals':
           for (const g of p.goals) await data.put('goals', g.goal)
           return
@@ -49,6 +60,6 @@ export function useApplyProposal() {
           return
       }
     },
-    [data, sessionId, setDraft, setExercises, setDescription, navigate],
+    [data, sessionId, setDraft, setExercises, setDescription, navigate, t],
   )
 }

@@ -36,6 +36,8 @@ export const programs = namespace(
         adjust: 'Your AI model rewrote one week from what you actually did. Check it, then save to replace the week.',
         session:
           'Your session as a program to repeat: what you did is its target. Change anything, add other sessions, then save.',
+        customize:
+          'Your own copy of a ready-made program, with the changes from your AI model. Save it to keep it: the original stays as it is.',
       },
       unknownExercise: 'Unknown exercise',
       /** The label of an optional block in a day's list. */
@@ -82,6 +84,9 @@ export const programs = namespace(
       saveProgram: 'Save program',
       saveChanges: 'Save changes',
       saved: 'Saved',
+      presetHint: 'A ready-made program, updated automatically. Customize it to get your own copy to edit.',
+      customize: 'Customize',
+      customized: 'Your copy is ready to edit',
     },
     block: {
       title: 'Planned exercise',
@@ -147,6 +152,8 @@ export const programs = namespace(
           'Votre modèle d’IA a réécrit une semaine d’après ce que vous avez réellement fait. Vérifiez-la, puis enregistrez pour remplacer la semaine.',
         session:
           'Votre séance devenue programme à refaire : ce que vous avez fait en est l’objectif. Modifiez ce que vous voulez, ajoutez d’autres séances, puis enregistrez.',
+        customize:
+          'Votre copie d’un programme prêt à l’emploi, avec les changements de votre modèle d’IA. Enregistrez-la pour la garder : l’original reste tel quel.',
       },
       unknownExercise: 'Exercice inconnu',
       optional: 'Facultatif',
@@ -194,6 +201,10 @@ export const programs = namespace(
       saveProgram: 'Enregistrer le programme',
       saveChanges: 'Enregistrer',
       saved: 'Enregistré',
+      presetHint:
+        'Un programme prêt à l’emploi, mis à jour automatiquement. Personnalisez-le pour avoir votre propre copie à modifier.',
+      customize: 'Personnaliser',
+      customized: 'Votre copie est prête à être modifiée',
     },
     block: {
       title: 'Exercice prévu',
@@ -260,6 +271,8 @@ export const programs = namespace(
           'Dein KI-Modell hat eine Woche nach dem umgeschrieben, was du tatsächlich gemacht hast. Prüfe sie und speichere, um die Woche zu ersetzen.',
         session:
           'Deine Einheit als Programm zum Wiederholen: Was du gemacht hast, ist sein Ziel. Ändere, was du willst, füge weitere Einheiten hinzu und speichere dann.',
+        customize:
+          'Deine eigene Kopie eines fertigen Programms, mit den Änderungen deines KI-Modells. Speichere sie, um sie zu behalten: Das Original bleibt, wie es ist.',
       },
       unknownExercise: 'Unbekannte Übung',
       optional: 'Optional',
@@ -306,6 +319,10 @@ export const programs = namespace(
       saveProgram: 'Programm speichern',
       saveChanges: 'Speichern',
       saved: 'Gespeichert',
+      presetHint:
+        'Ein fertiges Programm, das automatisch aktualisiert wird. Passe es an, um eine eigene Kopie zum Bearbeiten zu erhalten.',
+      customize: 'Anpassen',
+      customized: 'Deine Kopie ist bereit zum Bearbeiten',
     },
     block: {
       title: 'Geplante Übung',

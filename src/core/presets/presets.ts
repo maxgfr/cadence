@@ -1,6 +1,5 @@
 import { currentMessages, LOCALES, type Messages, messagesFor } from '../i18n/index.ts'
 import { normalizeName } from '../library/exercises.ts'
-import { newId } from '../model/ids.ts'
 import type { Block, Day, Discipline, Exercise, ExerciseLanguage, Program, SetTarget, Week } from '../model/schemas.ts'
 import {
   PRESET_COLORS,
@@ -253,6 +252,9 @@ export const PRESET_PROGRAMS: readonly PresetProgram[] = [
   },
 ]
 
+/** The id of a preset program once added: what stays the same when its definition changes in the code. */
+export const presetProgramId = (templateId: string): string => `preset-program-${templateId}`
+
 export interface PresetOptions {
   sports: readonly PresetSport[]
   withPrograms: boolean
@@ -310,19 +312,28 @@ export function buildPreset({
     ? []
     : PRESET_PROGRAMS.filter((p) => chosen.includes(p.sport)).map((p): Program => {
         const disciplineId = disciplineOf.get(p.sport)
-        const days = p.build(
-          (slug, sets, spec = {}) => ({
-            id: newId(),
-            exerciseId: exerciseOf.get(slug) ?? `preset-${slug}`,
-            sets,
-            ...spec,
-          }),
-          (name, blocks) => ({ id: newId(), name, ...(disciplineId ? { disciplineId } : {}), blocks }),
-        )
-        const week: Week = { id: newId(), days }
+        const id = presetProgramId(p.id)
+        // Ids follow the position in the program, so building it again (from newer code) gives the same ids and a
+        // stored copy can be refreshed in place.
+        const weekId = `${id}-w0`
+        const days = p
+          .build(
+            (slug, sets, spec = {}) => ({
+              id: '',
+              exerciseId: exerciseOf.get(slug) ?? `preset-${slug}`,
+              sets,
+              ...spec,
+            }),
+            (name, blocks) => ({ id: '', name, ...(disciplineId ? { disciplineId } : {}), blocks }),
+          )
+          .map((day, j) => {
+            const dayId = `${weekId}-d${j}`
+            return { ...day, id: dayId, blocks: day.blocks.map((b, k) => ({ ...b, id: `${dayId}-b${k}` })) }
+          })
+        const week: Week = { id: weekId, days }
         const { name, goal } = currentMessages().presets.programs[p.id]
         return {
-          id: `preset-program-${p.id}`,
+          id,
           name,
           goal,
           layout: 'sessions',

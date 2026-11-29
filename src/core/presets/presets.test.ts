@@ -211,6 +211,21 @@ describe('presets', () => {
     expect(again.disciplines).toEqual([])
   })
 
+  test('a program built again is the same, ids included, so a stored copy can follow the code', () => {
+    const first = all({ now: new Date('2026-01-01T00:00:00Z') })
+    const again = all({ now: new Date('2026-06-01T00:00:00Z') })
+    const content = (ps: typeof first.programs) => ps.map(({ createdAt: _c, updatedAt: _u, ...p }) => p)
+    expect(content(again.programs)).toEqual(content(first.programs))
+    const ppl = first.programs.find((p) => p.id === 'preset-program-gym-machines-ppl')
+    expect(ppl?.weeks[0]?.id).toBe('preset-program-gym-machines-ppl-w0')
+    expect(ppl?.weeks[0]?.days[1]?.id).toBe('preset-program-gym-machines-ppl-w0-d1')
+    expect(ppl?.weeks[0]?.days[1]?.blocks[2]?.id).toBe('preset-program-gym-machines-ppl-w0-d1-b2')
+    const ids = first.programs.flatMap((p) =>
+      p.weeks.flatMap((w) => [w.id, ...w.days.flatMap((d) => [d.id, ...d.blocks.map((b) => b.id)])]),
+    )
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
   test('programs can be left out', () => {
     expect(all({ withPrograms: false }).programs).toEqual([])
   })

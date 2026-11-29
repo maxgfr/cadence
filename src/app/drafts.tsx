@@ -8,7 +8,7 @@ export interface ProgramDraft {
   newExercises: Exercise[]
   newDisciplines: Discipline[]
   notes: string[]
-  origin: 'new' | 'template' | 'ai' | 'adjust' | 'session'
+  origin: 'new' | 'template' | 'ai' | 'adjust' | 'session' | 'customize'
 }
 
 interface Drafts {
