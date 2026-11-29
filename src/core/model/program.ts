@@ -228,8 +228,11 @@ function loadAt(last: LastPerformance | undefined, i: number): number | undefine
 }
 
 /**
- * The empty sets of an entry, pre-filled so logging is mostly confirming: reps and times from its plan, the load the
- * athlete really lifted last time, else the plan's.
+ * The empty sets of an entry, pre-filled so logging is mostly confirming. An exercise counted in reps (with or without
+ * a load) done before comes back as it was last time: as many sets as then, each with its reps and the load (or an
+ * assisted machine's counterweight) really used, the plan filling what a set left out and keeping its RPE. With no
+ * history, and for times and distances (results to beat, not settings to reuse), the plan's sets: its reps and times,
+ * and its load. The plan itself stays on the entry, as the reference to read beside last time.
  */
 export function plannedSets(
   block: Block,
@@ -238,13 +241,16 @@ export function plannedSets(
   last?: LastPerformance,
 ): SetLog[] {
   const distance = block.distance ?? exercise?.distance
-  return Array.from({ length: block.sets }, (_, i) => {
+  const counted = exercise?.metric === 'weight_reps' || exercise?.metric === 'reps'
+  const previous = counted && last && last.sets.length > 0 ? last.sets : undefined
+  return Array.from({ length: previous?.length ?? block.sets }, (_, i) => {
     const s: SetLog = { done: false }
     const target = setTargetAt(block, i)
     const planned = suggestedWeight(target.intensity ? { ...block, intensity: target.intensity } : block, e1rm)
     const rpe = target.intensity?.kind === 'rpe' ? target.intensity.value : undefined
-    const weight = (carriesLoad(exercise) ? loadAt(last, i) : undefined) ?? planned
-    if (target.reps !== undefined) s.reps = target.reps
+    const reps = previous?.[i]?.reps ?? target.reps
+    const weight = (carriesLoad(exercise) ? previous?.[i]?.weight : undefined) ?? planned
+    if (reps !== undefined) s.reps = reps
     if (weight !== undefined) s.weight = weight
     if (block.duration !== undefined) s.time = block.duration
     if (distance !== undefined && exercise?.metric === 'distance_time') s.distance = distance
