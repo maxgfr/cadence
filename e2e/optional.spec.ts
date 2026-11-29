@@ -71,10 +71,29 @@ test('optional exercises are offered beside the session, and one added becomes a
   await expect(offered.getByRole('button', { name: /to the session$/ })).toHaveCount(3)
 
   // It is stored with the session, and the others still wait: once the write lands, a reload still shows them all.
-  await expect(async () => {
-    await page.reload()
-    await expect(page.getByRole('article', { name: 'Hammer curl' })).toBeVisible({ timeout: 1000 })
-  }).toPass()
+  // A reload before the write lands would abort it, so the test waits for it in the database first.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<number>((resolve, reject) => {
+            const open = indexedDB.open('cadence')
+            open.onerror = () => reject(open.error)
+            open.onsuccess = () => {
+              const all = open.result.transaction('sessions').objectStore('sessions').getAll()
+              all.onerror = () => reject(all.error)
+              all.onsuccess = () => {
+                open.result.close()
+                const sessions = all.result as { entries: { exerciseId: string }[] }[]
+                resolve(sessions.flatMap((s) => s.entries).filter((e) => e.exerciseId === 'preset-hammer-curl').length)
+              }
+            }
+          }),
+      ),
+    )
+    .toBe(1)
+  await page.reload()
+  await expect(page.getByRole('article', { name: 'Hammer curl' })).toBeVisible()
   const waiting = page.getByRole('region', { name: 'Optional' })
   await expect(waiting.getByText('Lower back machine', { exact: true })).toBeVisible()
   await expect(waiting.getByText('Machine high row', { exact: true })).toBeVisible()
@@ -152,7 +171,10 @@ test('a preset program stored by an older version of the app is rebuilt from the
             }))
             programs.put(p)
           }
-          tx.oncomplete = () => resolve()
+          tx.oncomplete = () => {
+            open.result.close()
+            resolve()
+          }
           tx.onerror = () => reject(tx.error)
         }
       }),
