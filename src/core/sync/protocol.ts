@@ -10,7 +10,7 @@ import { type MergeResult, mergeSnapshots } from './merge.ts'
  * when the sender includes them, and are taken only by a device that has none.
  */
 
-export const SYNC_PROTOCOL = 1
+export const SYNC_PROTOCOL = 2
 
 /**
  * The device's AI settings as they are stored (device-only secrets), sent only end-to-end encrypted. `savedAt` dates

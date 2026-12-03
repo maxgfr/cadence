@@ -12,7 +12,7 @@ import {
 } from '../model/schemas.ts'
 import { exportBackup } from '../storage/backup.ts'
 import { memoryStore } from '../storage/store.ts'
-import { newPairingKey, open, seal } from './crypto.ts'
+import { isPairingKey, newPairingKey, open, seal, signalingPassword } from './crypto.ts'
 import { mergeSnapshots, total } from './merge.ts'
 import {
   type AiSecrets,
@@ -241,9 +241,35 @@ describe('end-to-end encryption', () => {
     expect(sealed.length).toBeLessThan(plain.length)
     expect(new TextDecoder().decode(await open(key, sealed))).toBe(new TextDecoder().decode(plain))
     await expect(open(newPairingKey(), sealed)).rejects.toThrow()
-    const tampered = sealed.slice()
-    tampered[20] = (tampered[20] ?? 0) ^ 1
-    await expect(open(key, tampered)).rejects.toThrow()
+    for (const at of [0, 5, 20, sealed.length - 1]) {
+      const tampered = sealed.slice()
+      tampered[at] = (tampered[at] ?? 0) ^ 1
+      await expect(open(key, tampered)).rejects.toThrow()
+    }
+    await expect(open(key, sealed.slice(0, -1))).rejects.toThrow()
+  })
+
+  test('pqbox XChaCha20-Poly1305: a fresh nonce every time, and nothing in clear', async () => {
+    const key = newPairingKey()
+    const plain = new TextEncoder().encode('sk-ant-secret')
+    const a = await seal(key, plain)
+    const b = await seal(key, plain)
+    // pqbox header: "PQB", format version, AEAD type 0x31, cipher 0x01 (XChaCha20-Poly1305).
+    expect([...a.slice(0, 3), ...a.slice(4, 6)]).toEqual([0x50, 0x51, 0x42, 0x31, 0x01])
+    expect(a).not.toEqual(b)
+    expect(new TextDecoder('latin1').decode(a)).not.toContain('sk-ant-secret')
+  })
+
+  test('pairing keys are 256-bit and random; the relay password is a key of its own', () => {
+    const key = newPairingKey()
+    expect(isPairingKey(key)).toBe(true)
+    expect(newPairingKey()).not.toBe(key)
+    const password = signalingPassword(key)
+    expect(isPairingKey(password)).toBe(true)
+    expect(password).not.toBe(key)
+    expect(signalingPassword(key)).toBe(password)
+    expect(signalingPassword(newPairingKey())).not.toBe(password)
+    expect(isPairingKey('short')).toBe(false)
   })
 })
 

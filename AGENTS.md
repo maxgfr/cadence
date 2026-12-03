@@ -43,7 +43,7 @@ test is fixed in the code. A release step rejected by GitHub with no change on o
   through a customized copy of the athlete's own (the coach's changes too).
 - AI is optional and never writes data: every AI result is a draft the user edits and saves. Keys and the endpoint live
   in `llm-connect`'s `sealedStore` (database `cadence-sealed`), encrypted at rest, never in clear text, and never appear in exports; a sync always sends them (user request: sync everything),
-  sealed with the pairing key, and the most recently saved (`savedAt`) win on both devices. The Anthropic browser header goes to Anthropic's own host only.
+  sealed with a key derived from the pairing key, and the most recently saved (`savedAt`) win on both devices. The Anthropic browser header goes to Anthropic's own host only.
 - AI and provider SDK code is loaded lazily (AI screens only); keep it out of the main chunk.
 - Models are built through `llm-connect` (`createModel` in `core/ai/client.ts` maps our catalog to its settings);
   errors are read with its `describeError`. Prompts stay in English and end with `languageRule()`, so the model writes
@@ -57,6 +57,10 @@ test is fixed in the code. A release step rejected by GitHub with no change on o
 - Sync (`core/sync`): every write is dated (`updatedAt`) and every deletion leaves a tombstone, through `app/data.tsx`;
   never write around it. The merge is symmetric and deterministic. Erase and import leave no tombstones, so a sync never
   deletes on the other device what was only reset here. Trystero and the QR code libraries load with the sync screen only.
+- Cryptography goes through [pqbox](https://github.com/maxgfr/pqbox) (`core/sync/crypto.ts`: pairing key, HKDF-SHA-256
+  subkeys, XChaCha20-Poly1305); no `crypto.subtle` and no hand-written primitive (`crypto.getRandomValues` only for
+  ids that are not secrets). pqbox is WebAssembly: keep it out of the main chunk, and keep `'wasm-unsafe-eval'` in the
+  CSP's `script-src`.
 - Charts are hand-written SVG (`src/ui/charts`), following the dataviz rules in `DESIGN.md`. No charting library.
 - Every preset exercise has an illustration (`src/ui/art`): a figure posed by joint angles, its equipment, and its
   muscles in the strength blue, coloured by theme tokens and loaded lazily. A new preset needs its scene in

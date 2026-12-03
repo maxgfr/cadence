@@ -128,9 +128,11 @@ two to return a complete program.
 
 *Settings › Sync with another device*: one device shows a QR code (*Show a code*, on the bigger screen), the other
 scans it from Cadence (*Scan a code*) or opens its link. The two connect directly (WebRTC); public Nostr relays only
-introduce them, and that introduction is itself encrypted. Everything sent is sealed (AES-GCM, gzip) with a 256-bit key
-that exists only in the QR code, which works once, for 5 minutes. Both devices then apply the same merge: each record
-keeps its newest change, a deletion wins over older changes, settings keep the newest. Erasing or importing on one
+introduce them, and that introduction is itself encrypted (by Trystero, under a password derived from the pairing key).
+Everything sent is gzipped, then sealed with XChaCha20-Poly1305 via [pqbox](https://github.com/maxgfr/pqbox), under a
+key derived with HKDF-SHA-256 from a 256-bit pairing key that exists only in the QR code, which works once, for 5
+minutes. Both devices then apply the same merge: each record keeps its newest change, a deletion wins over older
+changes, settings keep the newest. Erasing or importing on one
 device deletes nothing on the other: the next sync brings its data back. Everything syncs, the AI provider, model and key
 included (sealed like the rest; the most recently saved win on both devices). A device not set up yet syncs too: open
 the link, or choose *Already use Cadence on another device?* on the welcome screen, and it starts with the other
@@ -144,8 +146,9 @@ home screen: to sync that app, scan from inside it (*Settings › Sync with anot
 - AI requests go straight from the device to the provider you chose, only when you ask for them.
 - The API key and endpoint are stored on the device, apart from training data, and never included in backups (a sync
   carries them to your other device, end-to-end encrypted). They are
-  encrypted at rest (AES-GCM, under a key the browser keeps and will not export), so a dump of the site's storage holds
-  no key in clear text.
+  encrypted at rest by `llm-connect` (AES-GCM, under a key the browser keeps and will not export), so a dump of the
+  site's storage holds no key in clear text. Script running in the page could still have the browser decrypt them: the
+  strict Content-Security-Policy is what guards against that.
 - `maxgfr.github.io` is shared by every site the author publishes on GitHub Pages. If you rely on Cadence, deploy your
   own fork on your own domain, and export a backup now and then.
 
