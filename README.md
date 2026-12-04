@@ -146,9 +146,9 @@ home screen: to sync that app, scan from inside it (*Settings › Sync with anot
 - AI requests go straight from the device to the provider you chose, only when you ask for them.
 - The API key and endpoint are stored on the device, apart from training data, and never included in backups (a sync
   carries them to your other device, end-to-end encrypted). They are
-  encrypted at rest by `llm-connect` (AES-GCM, under a key the browser keeps and will not export), so a dump of the
-  site's storage holds no key in clear text. Script running in the page could still have the browser decrypt them: the
-  strict Content-Security-Policy is what guards against that.
+  encrypted at rest by `llm-connect` with pqbox (XChaCha20-Poly1305), so they are never written in clear text. The
+  random key that seals them is kept in IndexedDB next to them, so a full copy of the site's storage, or script running
+  in the page, can still decrypt them: the strict Content-Security-Policy is what guards against the latter.
 - `maxgfr.github.io` is shared by every site the author publishes on GitHub Pages. If you rely on Cadence, deploy your
   own fork on your own domain, and export a backup now and then.
 

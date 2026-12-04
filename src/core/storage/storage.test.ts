@@ -434,17 +434,15 @@ describe('secrets at rest', () => {
   }
   const sealedRecord = async (name: string, key: string) => {
     const db = await openDB(`${name}-sealed`)
-    const value = (await db.get('kv', key)) as { iv: Uint8Array; ciphertext: ArrayBuffer } | undefined
+    const value = await db.get('kv', key)
     db.close()
-    return value
+    return value === undefined ? undefined : new Uint8Array(value as ArrayLike<number>)
   }
   const holdsClearText = (values: unknown[], text: string) =>
     values.some(
       (value) =>
         typeof value === 'string' ||
-        (value instanceof Object &&
-          'ciphertext' in value &&
-          new TextDecoder().decode(value.ciphertext as ArrayBuffer).includes(text)) ||
+        (ArrayBuffer.isView(value) && new TextDecoder().decode(value as Uint8Array).includes(text)) ||
         JSON.stringify(value ?? null).includes(text),
     )
 
@@ -453,11 +451,13 @@ describe('secrets at rest', () => {
     const s = await idbStore(name)
     await s.putSecret('ai.key', 'sk-live-123')
     const stored = await sealedRecord(name, 'ai.key')
-    expect(stored?.ciphertext).toBeInstanceOf(ArrayBuffer)
+    // llm-connect 3's sealed record: format version 3, then a pqbox XChaCha20-Poly1305 ciphertext ("PQB" header).
+    expect(stored?.[0]).toBe(3)
+    expect(new TextDecoder().decode(stored?.subarray(1, 4))).toBe('PQB')
     expect(holdsClearText(await records(`${name}-sealed`, 'kv'), 'sk-live-123')).toBe(false)
     expect(holdsClearText(await appRecords(name), 'sk-live-123')).toBe(false)
     expect(await s.getSecret('ai.key')).toBe('sk-live-123')
-    // A fresh IV on every write.
+    // A fresh nonce on every write.
     await s.putSecret('ai.key', 'sk-live-123')
     expect(await sealedRecord(name, 'ai.key')).not.toEqual(stored)
     await s.putSecret('ai.key', '')
@@ -477,7 +477,7 @@ describe('secrets at rest', () => {
     const name = `cadence-test-${n++}`
     await (await idbStore(name)).putSecret('ai.key', 'sk-live-123')
     const db = await openDB(`${name}-sealed`)
-    await db.delete('kv', 'crypto-key')
+    await db.delete('kv', 'data-key')
     db.close()
     expect(await (await idbStore(name)).getSecret('ai.key')).toBeUndefined()
   })
