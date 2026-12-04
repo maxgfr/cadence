@@ -1,9 +1,11 @@
+import { signalingPassword } from '../../core/sync/crypto.ts'
 import type { Channel, Pairing } from '../../core/sync/protocol.ts'
 
 /**
  * The link between the two devices: WebRTC, found through public Nostr relays (Trystero). The relays only carry the
- * connection offer, itself encrypted with the pairing key; the data then goes device to device, and is sealed with
- * that key before it leaves (see `core/sync/crypto.ts`). Loaded only by the sync screen.
+ * connection offer, itself encrypted by Trystero under a password derived from the pairing key; the data then goes
+ * device to device, sealed before it leaves under another key derived from it (see `core/sync/crypto.ts`). Loaded only
+ * by the sync screen.
  */
 
 export interface Link {
@@ -44,7 +46,7 @@ export async function connect(p: Pairing, signal: AbortSignal): Promise<Link> {
   if (test) return { channel: await test.connect(p.room), close: async () => {} }
 
   const { joinRoom } = await import('trystero/nostr')
-  const room = joinRoom({ appId: 'cadence-sync-1', password: p.key }, p.room)
+  const room = joinRoom({ appId: 'cadence-sync-2', password: signalingPassword(p.key) }, p.room)
   const box = mailbox()
   const action = room.makeAction<Uint8Array>('snapshot')
   let peer: string | undefined
