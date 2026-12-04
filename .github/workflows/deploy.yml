@@ -41,7 +41,7 @@ jobs:
             echo "::warning::Catalog refresh failed; the committed snapshot ships."
           fi
       - run: bun run build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
   deploy:
