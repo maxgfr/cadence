@@ -195,7 +195,7 @@ export const log = namespace(
     alsoInProgram: 'Auch im Programm',
     programUpdated: 'Programm aktualisiert',
     rest: (time) => `Pause ${time}`,
-    restAfter: (time, name) => `${time} Pause nach ${name}`,
+    restAfter: (time, name) => `Pause ${time} nach ${name}`,
     thisExercise: 'dieser Übung',
     removeExercise: (name) => `${name} entfernen`,
     exerciseLower: 'Übung',
