@@ -10,6 +10,9 @@ updates:
       # react and react-dom must stay on the same version or the app does not render.
       react:
         patterns: [react, react-dom, "@types/react", "@types/react-dom"]
+      # The AI SDK packages share @ai-sdk/provider types: bumped apart, they stop typechecking.
+      ai-sdk:
+        patterns: [ai, "@ai-sdk/*", "@openrouter/ai-sdk-provider"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
