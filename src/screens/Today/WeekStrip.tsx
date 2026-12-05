@@ -33,23 +33,30 @@ export function WeekStrip({ children }: { children?: ReactNode }) {
           const day = done.filter((s) => s.date === d)
           const weekday = weekdayShort(fromIsoDate(d).getDay())
           const label = `${weekday} ${fromIsoDate(d).getDate()}`
+          const cls = cx(styles.day, d === today && styles.today, d > today && styles.future)
+          const sr = t.today.dayStatus(label, day.length === 0 ? t.today.noSession : day.map((s) => s.title).join(', '))
+          // The initial and the date are hidden from assistive technology, which reads the full day instead: as an
+          // aria-label, a name that does not contain the visible "S 6" fails WCAG 2.5.3 (label in name).
           const body = (
             <>
-              <span className={styles.dayName}>{weekday.slice(0, 1).toUpperCase()}</span>
-              <span className={styles.dayNumber}>{fromIsoDate(d).getDate()}</span>
-              <span className={styles.dayDots}>
+              <span className="sr-only">{sr}</span>
+              <span className={styles.dayName} aria-hidden="true">
+                {weekday.slice(0, 1).toUpperCase()}
+              </span>
+              <span className={styles.dayNumber} aria-hidden="true">
+                {fromIsoDate(d).getDate()}
+              </span>
+              <span className={styles.dayDots} aria-hidden="true">
                 {day.slice(0, 3).map((s) => (
                   <DisciplineDot key={s.id} disciplineId={s.disciplineId} />
                 ))}
               </span>
             </>
           )
-          const cls = cx(styles.day, d === today && styles.today, d > today && styles.future)
-          const sr = t.today.dayStatus(label, day.length === 0 ? t.today.noSession : day.map((s) => s.title).join(', '))
           return (
             <li key={d}>
               {day.length === 1 && day[0] ? (
-                <Link href={`/progress/sessions/${day[0].id}`} className={cls} aria-label={sr}>
+                <Link href={`/progress/sessions/${day[0].id}`} className={cls}>
                   {body}
                 </Link>
               ) : (

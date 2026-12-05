@@ -232,7 +232,7 @@ export function Log() {
               aria-label={t.log.exerciseAt(t.log.exercisePosition(position.index, position.total), currentName ?? '')}
               onClick={() => goToEntry(current.id)}
             >
-              <span className={styles.positionAt}>{t.log.exercisePosition(position.index, position.total)}</span>
+              <span className={styles.positionAt}>{t.log.exercisePosition(position.index, position.total)}</span>{' '}
               <span className={styles.positionName}>{currentName}</span>
             </button>
           )}
