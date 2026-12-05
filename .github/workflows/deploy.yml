@@ -6,7 +6,7 @@ on:
       version:
         description: Release version the build shows in Settings (empty = latest tag)
         type: string
-        default: ''
+        default: ""
   workflow_dispatch:
 permissions:
   contents: read
