@@ -6,6 +6,10 @@ updates:
       interval: daily
     cooldown:
       default-days: 3
+    groups:
+      # react and react-dom must stay on the same version or the app does not render.
+      react:
+        patterns: [react, react-dom, "@types/react", "@types/react-dom"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
