@@ -45,22 +45,24 @@ export async function connect(p: Pairing, signal: AbortSignal): Promise<Link> {
   const test = globalThis.__cadenceSyncTransport
   if (test) return { channel: await test.connect(p.room), close: async () => {} }
 
-  const { joinRoom } = await import('trystero/nostr')
-  const room = joinRoom({ appId: 'cadence-sync-2', password: signalingPassword(p.key) }, p.room)
+  const { joinRoom } = await import('trystero')
+  // Throwaway Trystero identities: nothing about the devices is kept between pairings. Trystero 0.27 speaks a new wire
+  // protocol, so the app id changes with it: a device still on 0.26 is never offered a connection it cannot open.
+  const room = joinRoom({ appId: 'cadence-sync-3', password: signalingPassword(p.key), identity: 'none' }, p.room)
   const box = mailbox()
   const action = room.makeAction<Uint8Array>('snapshot')
   let peer: string | undefined
-  action.onMessage = (data, { peerId }) => {
+  action.onMessage((data, { peerId }) => {
     // The first device to show up is the one we sync with; a message can come before its join is seen here.
     peer ??= peerId
     if (peerId === peer) box.push(data instanceof Uint8Array ? data : new Uint8Array(data as ArrayBuffer))
-  }
+  })
   const close = () => room.leave()
   try {
     peer = await new Promise<string>((resolve, reject) => {
       if (signal.aborted) reject(signal.reason)
       signal.addEventListener('abort', () => reject(signal.reason), { once: true })
-      room.onPeerJoin = (id) => resolve(peer ?? id)
+      room.onPeerJoin(({ peerId }) => resolve(peer ?? peerId), { replay: true })
     })
   } catch (e) {
     await close()
@@ -70,7 +72,8 @@ export async function connect(p: Pairing, signal: AbortSignal): Promise<Link> {
   return {
     channel: {
       send: (bytes) => {
-        action.send(bytes, { target })
+        // A send to a device that has gone rejects since Trystero 0.27; the exchange then stops on its own timeout.
+        action.send(bytes, { target }).catch(() => {})
       },
       receive: box.receive,
     },
