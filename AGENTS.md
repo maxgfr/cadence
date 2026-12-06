@@ -62,10 +62,11 @@ test is fixed in the code. A release step rejected by GitHub with no change on o
   ids that are not secrets). pqbox is WebAssembly: keep it out of the main chunk, and keep `'wasm-unsafe-eval'` in the
   CSP's `script-src`.
 - Charts are hand-written SVG (`src/ui/charts`), following the dataviz rules in `DESIGN.md`. No charting library.
-- Every preset exercise has an illustration (`src/ui/art`): a figure posed by joint angles, its equipment, and its
-  muscles in the strength blue, coloured by theme tokens and loaded lazily. A new preset needs its scene in
-  `scenes.ts` (the type check fails otherwise). An exercise the athlete made shows the preset's drawing when its name
-  is a preset's in any language; their own photo always wins.
+- Every preset exercise has a local WebP illustration (`src/ui/art/images/<slug>.webp`): a recognisable pose, its
+  equipment and the preset's primary muscles in strength blue. The illustration is independent of edited muscle
+  selections. Art loads lazily and is precached for offline use. A new preset needs its image in `scenes.ts` (the
+  type check fails otherwise). An exercise the athlete made shows the preset's illustration when its name is a
+  preset's in any language; their own photo always wins.
 - Visual rules are in `DESIGN.md`, product truth in `PRODUCT.md`. `.impeccable/` is local working output, never committed.
 - Gates are frozen: never skip, weaken or delete a test, no suppression comments.
 - Docs are in English, factual, without tool or assistant attribution.

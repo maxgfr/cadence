@@ -57,6 +57,8 @@
   --surface: #ffffff;
   --surface-pressed: #eef0f2;
   --surface-raised: #ffffff;
+  /* The paper behind the exercise illustrations is the same in both themes. */
+  --exercise-art-paper: #ffffff;
   --ink: #121417;
   --ink-2: #474c54;
   --ink-3: #5b616a;

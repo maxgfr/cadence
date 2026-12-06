@@ -85,6 +85,10 @@ test('an exercise keeps a photo of its machine, made small, and shows it while t
   await expect(dialog.getByRole('alert')).toHaveCount(0)
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByText('Exercise saved')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Back squat/ }).locator('img')).toHaveAttribute(
+    'src',
+    /^data:image\/jpeg;base64,/,
+  )
 
   // It survives a reload, and is there during the session.
   await page.reload()

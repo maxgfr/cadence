@@ -28,7 +28,7 @@ export function pwaOptions(base: string): Partial<VitePWAOptions> {
       ],
     },
     workbox: {
-      globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,json}'],
+      globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2,json}'],
       globIgnores: ['**/apple-splash-*.png'],
       maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
       navigateFallback: 'index.html',
