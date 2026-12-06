@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { PRESET_EXERCISES } from '../src/core/presets/catalog.ts'
 
 test('adding an exercise finds related ones and presets, each with its illustration; only the results scroll', async ({
   page,
@@ -22,7 +23,9 @@ test('adding an exercise finds related ones and presets, each with its illustrat
   const presets = sheet.locator('details', { hasText: 'From the presets' })
   await expect(presets).toHaveAttribute('open', '')
   const highRow = presets.getByRole('button', { name: /^Machine high row/ })
-  await expect(highRow.locator('svg[viewBox]').first()).toBeVisible()
+  const illustration = highRow.locator('img')
+  await expect(illustration).toBeVisible()
+  await expect.poll(() => illustration.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
   // Colours are measured once the sheet has finished fading in.
   await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))))
   const { violations } = await new AxeBuilder({ page }).include('dialog').analyze()
@@ -78,4 +81,39 @@ test('while the picker is open, the page behind it does not scroll', async ({ pa
   }
   await page.waitForTimeout(300)
   expect(await scrolled()).toBe(0)
+})
+
+test('all preset illustrations remain available offline', async ({ page, context }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Start empty' }).click()
+  await page.goto('./#/settings/presets')
+  for (const sport of ['Gym', 'Swimming', 'Running']) {
+    await page.getByRole('checkbox', { name: new RegExp(`^${sport}`) }).check()
+  }
+  await page.getByRole('button', { name: 'Add to my library' }).click()
+  await expect(page.getByText(new RegExp(`${PRESET_EXERCISES.length} exercises and`))).toBeVisible()
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+    if (!navigator.serviceWorker.controller)
+      await new Promise((resolve) =>
+        navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }),
+      )
+  })
+  await context.setOffline(true)
+  // Start the library offline, before any of its drawings has been requested by the page.
+  await page.goto('./#/exercises')
+  const images = page.locator('img[src*=".webp"]')
+  await expect(images).toHaveCount(PRESET_EXERCISES.length)
+  const loaded = await images.evaluateAll(async (elements) => {
+    const sources = elements.map((img) => (img as HTMLImageElement).src)
+    const results = await Promise.all(
+      sources.map(async (src) => {
+        const response = await fetch(src)
+        return response.ok && (await response.blob()).size > 0
+      }),
+    )
+    return results.filter(Boolean).length
+  })
+  expect(loaded).toBe(PRESET_EXERCISES.length)
+  await context.setOffline(false)
 })

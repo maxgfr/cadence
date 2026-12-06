@@ -215,6 +215,10 @@ Hand-written SVG following the dataviz method: line (2px, ringed 3.5px points, r
 ### Lists, fields, segmented control, sheet, toast, empty state
 Grouped inset lists; 44px fields with a 1px strong hairline that turns orange with a 2px ring on focus; native-radio segmented control; native `<dialog>` sheets (bottom sheet under 600px); ink toasts with Undo for reversible deletes; empty states with an icon tile, a title, one teaching sentence and the next action.
 
+### Exercise illustrations
+
+Every preset has a compact illustration of the athlete's pose and equipment. Graphite outlines and restrained strength blue identify the movement and its primary muscle groups. A 4:3 light-paper tile keeps the diagram readable in both themes; thumbnails are 64px wide, details grow to 320px. The athlete's own photo always takes precedence. Illustrations orient the athlete; the exercise name remains the label.
+
 ### Mode cards
 Normal and Advanced are radio cards with a sentence each; the chosen one takes the soft-orange ground and an orange border.
 
