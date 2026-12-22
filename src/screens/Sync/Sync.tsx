@@ -32,6 +32,8 @@ const EXCHANGE_MS = 180_000
 
 type Phase =
   | { kind: 'choose' }
+  /** Opened from a link on a device that has data: nothing starts before the user says so. */
+  | { kind: 'confirm'; pairing: Pairing }
   | { kind: 'show'; pairing: Pairing; link: string }
   | { kind: 'scan' }
   | { kind: 'working' }
@@ -147,15 +149,18 @@ export function Sync() {
     [ai, data, s],
   )
 
-  // Opened from the QR code's link (the phone's camera app, or a pasted link): start right away.
+  // Opened from the QR code's link (the phone's camera app). Anyone can send such a link, and a sync hands over
+  // everything, the AI key included: only a device never set up, which has nothing to give, starts right away.
+  const empty = !data.settings.onboarded && !ai.hasKey
   useEffect(() => {
     const p = parsePairing(`?${search}`)
     if (p) {
       opened.current = true
       navigate('/settings/sync', { replace: true })
-      run(p, false)
+      if (empty) run(p, false)
+      else setPhase({ kind: 'confirm', pairing: p })
     }
-  }, [search, navigate, run])
+  }, [search, navigate, run, empty])
 
   const show = () => {
     const pairing = newPairing(newPairingKey())
@@ -198,6 +203,19 @@ export function Sync() {
             ))}
           </div>
           <p className={styles.hint}>{last ? s.lastSynced(last.toLocaleString()) : s.never}</p>
+        </div>
+      )}
+
+      {phase.kind === 'confirm' && (
+        <div className={styles.stack}>
+          <p className={styles.status}>{s.confirmTitle}</p>
+          <p className={styles.lead}>{s.confirmBody}</p>
+          <Button variant="primary" size="large" full onClick={() => run(phase.pairing, false)}>
+            {s.confirm}
+          </Button>
+          <Button variant="plain" full onClick={() => setPhase({ kind: 'choose' })}>
+            {t.common.cancel}
+          </Button>
         </div>
       )}
 

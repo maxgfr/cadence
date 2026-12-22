@@ -103,6 +103,8 @@ test('two devices end with the same data, the AI settings included, never into a
   const link = await pc.evaluate(() => navigator.clipboard.readText())
   expect(link).toMatch(/#\/sync\?r=[\w-]+&k=[\w-]{43}$/)
   await phone.goto(`./#/sync?${link.split('?')[1]}`)
+  // The phone has data: a link alone sends nothing.
+  await phone.getByRole('button', { name: 'Sync now' }).click()
 
   for (const device of [pc, phone]) {
     await expect(device.getByText('Up to date')).toBeVisible()
@@ -170,6 +172,24 @@ test('a phone never set up opens the code from its camera: it syncs, then opens 
   await phoneContext.close()
 })
 
+test('a link someone else sent hands nothing over by itself', async ({ page: victim, browser, context }, testInfo) => {
+  const other = await browser.newContext({ baseURL: testInfo.project.use.baseURL })
+  const sender = await other.newPage()
+  await other.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await relay(sender, victim)
+  await startWithDemo(victim, /^Gym/)
+  const link = await showCode(sender)
+
+  await victim.goto(`./#/sync?${link.split('?')[1]}`)
+  await expect(victim.getByText('Sync with the device showing this code?')).toBeVisible()
+  await expect(sender.getByText('Waiting for the other device…')).toBeVisible()
+  await victim.getByRole('button', { name: 'Cancel' }).click()
+  await expect(victim.getByRole('button', { name: /^Show a code/ })).toBeVisible()
+  await expect(sender.getByText('Up to date')).toHaveCount(0)
+  await other.close()
+  await context.close()
+})
+
 test('a session logged on the phone and a day deleted on the computer both hold after the next sync', async ({
   page: pc,
   browser,
@@ -217,6 +237,7 @@ test('a session logged on the phone and a day deleted on the computer both hold 
   await pc.getByRole('button', { name: 'Copy link' }).click()
   const second = await pc.evaluate(() => navigator.clipboard.readText())
   await phone.goto(`./#/sync?${second.split('?')[1]}`)
+  await phone.getByRole('button', { name: 'Sync now' }).click()
   for (const device of [pc, phone]) {
     await expect(device.getByText('Up to date')).toBeVisible()
     await device.goto('./#/')

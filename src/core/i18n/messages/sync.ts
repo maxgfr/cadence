@@ -23,6 +23,10 @@ export const sync = namespace(
     pasteLink: 'Or paste the link',
     join: 'Sync',
     invalidLink: 'This is not a Cadence pairing link.',
+    confirmTitle: 'Sync with the device showing this code?',
+    confirmBody:
+      'It will receive everything in Cadence on this device, the AI key included, and its newer changes will replace yours. Continue only if you opened this code yourself, on your own device.',
+    confirm: 'Sync now',
     iosHint:
       'On iPhone, scan from Cadence itself, not the Camera app: Safari and the home-screen app keep separate data.',
     upToDate: 'Up to date',
@@ -64,6 +68,10 @@ export const sync = namespace(
     pasteLink: 'Ou collez le lien',
     join: 'Synchroniser',
     invalidLink: 'Ce n’est pas un lien d’appairage Cadence.',
+    confirmTitle: 'Synchroniser avec l’appareil qui affiche ce code ?',
+    confirmBody:
+      'Il recevra tout ce que Cadence contient sur cet appareil, clé IA comprise, et ses modifications plus récentes remplaceront les vôtres. Continuez seulement si vous avez affiché ce code vous-même, sur votre propre appareil.',
+    confirm: 'Synchroniser maintenant',
     iosHint:
       'Sur iPhone, scannez depuis Cadence, pas depuis l’app Appareil photo : Safari et l’app de l’écran d’accueil ont des données séparées.',
     upToDate: 'À jour',
@@ -105,6 +113,10 @@ export const sync = namespace(
     pasteLink: 'Oder Link einfügen',
     join: 'Synchronisieren',
     invalidLink: 'Das ist kein Cadence-Kopplungslink.',
+    confirmTitle: 'Mit dem Gerät synchronisieren, das diesen Code zeigt?',
+    confirmBody:
+      'Es erhält alles, was Cadence auf diesem Gerät enthält, auch den KI-Schlüssel, und seine neueren Änderungen ersetzen deine. Fahre nur fort, wenn du den Code selbst auf deinem eigenen Gerät geöffnet hast.',
+    confirm: 'Jetzt synchronisieren',
     iosHint:
       'Scanne auf dem iPhone aus Cadence heraus, nicht mit der Kamera-App: Safari und die Home-Bildschirm-App haben getrennte Daten.',
     upToDate: 'Auf dem neuesten Stand',

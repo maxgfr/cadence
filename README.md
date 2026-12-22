@@ -127,7 +127,8 @@ two to return a complete program.
 ## Sync two devices
 
 *Settings › Sync with another device*: one device shows a QR code (*Show a code*, on the bigger screen), the other
-scans it from Cadence (*Scan a code*) or opens its link. The two connect directly (WebRTC); public Nostr relays only
+scans it from Cadence (*Scan a code*) or opens its link (a device that already has data then asks before it syncs, since
+the other one receives everything). The two connect directly (WebRTC); public Nostr relays only
 introduce them, and that introduction is itself encrypted (by Trystero, under a password derived from the pairing key).
 Everything sent is gzipped, then sealed with XChaCha20-Poly1305 via [pqbox](https://github.com/maxgfr/pqbox), under a
 key derived with HKDF-SHA-256 from a 256-bit pairing key that exists only in the QR code, which works once, for 5
