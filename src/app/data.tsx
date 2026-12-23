@@ -22,7 +22,7 @@ import {
 import { PRESET_EXERCISES, type PresetSlug, type PresetSport } from '../core/presets/catalog.ts'
 import { buildPreset } from '../core/presets/presets.ts'
 import { refreshPresets } from '../core/presets/refresh.ts'
-import { applyImport, type ImportMode, type ImportPlan, isWhole, partsOf } from '../core/storage/backup.ts'
+import { applyImport, type ImportMode, type ImportPlan, isWhole, partsOf, restored } from '../core/storage/backup.ts'
 import { idbStore } from '../core/storage/idb.ts'
 import { migrateGoals, migrateV1, nameDays, needsGoalMigration, needsMigration } from '../core/storage/migrate.ts'
 import { type CollectionName, type Collections, memoryStore, type Store } from '../core/storage/store.ts'
@@ -354,9 +354,9 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
       const here = await snapshot()
       if (!loaded || !here) return undefined
       const plan = applyImport(here, file, parts, mode)
-      // Every part of a whole backup in place of the device's: the file as it is, what it deleted included.
+      // Every part of a whole backup in place of the device's: the file's records as they are.
       if (mode === 'replace' && isWhole(parts) && isWhole(partsOf(file))) {
-        await replaceAll(file)
+        await replaceAll(restored(file))
         return plan
       }
       // The file's records keep their dates, so a sync still keeps the newest of each. Nothing is kept as deleted.

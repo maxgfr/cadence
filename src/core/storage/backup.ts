@@ -171,9 +171,17 @@ export function parseBackup(text: string): Backup {
   return parsed.data
 }
 
+/**
+ * A whole backup as the device's data. What it remembers as deleted stays out: it was deleted on the device it comes
+ * from, and kept here it would delete on every device this one syncs with. Importing deletes nothing elsewhere.
+ */
+export function restored(backup: Backup): Backup {
+  return { ...backup, deleted: [], settings: Settings.parse({ ...backup.settings, onboarded: true }) }
+}
+
 /** Replaces the device's data with a backup. Secrets on the device are kept. */
 export async function importBackup(store: Store, backup: Backup): Promise<void> {
-  await store.replaceAll({ ...backup, settings: Settings.parse({ ...backup.settings, onboarded: true }) })
+  await store.replaceAll(restored(backup))
 }
 
 /** How an import meets what is on the device: added to it (the newer of each record kept), or in place of it. */

@@ -10,7 +10,7 @@ import {
   type Program,
   type Session,
 } from '../model/schemas.ts'
-import { exportBackup } from '../storage/backup.ts'
+import { exportBackup, importBackup } from '../storage/backup.ts'
 import { memoryStore } from '../storage/store.ts'
 import { isPairingKey, newPairingKey, open, seal, signalingPassword } from './crypto.ts'
 import { mergeSnapshots, total } from './merge.ts'
@@ -231,6 +231,23 @@ describe('training on the phone, editing programs on the computer', () => {
     expect(merged.notes.map((n) => n.id)).toEqual(['pc', 'phone'])
     expect(merged.deleted.map((d) => d.id)).toEqual(['old'])
   })
+})
+
+test('a backup restored on a device deletes nothing on the one it then syncs with', async () => {
+  const note = (id: string) => ({ id, text: id, createdAt: T1, updatedAt: T1 })
+  // The note was deleted on the first device, whose backup remembers it.
+  const first = memoryStore()
+  await first.put('notes', note('kept'))
+  await first.putTombstone({ collection: 'notes', id: 'elsewhere', deletedAt: T3 })
+  const file = await exportBackup(first)
+  expect(file.deleted).toHaveLength(1)
+
+  const restoredOn = memoryStore()
+  await importBackup(restoredOn, file)
+  const other = snapshot({ notes: [note('elsewhere'), note('kept')] })
+  const { merged, sent } = mergeSnapshots(await exportBackup(restoredOn), other)
+  expect(merged.notes.map((n) => n.id)).toEqual(['elsewhere', 'kept'])
+  expect(sent.notes).toBe(0)
 })
 
 describe('end-to-end encryption', () => {
