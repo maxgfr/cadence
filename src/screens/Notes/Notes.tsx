@@ -35,8 +35,9 @@ export function Notes() {
           e.preventDefault()
           const value = text.trim()
           if (!value) return
-          await data.put('notes', { id: newId(), text: value, createdAt: new Date().toISOString() })
+          // Emptied first: cleared once saved, it would take the start of the next note with it.
           setText('')
+          await data.put('notes', { id: newId(), text: value, createdAt: new Date().toISOString() })
         }}
       >
         <TextArea

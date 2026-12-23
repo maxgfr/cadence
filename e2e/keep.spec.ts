@@ -89,6 +89,21 @@ test('a note being typed outlives another screen, a reload and its sheet closing
   await expect(text).toHaveValue('Seat at 4')
 })
 
+test('the next note can be started while the last one is being saved', async ({ page }) => {
+  await startWithGym(page)
+  await page.goto('./#/notes')
+  await page.getByLabel('New note').fill('First note')
+  // In one go, as a slow phone would see it: the save cannot finish before the next words are typed.
+  await page.getByLabel('New note').evaluate((field) => {
+    if (!(field instanceof HTMLTextAreaElement)) throw new Error('not a text area')
+    field.form?.requestSubmit()
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(field, 'Second note')
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await expect(page.getByRole('button', { name: /^First note/ })).toBeVisible()
+  await expect(page.getByLabel('New note')).toHaveValue('Second note')
+})
+
 test('two tabs show and keep each other’s changes', async ({ page, context }) => {
   await startWithGym(page)
   await page.goto('./#/notes')
