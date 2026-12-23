@@ -2,8 +2,8 @@ import { useState } from 'react'
 
 /*
  * What is being written and not saved yet, kept across a change of screen, a reload and a closed app. localStorage
- * belongs to every site of maxgfr.github.io: each name starts with Cadence's, and a refused write only means the text
- * lives in memory.
+ * belongs to the origin, which many sites shared at the old address: each name starts with Cadence's, and a refused
+ * write only means the text lives in memory.
  */
 const PREFIX = 'cadence:kept:'
 

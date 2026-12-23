@@ -11,7 +11,7 @@ export function pwaOptions(base: string): Partial<VitePWAOptions> {
     base,
     pwaAssets: { config: true, overrideManifestIcons: true },
     manifest: {
-      id: '/cadence/',
+      id: '/',
       name: 'Cadence',
       short_name: 'Cadence',
       description: 'Plan and log gym, swim and sprint training. Local-first.',
@@ -29,7 +29,9 @@ export function pwaOptions(base: string): Partial<VitePWAOptions> {
     },
     workbox: {
       globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2,json}'],
-      globIgnores: ['**/apple-splash-*.png'],
+      // move.html brings over the data of the old address: a page of its own, not the app's.
+      globIgnores: ['**/apple-splash-*.png', '**/move.html'],
+      navigateFallbackDenylist: [/^\/move\.html/],
       maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
       navigateFallback: 'index.html',
       cleanupOutdatedCaches: true,

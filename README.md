@@ -6,7 +6,7 @@ sets, and follow records, goals and progress charts. It works offline, keeps its
 and needs no account. The app starts empty; a demo (Gym, Swimming, Track and field, any combination) gives a solid
 starting point. AI, to design programs and propose exercises, is optional and uses your own model and key.
 
-- App: <https://maxgfr.github.io/cadence/>
+- App: <https://cadence.maxgfr.fr/>
 - Interface languages: English, French and German (the system's by default, or chosen in *Settings*).
 
 ## Features
@@ -120,7 +120,7 @@ any provider's address can be replaced by a proxy or gateway that speaks the sam
 through [`llm-connect`](https://github.com/maxgfr/llm-models/tree/main/packages/llm-connect), which applies each
 provider's browser rules and reads its errors. A custom OpenAI-compatible endpoint covers Ollama, LM Studio or a proxy; local servers work from
 a browser on the same computer. Ollama only answers pages it trusts: start it with
-`OLLAMA_ORIGINS=https://maxgfr.github.io ollama serve` to use it from the deployed app, then enter
+`OLLAMA_ORIGINS=https://cadence.maxgfr.fr ollama serve` to use it from the deployed app, then enter
 `http://localhost:11434/v1` and the model's name (for example `qwen2.5:7b`). Small local models may need a retry or
 two to return a complete program.
 
@@ -150,8 +150,9 @@ home screen: to sync that app, scan from inside it (*Settings › Sync with anot
   encrypted at rest by `llm-connect` with pqbox (XChaCha20-Poly1305), so they are never written in clear text. The
   random key that seals them is kept in IndexedDB next to them, so a full copy of the site's storage, or script running
   in the page, can still decrypt them: the strict Content-Security-Policy is what guards against the latter.
-- `maxgfr.github.io` is shared by every site the author publishes on GitHub Pages. If you rely on Cadence, deploy your
-  own fork on your own domain, and export a backup now and then.
+- Cadence has an address of its own, so no other site can read what it stores. Its old address, `maxgfr.github.io`, is
+  shared by every site the author publishes on GitHub Pages: [this page](https://cadence.maxgfr.fr/move.html) copies the
+  data left there. Export a backup now and then.
 
 ## Agent skill
 

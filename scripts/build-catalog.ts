@@ -10,7 +10,7 @@ import {
   toCatalogModels,
 } from '../src/core/ai/catalog.ts'
 
-const ORIGIN = 'https://maxgfr.github.io'
+const ORIGIN = 'https://cadence.maxgfr.fr'
 const OUT = new URL('../src/core/ai/catalog.json', import.meta.url)
 /** Gzipped bytes; the catalog is its own lazy chunk, fetched only by the AI screens. */
 const BUDGET = 200 * 1024

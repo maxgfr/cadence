@@ -293,9 +293,11 @@ describe('end-to-end encryption', () => {
 describe('pairing', () => {
   test('the QR link carries a room and the key, and reads back; anything else is not a pairing', () => {
     const p = newPairing(newPairingKey())
-    const link = pairingLink('https://maxgfr.github.io/cadence/#/settings', p)
-    expect(link).toStartWith('https://maxgfr.github.io/cadence/#/sync?r=')
+    const link = pairingLink('https://cadence.maxgfr.fr/#/settings', p)
+    expect(link).toStartWith('https://cadence.maxgfr.fr/#/sync?r=')
     expect(parsePairing(link)).toEqual(p)
+    // A device still open at the old address shows a code this one can read.
+    expect(parsePairing(pairingLink('https://maxgfr.github.io/cadence/#/settings', p))).toEqual(p)
     expect(parsePairing('https://example.com/?r=abc&k=short')).toBeUndefined()
     expect(parsePairing('hello')).toBeUndefined()
   })

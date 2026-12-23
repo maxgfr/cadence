@@ -4,7 +4,7 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { pwaOptions } from './pwa.config.ts'
 
-const base = process.env.VITE_BASE ?? '/cadence/'
+const base = process.env.VITE_BASE ?? '/'
 
 /** Runs a git command; null where git or the answer is unavailable (a source tarball, a shallow clone). */
 function git(args: string): string | null {

@@ -1,7 +1,7 @@
 # Cadence
 
 Local-first training tracker PWA for gym, swimming and sprint (TypeScript, Bun, Vite, React), hosted on GitHub Pages
-under `/cadence/`, no server.
+at `cadence.maxgfr.fr`, no server.
 
 ## Commands
 

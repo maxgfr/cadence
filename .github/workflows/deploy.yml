@@ -19,7 +19,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      VITE_BASE: /cadence/
       APP_VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v7

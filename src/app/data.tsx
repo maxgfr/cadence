@@ -243,9 +243,8 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
   /** Deletions the browser refused to remember. */
   const unsavedDeleted = useRef<Deleted[]>([])
   /**
-   * Runs one write. maxgfr.github.io is a single origin shared by many sites, so its storage can be full: a refused
-   * write keeps the change in memory and is counted (and reported to the user) instead of thrown. Returns whether it
-   * was stored.
+   * Runs one write. The origin's storage can be full (many sites shared it at the old address): a refused write keeps
+   * the change in memory and is counted (and reported to the user) instead of thrown. Returns whether it was stored.
    */
   const write = useCallback(async (op: () => Promise<void>): Promise<boolean> => {
     writes.current++

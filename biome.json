@@ -9,7 +9,8 @@
       "!coverage",
       "!playwright-report",
       "!test-results",
-      "!src/core/ai/catalog.json"
+      "!src/core/ai/catalog.json",
+      "!public/move.html"
     ]
   },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 },

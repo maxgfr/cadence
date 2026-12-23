@@ -91,7 +91,7 @@ test('a backup holds what the browser refused to store', async ({ page }) => {
   await page.getByLabel('New note').fill('Stored note')
   await page.getByRole('button', { name: 'Add note' }).click()
   await expect(page.getByRole('button', { name: /^Stored note/ })).toBeVisible()
-  // maxgfr.github.io is one origin for many sites: another one can fill the storage quota.
+  // The storage quota can be full (at the old address, many sites shared one).
   await page.evaluate(() => {
     IDBObjectStore.prototype.put = () => {
       throw new DOMException('The quota has been exceeded.', 'QuotaExceededError')

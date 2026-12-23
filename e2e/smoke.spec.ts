@@ -401,7 +401,7 @@ test('Settings checks for a new version: up to date online, could not check offl
 test('a change the browser refuses to store is reported, and the app keeps working', async ({ page }) => {
   await page.goto('./')
   await expect(page.getByRole('heading', { name: 'Cadence' })).toBeVisible()
-  // maxgfr.github.io is one origin for many sites: another one can fill the storage quota.
+  // The storage quota can be full (at the old address, many sites shared one).
   await page.evaluate(() => {
     IDBObjectStore.prototype.put = () => {
       throw new DOMException('The quota has been exceeded.', 'QuotaExceededError')

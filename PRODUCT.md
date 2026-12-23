@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Delegated, confirmed in the approved plan: the stack and conventions of the author's `cursus` app. Bun 1.4 (package manager, scripts, `bun test`), Vite 8 + vite-plugin-pwa 2, React 19, TypeScript 7 strict, wouter, native CSS (custom-property tokens + CSS Modules), Biome 2, zod 4, IndexedDB through `idb`. Charts are hand-written SVG, no charting library. Static hosting on GitHub Pages under `/cadence/`; no server of any kind.
+Delegated, confirmed in the approved plan: the stack and conventions of the author's `cursus` app. Bun 1.4 (package manager, scripts, `bun test`), Vite 8 + vite-plugin-pwa 2, React 19, TypeScript 7 strict, wouter, native CSS (custom-property tokens + CSS Modules), Biome 2, zod 4, IndexedDB through `idb`. Charts are hand-written SVG, no charting library. Static hosting on GitHub Pages at `cadence.maxgfr.fr`; no server of any kind.
 
 ## Users
 
