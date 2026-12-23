@@ -244,3 +244,15 @@ test('the app shortcut to log a session opens Today', async ({ page }) => {
   await page.goto('./#/log')
   await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible()
 })
+
+test('a keyboard skips to the content of the screen it is on', async ({ page }) => {
+  await startWithGym(page)
+  await tab(page, 'Programs').click()
+  await expect(page.getByRole('heading', { name: 'Programs', level: 1 })).toBeVisible()
+  const skip = page.getByText('Skip to content')
+  await skip.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#main')).toBeFocused()
+  await expect(page).toHaveURL(/#\/programs$/)
+  await expect(page.getByRole('heading', { name: 'Programs', level: 1 })).toBeVisible()
+})

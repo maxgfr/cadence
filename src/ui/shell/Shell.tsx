@@ -44,9 +44,10 @@ export function Shell({ children }: { children: ReactNode }) {
   const current = sectionOf(location)
   return (
     <div className={cx(styles.shell, focus && styles.focus)}>
-      <a className={styles.skip} href="#main">
+      {/* Not a link: what follows # is the screen's address here, so "#main" would open a screen called "main". */}
+      <button type="button" className={styles.skip} onClick={() => document.getElementById('main')?.focus()}>
         {t.shell.skipToContent}
-      </a>
+      </button>
       {!focus && (
         <nav className={styles.nav} aria-label={t.shell.mainNav}>
           <span className={styles.brand}>{t.common.appName}</span>
