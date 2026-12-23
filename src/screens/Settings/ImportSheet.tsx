@@ -12,7 +12,7 @@ import { Sheet } from '../../ui/components/Sheet.tsx'
 import { BackupParts } from './BackupParts.tsx'
 import styles from './Settings.module.css'
 
-/** What an import took, in the order of the parts. */
+/** What an import took and removed, in the order of the parts. */
 const SUMMARY: readonly CollectionName[] = ['sessions', 'exercises', 'disciplines', 'programs', 'goals', 'notes']
 
 /** Imports the parts of a backup file the athlete keeps ticked, added to the device's data or in place of them. */
@@ -35,7 +35,12 @@ export function ImportSheet({ file, onClose }: { file: Backup | undefined; onClo
   const summary = (plan: ImportPlan) => {
     const what = SUMMARY.filter((c) => plan.counts[c] > 0).map((c) => b[c](plan.counts[c]))
     if (plan.settings) what.push(b.settings)
-    return what.length === 0 ? b.nothingNew : b.imported(what.join(', '))
+    const gone = SUMMARY.filter((c) => plan.removes[c].length > 0).map((c) => b[c](plan.removes[c].length))
+    const said = [
+      ...(what.length > 0 ? [b.imported(what.join(', '))] : []),
+      ...(gone.length > 0 ? [b.removed(gone.join(', '))] : []),
+    ]
+    return said.length === 0 ? b.nothingNew : said.join('. ')
   }
 
   return (

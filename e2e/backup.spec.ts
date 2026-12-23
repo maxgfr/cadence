@@ -53,3 +53,34 @@ test('history alone comes back from a backup, without the programs', async ({ pa
   await page.goto('./#/progress?view=history')
   await expect(page.getByRole('heading', { name: 'No session logged yet' })).toHaveCount(0)
 })
+
+test('an import in place of the data says what it removed', async ({ page }) => {
+  await startWithGymHistory(page)
+  await page.goto('./#/notes')
+  for (const text of ['Seat at 4', 'Belt on the third hole']) {
+    await page.getByLabel('New note').fill(text)
+    await page.getByRole('button', { name: 'Add note' }).click()
+    await expect(page.getByRole('button', { name: new RegExp(`^${text}`) })).toBeVisible()
+  }
+
+  const at = '2026-12-01T10:00:00.000Z'
+  const lists = { disciplines: [], exercises: [], programs: [], sessions: [], goals: [], deleted: [] }
+  const replaceNotes = async (notes: { id: string; text: string; createdAt: string }[]) => {
+    await page.goto('./#/settings')
+    const file = { app: 'cadence', version: 13, exportedAt: at, settings: {}, ...lists, notes, parts: ['notes'] }
+    await page
+      .getByLabel('Backup file')
+      .setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) })
+    const sheet = page.getByRole('dialog', { name: 'Import a backup' })
+    await sheet.getByRole('radio', { name: 'Replace' }).check()
+    await sheet.getByRole('button', { name: 'Import', exact: true }).click()
+  }
+
+  await replaceNotes([])
+  await expect(page.getByText('Removed from this device: 2 notes', { exact: true })).toBeVisible()
+  await expect(page.getByText(/^Nothing new/)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Undo' }).click()
+
+  await replaceNotes([{ id: 'n1', text: 'Another device', createdAt: at }])
+  await expect(page.getByText('Backup imported: 1 note. Removed from this device: 2 notes')).toBeVisible()
+})
