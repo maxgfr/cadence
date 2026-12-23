@@ -36,6 +36,7 @@ import {
 import { idbStore } from '../core/storage/idb.ts'
 import { migrateGoals, migrateV1, nameDays, needsGoalMigration, needsMigration } from '../core/storage/migrate.ts'
 import { type CollectionName, type Collections, memoryStore, type Store } from '../core/storage/store.ts'
+import { mergeSnapshots } from '../core/sync/merge.ts'
 
 /** Puts the data back as it was before a change, with what was saved since. */
 export type Undo = () => Promise<void>
@@ -71,6 +72,8 @@ export interface Data {
    * What leaves the device (a backup, a sync) and what an undo puts back is read here, never from the store alone.
    */
   snapshot(): Promise<Backup>
+  /** Writes what a sync merged from an earlier snapshot, with what was saved or deleted here since. */
+  applySync(merged: Backup): Promise<void>
   /**
    * Imports these parts of a backup: added to the device's data (the newer of each record kept) or in place of those
    * parts only. Returns what it did, and how to undo it.
@@ -422,6 +425,11 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
     return behind.current === 'some' ? withUnsaved(stored, shown) : stored
   }, [])
 
+  const applySync = useCallback(
+    async (merged: Backup) => replaceAll(mergeSnapshots(merged, await snapshot()).merged),
+    [replaceAll, snapshot],
+  )
+
   /** Puts other data in place of what is here, and returns how to undo it. */
   const change = useCallback(
     async (before: Backup, next: Backup): Promise<Undo> => {
@@ -543,6 +551,7 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
       remove: inTurn(remove),
       replaceAll: inTurn(replaceAll),
       snapshot: inTurn(snapshot),
+      applySync: inTurn(applySync),
       importBackup: inTurn(importBackup),
       erase: inTurn(erase),
       loadDemo: inTurn(loadDemo),
@@ -556,6 +565,7 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
       remove,
       replaceAll,
       snapshot,
+      applySync,
       importBackup,
       erase,
       loadDemo,

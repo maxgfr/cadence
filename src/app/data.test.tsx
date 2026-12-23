@@ -3,6 +3,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import type { Backup, Note } from '../core/model/schemas.ts'
 import { idbStore } from '../core/storage/idb.ts'
+import { mergeSnapshots } from '../core/sync/merge.ts'
 import { type Data, DataProvider, useData } from './data.tsx'
 
 // The provider renders no element of its own: what React asks of the page to mount it is all there is here.
@@ -125,5 +126,63 @@ describe('a change made while everything is being replaced', () => {
       await data().put('notes', note('after'))
     })
     await expectNotes(['after', 'before'])
+  })
+})
+
+describe('a change made between the snapshot of a sync and its end', () => {
+  /** What the merge gives from this device as it is now and another one with these notes. */
+  const mergedWith = async (...notes: Note[]) => {
+    const here = await data().snapshot()
+    return mergeSnapshots(here, { ...here, notes }).merged
+  }
+
+  test('a record saved meanwhile stays, with those of the other device', async () => {
+    await act(async () => {
+      const merged = await mergedWith(note('theirs'))
+      await data().put('notes', note('meanwhile'))
+      await data().applySync(merged)
+    })
+    await expectNotes(['before', 'meanwhile', 'theirs'])
+  })
+
+  test('a record changed meanwhile keeps the change', async () => {
+    await act(async () => {
+      const merged = await mergedWith()
+      await data().put('notes', { ...note('before'), text: 'Changed' })
+      await data().applySync(merged)
+    })
+    expect(data().notes.map((n) => n.text)).toEqual(['Changed'])
+  })
+
+  test('a record deleted meanwhile stays deleted, for the next sync too', async () => {
+    await act(async () => {
+      const merged = await mergedWith(note('theirs'))
+      await data().remove('notes', 'before')
+      await data().applySync(merged)
+    })
+    await expectNotes(['theirs'])
+    expect((await data().snapshot()).deleted.map((d) => d.id)).toContain('before')
+  })
+
+  test('a setting chosen meanwhile stays', async () => {
+    await act(async () => {
+      await data().updateSettings({ theme: 'light' })
+      const merged = await mergedWith()
+      // Settings are dated to the millisecond.
+      await new Promise((r) => setTimeout(r, 2))
+      await data().updateSettings({ theme: 'dark' })
+      await data().applySync(merged)
+    })
+    expect(data().settings.theme).toBe('dark')
+  })
+
+  test('what the other device deleted goes, when nothing changed it here', async () => {
+    await act(async () => {
+      const here = await data().snapshot()
+      const deleted = [{ collection: 'notes' as const, id: 'before', deletedAt: new Date().toISOString() }]
+      const { merged } = mergeSnapshots(here, { ...here, notes: [], deleted })
+      await data().applySync(merged)
+    })
+    await expectNotes([])
   })
 })

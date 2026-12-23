@@ -108,6 +108,8 @@ export function Sync() {
         setStep('syncing')
         // Everything goes, the AI settings and key included (sealed end to end); the newest win on both devices.
         const previous = lastSynced()
+        // What is saved here from now on is new to the other device.
+        const since = new Date()
         const exchange = runSync(link.channel, pairing.key, {
           snapshot: async () => ({
             backup: await data.snapshot(),
@@ -123,7 +125,7 @@ export function Sync() {
               : {}),
           }),
           apply: async (merged, theirs) => {
-            await data.replaceAll(merged)
+            await data.applySync(merged)
             if (theirs) await ai.save(parseConfig(theirs.config), theirs.key, theirs.savedAt)
           },
         })
@@ -131,7 +133,7 @@ export function Sync() {
           exchange,
           new Promise<never>((_, reject) => setTimeout(() => reject(new SyncError('timeout')), EXCHANGE_MS)),
         ])
-        markSynced()
+        markSynced(since)
         setPhase({ kind: 'done', outcome, fromLink: !shown && opened.current })
       } catch (e) {
         const reason = e instanceof SyncError ? e : ctrl.signal.reason instanceof SyncError ? ctrl.signal.reason : null
