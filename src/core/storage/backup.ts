@@ -14,7 +14,7 @@ import {
   Settings,
 } from '../model/schemas.ts'
 import { newer, usedIds } from '../sync/merge.ts'
-import { migrateGoals, migrateV1 } from './migrate.ts'
+import { migrateGoals, migrateV1, nameDays } from './migrate.ts'
 import { COLLECTIONS, type CollectionName, type Collections, type Store } from './store.ts'
 
 /** Every part of a backup, in the order they are offered. */
@@ -159,6 +159,8 @@ export function parseBackup(text: string): Backup {
   }
   const goals = (raw as { goals?: unknown }).goals
   if (Array.isArray(goals)) raw = { ...(raw as object), goals: migrateGoals(goals) }
+  const programs = (raw as { programs?: unknown }).programs
+  if (Array.isArray(programs)) raw = { ...(raw as object), programs: nameDays(programs) }
   const parsed = Backup.safeParse(raw)
   if (!parsed.success) {
     const issue = parsed.error.issues[0]

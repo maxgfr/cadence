@@ -19,6 +19,7 @@ import {
 } from '../../core/model/program.ts'
 import type { Block, Day, Program } from '../../core/model/schemas.ts'
 import { customizeProgram, isPresetProgram } from '../../core/presets/refresh.ts'
+import { nameDays } from '../../core/storage/migrate.ts'
 import { Button, buttonClass } from '../../ui/components/Button.tsx'
 import { EmptyState } from '../../ui/components/EmptyState.tsx'
 import { Field } from '../../ui/components/Field.tsx'
@@ -146,13 +147,15 @@ function ProgramForm({ initial, draft, saved }: { initial: Program; draft?: Prog
     changeWeek((days) => days.map((x, i) => (i === d ? fn(x) : x)))
 
   async function save() {
-    const final = {
+    const whole: Program = {
       ...program,
       name: program.name.trim() || t.common.program,
       // A set of sessions is the days of one week.
       weeks: set ? program.weeks.slice(0, 1) : program.weeks,
       updatedAt: new Date().toISOString(),
     }
+    // A day left without a name is called by its place: a backup cannot hold one without.
+    const final = nameDays([whole])[0] ?? whole
     const used = JSON.stringify(final.weeks)
     for (const d of draft?.newDisciplines ?? []) {
       if (used.includes(d.id) || draft?.newExercises.some((e) => e.disciplineId === d.id && used.includes(e.id)))

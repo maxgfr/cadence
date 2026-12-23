@@ -1,4 +1,5 @@
 import { DEMO_DISCIPLINES, type DemoSport, demoExercise, sportOf } from '../demo/catalog.ts'
+import { currentMessages } from '../i18n/index.ts'
 import type { Discipline, Exercise, Goal, Program, Session } from '../model/schemas.ts'
 
 /**
@@ -36,6 +37,35 @@ export function migrateGoals<T>(goals: readonly T[]): T[] {
   return goals.map((g) =>
     typeof g === 'object' && g !== null && OLD_GOAL_KINDS.has((g as Raw).kind) ? { ...g, kind: 'exercise' } : g,
   )
+}
+
+const isRecord = (x: unknown): x is Raw => typeof x === 'object' && x !== null
+/** The longest name a week can have. */
+const WEEK_NAME_MAX = 60
+
+/**
+ * Programs whose days all have a name and whose week names fit: the editor once saved a day (a session of a set) with
+ * its name emptied, and a duplicated week under a longer name, which a backup cannot hold. A nameless one is called by
+ * its place, as when it was added. Programs that need nothing are returned as they are, the same objects.
+ */
+export function nameDays<T>(programs: readonly T[]): T[] {
+  const { sessionN, dayN } = currentMessages().programs
+  return programs.map((p) => {
+    if (!isRecord(p) || !Array.isArray(p.weeks)) return p
+    let changed = false
+    const weeks = p.weeks.map((w: unknown) => {
+      if (!isRecord(w) || !Array.isArray(w.days)) return w
+      const days = w.days.map((d: unknown, i) => {
+        if (!isRecord(d) || typeof d.name !== 'string' || d.name.trim() !== '') return d
+        changed = true
+        return { ...d, name: p.layout === 'sessions' ? sessionN(i + 1) : dayN(i + 1) }
+      })
+      const long = typeof w.name === 'string' && w.name.length > WEEK_NAME_MAX
+      if (long) changed = true
+      return { ...w, ...(long ? { name: (w.name as string).slice(0, WEEK_NAME_MAX) } : {}), days }
+    })
+    return changed ? { ...p, weeks } : p
+  })
 }
 
 /** Whether any record still has a version 1 shape. */

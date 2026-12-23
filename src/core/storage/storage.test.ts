@@ -1,7 +1,14 @@
 import { describe, expect, test } from 'bun:test'
 import { openDB } from 'idb'
 import { instantiate, TEMPLATES } from '../demo/programs.ts'
-import { BACKUP_VERSION, type Backup, DEFAULT_SETTINGS, EXERCISE_PHOTO_MAX, Exercise } from '../model/schemas.ts'
+import {
+  BACKUP_VERSION,
+  type Backup,
+  type Day,
+  DEFAULT_SETTINGS,
+  EXERCISE_PHOTO_MAX,
+  Exercise,
+} from '../model/schemas.ts'
 import { entry, IDX, must, session, set } from '../testkit.test.ts'
 import {
   applyImport,
@@ -14,7 +21,7 @@ import {
   sessionsCsv,
 } from './backup.ts'
 import { idbStore } from './idb.ts'
-import { needsGoalMigration } from './migrate.ts'
+import { nameDays, needsGoalMigration } from './migrate.ts'
 import { memoryStore, type Store } from './store.ts'
 
 let n = 0
@@ -139,6 +146,43 @@ describe('parseBackup', () => {
     expect(b.programs).toHaveLength(1)
     expect(b.version).toBe(BACKUP_VERSION)
     expect(b.programs.every((p) => p.layout === undefined)).toBe(true)
+  })
+})
+
+describe('a program saved with a session left without a name', () => {
+  const at = '2026-12-01T10:00:00.000Z'
+  const day = (id: string, name: string): Day => ({ id, name, blocks: [] })
+  const program = (id: string, days: Day[], week = 'Week 1') => ({
+    id,
+    name: 'My split',
+    goal: '',
+    source: 'manual' as const,
+    weeks: [{ id: 'w', name: week, days }],
+    createdAt: at,
+    updatedAt: at,
+  })
+
+  test('is read back from its backup, the session named by its place', async () => {
+    const store = memoryStore()
+    await store.put('programs', { ...program('set', [day('a', 'Legs'), day('b', '')]), layout: 'sessions' })
+    await store.put('programs', program('plan', [day('c', '  ')]))
+    await store.put('notes', { id: 'n', text: 'Seat at 4', createdAt: at })
+    const b = parseBackup(JSON.stringify(await exportBackup(store)))
+    expect(b.programs.map((p) => p.weeks[0]?.days.map((d) => d.name))).toEqual([['Legs', 'Session 2'], ['Day 1']])
+    expect(b.programs[0]?.updatedAt).toBe(at)
+    expect(b.notes).toHaveLength(1)
+  })
+
+  test('so is one whose duplicated week has too long a name', async () => {
+    const store = memoryStore()
+    await store.put('programs', program('plan', [day('c', 'Legs')], `${'w'.repeat(60)} (copy)`))
+    const b = parseBackup(JSON.stringify(await exportBackup(store)))
+    expect(b.programs[0]?.weeks[0]?.name).toBe('w'.repeat(60))
+  })
+
+  test('a program that has all its names stays the same object', () => {
+    const p = program('plan', [day('c', 'Legs')])
+    expect(nameDays([p])[0]).toBe(p)
   })
 })
 

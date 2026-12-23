@@ -24,7 +24,7 @@ import { buildPreset } from '../core/presets/presets.ts'
 import { refreshPresets } from '../core/presets/refresh.ts'
 import { applyImport, type ImportMode, type ImportPlan, isWhole, partsOf } from '../core/storage/backup.ts'
 import { idbStore } from '../core/storage/idb.ts'
-import { migrateGoals, migrateV1, needsGoalMigration, needsMigration } from '../core/storage/migrate.ts'
+import { migrateGoals, migrateV1, nameDays, needsGoalMigration, needsMigration } from '../core/storage/migrate.ts'
 import { type CollectionName, type Collections, memoryStore, type Store } from '../core/storage/store.ts'
 
 export interface Data {
@@ -130,14 +130,18 @@ async function readAll(store: Store) {
 
 async function loadFrom(store: Store, persistent: boolean): Promise<Loaded> {
   const { settings, notes, ...stored } = await readAll(store)
+  // What is written here (program text, the name of a day) follows the interface language, set before the interface is.
+  setDisplayLocale(resolveLocale(settings.language, typeof navigator === 'undefined' ? [] : navigator.languages))
   let lists = stored
-  // Data written by version 1 (fixed disciplines, built-in exercises) is moved to today's shape once.
   // Older data is moved to today's shape once: version 1 (fixed disciplines, built-in exercises), then goals of
   // versions 1 to 3 (`e1rm`, `best_time`).
   const v1 = needsMigration(lists)
   if (v1) lists = migrateV1(lists)
-  if (v1 || needsGoalMigration(lists.goals)) {
-    lists = { ...lists, goals: migrateGoals(lists.goals) }
+  // Days saved without a name get one, or a backup of them could not be read back.
+  const programs = nameDays(lists.programs)
+  const named = programs.some((p, i) => p !== lists.programs[i])
+  if (v1 || named || needsGoalMigration(lists.goals)) {
+    lists = { ...lists, programs, goals: migrateGoals(lists.goals) }
     // Migrated in memory either way; a refused write is retried on the next load.
     await store.replaceAll({ ...lists, notes, settings }).catch(() => {})
   }
@@ -156,8 +160,6 @@ async function refreshStoredPresets<L extends Pick<Loaded, 'disciplines' | 'exer
   lists: L,
   settings: Settings,
 ): Promise<L> {
-  // The program text follows the interface language, set here before the interface is.
-  setDisplayLocale(resolveLocale(settings.language, typeof navigator === 'undefined' ? [] : navigator.languages))
   const changes = refreshPresets(lists, settings.exerciseLanguage)
   const updatedAt = new Date().toISOString()
   const next = { ...lists }
