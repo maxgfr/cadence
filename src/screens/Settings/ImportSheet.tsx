@@ -80,9 +80,7 @@ export function ImportSheet({ file, onClose }: { file: Backup | undefined; onClo
                   const changed = mode === 'replace' || took !== b.nothingNew
                   toast(
                     took,
-                    changed && before
-                      ? [{ label: t.forms.undo, onClick: () => data.replaceAll(before) }]
-                      : undefined,
+                    changed && before ? [{ label: t.forms.undo, onClick: () => data.replaceAll(before) }] : undefined,
                   )
                 }
                 onClose()

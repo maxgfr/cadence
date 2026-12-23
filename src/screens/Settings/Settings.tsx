@@ -302,10 +302,7 @@ export function Settings() {
                   })
                   setConfirmErase(false)
                   forget()
-                  toast(
-                    t.settings.erased,
-                    before && [{ label: t.forms.undo, onClick: () => data.replaceAll(before) }],
-                  )
+                  toast(t.settings.erased, before && [{ label: t.forms.undo, onClick: () => data.replaceAll(before) }])
                 }}
               >
                 {t.settings.eraseEverything}
