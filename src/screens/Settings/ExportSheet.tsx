@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useData } from '../../app/data.tsx'
 import { useT } from '../../app/i18n.tsx'
 import type { BackupPart } from '../../core/model/schemas.ts'
-import { BACKUP_PARTS, exportBackup, isWhole } from '../../core/storage/backup.ts'
+import { BACKUP_PARTS, isWhole, onlyParts } from '../../core/storage/backup.ts'
 import { Button } from '../../ui/components/Button.tsx'
 import { Sheet } from '../../ui/components/Sheet.tsx'
 import { download } from '../../ui/download.ts'
@@ -34,7 +34,7 @@ export function ExportSheet({ open, onClose }: { open: boolean; onClose: () => v
           onClick={async () => {
             setBusy(true)
             try {
-              const backup = await exportBackup(data.store, new Date(), parts)
+              const backup = onlyParts(await data.snapshot(), parts)
               const name = isWhole(parts) ? 'backup' : parts.join('-')
               download(`cadence-${name}-${data.today}.json`, JSON.stringify(backup, null, 2), 'application/json')
               onClose()

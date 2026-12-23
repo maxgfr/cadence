@@ -6,7 +6,6 @@ import { useData } from '../../app/data.tsx'
 import { useT } from '../../app/i18n.tsx'
 import { lastSynced, markSynced } from '../../app/sync/lastSync.ts'
 import { useToast } from '../../app/toast.tsx'
-import { exportBackup } from '../../core/storage/backup.ts'
 import { newPairingKey } from '../../core/sync/crypto.ts'
 import { total } from '../../core/sync/merge.ts'
 import {
@@ -111,7 +110,7 @@ export function Sync() {
         const previous = lastSynced()
         const exchange = runSync(link.channel, pairing.key, {
           snapshot: async () => ({
-            backup: await exportBackup(data.store),
+            backup: await data.snapshot(),
             ...(previous ? { syncedAt: previous.toISOString() } : {}),
             ...(ai.ready
               ? {

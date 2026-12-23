@@ -10,10 +10,11 @@ import {
   type Goal,
   type Note,
   type Program,
+  readSettings,
   type Session,
   Settings,
 } from '../model/schemas.ts'
-import { newer, usedIds } from '../sync/merge.ts'
+import { mergeSnapshots, newer, usedIds } from '../sync/merge.ts'
 import { migrateGoals, migrateV1, nameDays } from './migrate.ts'
 import { COLLECTIONS, type CollectionName, type Collections, type Store } from './store.ts'
 
@@ -59,23 +60,26 @@ export async function exportBackup(
     store.getSettings(),
     store.tombstones(),
   ])
-  const head: Pick<Backup, 'app' | 'version' | 'exportedAt'> = {
+  const whole: Backup = {
     app: 'cadence',
     version: BACKUP_VERSION,
     exportedAt: now.toISOString(),
+    settings: readSettings(settings),
+    disciplines,
+    exercises,
+    programs,
+    sessions,
+    goals,
+    notes,
+    deleted,
   }
-  if (isWhole(parts))
-    return {
-      ...head,
-      settings: settings ?? DEFAULT_SETTINGS,
-      disciplines,
-      exercises,
-      programs,
-      sessions,
-      goals,
-      notes,
-      deleted,
-    }
+  return onlyParts(whole, parts)
+}
+
+/** These parts of a whole backup. */
+export function onlyParts(whole: Backup, parts: readonly BackupPart[]): Backup {
+  if (isWhole(parts)) return whole
+  const { disciplines, exercises, programs, sessions, goals, notes, settings } = whole
   const has = (p: BackupPart) => parts.includes(p)
   const out: Lists = {
     disciplines: [],
@@ -90,13 +94,23 @@ export async function exportBackup(
   const usedDisciplines = usedIds('disciplines', out)
   out.disciplines = has('exercises') ? disciplines : disciplines.filter((d) => usedDisciplines.has(d.id))
   return {
-    ...head,
+    app: 'cadence',
+    version: BACKUP_VERSION,
+    exportedAt: whole.exportedAt,
     // The schema needs settings; they only count when the part is chosen.
-    settings: has('settings') ? (settings ?? DEFAULT_SETTINGS) : DEFAULT_SETTINGS,
+    settings: has('settings') ? settings : DEFAULT_SETTINGS,
     ...out,
     deleted: [],
     parts: BACKUP_PARTS.filter(has),
   }
+}
+
+/**
+ * What is stored with what the browser refused to store, which only the screen shows: the newer of each record, and
+ * what was deleted on the screen gone. Another tab may have saved since, so neither is the whole of it.
+ */
+export function withUnsaved(stored: Backup, shown: Backup): Backup {
+  return mergeSnapshots(stored, shown).merged
 }
 
 export class BackupError extends Error {}

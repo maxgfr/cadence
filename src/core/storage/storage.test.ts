@@ -19,6 +19,7 @@ import {
   parseBackup,
   partsOf,
   sessionsCsv,
+  withUnsaved,
 } from './backup.ts'
 import { idbStore } from './idb.ts'
 import { nameDays, needsGoalMigration } from './migrate.ts'
@@ -445,6 +446,36 @@ describe('a backup of some parts', () => {
     const back = session('2026-10-01', [], { id: 'gone', updatedAt: '2026-09-30T00:00:00.000Z' })
     const plan = applyImport(here, { ...here, sessions: [back] }, ['history'], 'add', NOW)
     expect(plan.puts.sessions).toEqual([{ ...back, updatedAt: NOW.toISOString() }])
+  })
+})
+
+describe('what the browser refused to store', () => {
+  const T1 = '2026-12-01T10:00:00.000Z'
+  const T2 = '2026-12-02T10:00:00.000Z'
+  const note = (id: string, text: string, updatedAt = T1) => ({ id, text, createdAt: T1, updatedAt })
+
+  test('is in what leaves the device, with what another tab stored since', async () => {
+    const store = memoryStore()
+    await store.put('notes', note('same', 'As stored'))
+    await store.put('notes', note('changed', 'Before'))
+    await store.put('notes', note('deleted', 'Deleted on the screen'))
+    await store.put('notes', note('tab', 'From another tab'))
+    const stored = await exportBackup(store)
+    const shown: Backup = {
+      ...stored,
+      notes: [note('same', 'As stored'), note('changed', 'After', T2), note('new', 'Not stored', T2)],
+      deleted: [{ collection: 'notes', id: 'deleted', deletedAt: T2 }],
+    }
+    const all = parseBackup(JSON.stringify(withUnsaved(stored, shown)))
+    expect(all.notes.map((x) => x.text).sort()).toEqual(['After', 'As stored', 'From another tab', 'Not stored'])
+    expect(all.deleted.map((d) => d.id)).toEqual(['deleted'])
+  })
+
+  test('a setting of another version does not make a backup that cannot be read back', async () => {
+    const store = memoryStore()
+    await store.putSettings({ ...DEFAULT_SETTINGS, weightUnit: 'lb', theme: 'sepia' as 'dark' })
+    const b = parseBackup(JSON.stringify(await exportBackup(store)))
+    expect(b.settings).toMatchObject({ weightUnit: 'lb', theme: 'system' })
   })
 })
 

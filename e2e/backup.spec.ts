@@ -84,3 +84,29 @@ test('an import in place of the data says what it removed', async ({ page }) => 
   await replaceNotes([{ id: 'n1', text: 'Another device', createdAt: at }])
   await expect(page.getByText('Backup imported: 1 note. Removed from this device: 2 notes')).toBeVisible()
 })
+
+test('a backup holds what the browser refused to store', async ({ page }) => {
+  await startWithGymHistory(page)
+  await page.goto('./#/notes')
+  await page.getByLabel('New note').fill('Stored note')
+  await page.getByRole('button', { name: 'Add note' }).click()
+  await expect(page.getByRole('button', { name: /^Stored note/ })).toBeVisible()
+  // maxgfr.github.io is one origin for many sites: another one can fill the storage quota.
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException('The quota has been exceeded.', 'QuotaExceededError')
+    }
+  })
+  await page.getByLabel('New note').fill('Only on the screen')
+  await page.getByRole('button', { name: 'Add note' }).click()
+  await expect(page.getByRole('button', { name: /^Only on the screen/ })).toBeVisible()
+  await expect(page.getByText(/^Storage for this site is full/)).toBeVisible()
+
+  await page.goto('./#/settings')
+  await page.getByRole('button', { name: /Export backup/ }).click()
+  const downloading = page.waitForEvent('download')
+  await page.getByRole('dialog').getByRole('button', { name: 'Export', exact: true }).click()
+  const backup = JSON.parse(await readFile((await (await downloading).path()) ?? '', 'utf8'))
+  expect(backup.notes.map((n: { text: string }) => n.text).sort()).toEqual(['Only on the screen', 'Stored note'])
+  expect(backup.sessions.length).toBeGreaterThan(0)
+})

@@ -9,7 +9,7 @@ import {
   BACKUP_VERSION,
   type Backup,
   type BackupPart,
-  DEFAULT_SETTINGS,
+  type Deleted,
   type Discipline,
   type Exercise,
   type Goal,
@@ -22,7 +22,16 @@ import {
 import { PRESET_EXERCISES, type PresetSlug, type PresetSport } from '../core/presets/catalog.ts'
 import { buildPreset } from '../core/presets/presets.ts'
 import { refreshPresets } from '../core/presets/refresh.ts'
-import { applyImport, type ImportMode, type ImportPlan, isWhole, partsOf, restored } from '../core/storage/backup.ts'
+import {
+  applyImport,
+  exportBackup,
+  type ImportMode,
+  type ImportPlan,
+  isWhole,
+  partsOf,
+  restored,
+  withUnsaved,
+} from '../core/storage/backup.ts'
 import { idbStore } from '../core/storage/idb.ts'
 import { migrateGoals, migrateV1, nameDays, needsGoalMigration, needsMigration } from '../core/storage/migrate.ts'
 import { type CollectionName, type Collections, memoryStore, type Store } from '../core/storage/store.ts'
@@ -53,8 +62,11 @@ export interface Data {
   remove(name: CollectionName, id: string): Promise<void>
   updateSettings(patch: Partial<Settings>): Promise<void>
   replaceAll(backup: Backup): Promise<void>
-  /** Everything on the device now, to put back with `replaceAll` when an import or an erase is undone. */
-  snapshot(): Promise<Backup | undefined>
+  /**
+   * Everything the athlete has now: what is stored, and what the browser refused to store and only this tab shows.
+   * What leaves the device (a backup, a sync) and what an undo puts back is read here, never from the store alone.
+   */
+  snapshot(): Promise<Backup>
   /**
    * Imports these parts of a backup: added to the device's data (the newer of each record kept) or in place of those
    * parts only. Returns what was taken from the file.
@@ -85,6 +97,8 @@ interface Loaded {
   store: Store
   persistent: boolean
   unreadable: boolean
+  /** True when older data was moved to today's shape and could not be written back: what is stored is still old. */
+  unwritten: boolean
   settings: Settings
   disciplines: Discipline[]
   exercises: Exercise[]
@@ -133,6 +147,7 @@ async function loadFrom(store: Store, persistent: boolean): Promise<Loaded> {
   // What is written here (program text, the name of a day) follows the interface language, set before the interface is.
   setDisplayLocale(resolveLocale(settings.language, typeof navigator === 'undefined' ? [] : navigator.languages))
   let lists = stored
+  let unwritten = false
   // Older data is moved to today's shape once: version 1 (fixed disciplines, built-in exercises), then goals of
   // versions 1 to 3 (`e1rm`, `best_time`).
   const v1 = needsMigration(lists)
@@ -143,11 +158,13 @@ async function loadFrom(store: Store, persistent: boolean): Promise<Loaded> {
   if (v1 || named || needsGoalMigration(lists.goals)) {
     lists = { ...lists, programs, goals: migrateGoals(lists.goals) }
     // Migrated in memory either way; a refused write is retried on the next load.
-    await store.replaceAll({ ...lists, notes, settings }).catch(() => {})
+    await store.replaceAll({ ...lists, notes, settings }).catch(() => {
+      unwritten = true
+    })
   }
   // A preset that cannot be rebuilt must not cost the athlete their data: it stays as stored.
   lists = await refreshStoredPresets(store, lists, settings).catch(() => lists)
-  return { store, persistent, unreadable: false, settings, ...lists, notes }
+  return { store, persistent, unreadable: false, unwritten, settings, ...lists, notes }
 }
 
 /**
@@ -208,22 +225,37 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
   const tabs = useRef<BroadcastChannel | null>(null)
   /** Counts the writes begun, so what was read before one is never shown over it. */
   const writes = useRef(0)
-  /** A refused write lives in this tab's memory only: reading the store again would drop it. */
-  const refused = useRef(false)
+  /**
+   * How far what is stored is behind this tab: `some` records were refused, or `all` of a replacement was. Refused
+   * changes live in this tab's memory only: reading the store again would drop them.
+   */
+  const behind = useRef<'no' | 'some' | 'all'>('no')
+  /** Deletions the browser refused to remember. */
+  const unsavedDeleted = useRef<Deleted[]>([])
   /**
    * Runs one write. maxgfr.github.io is a single origin shared by many sites, so its storage can be full: a refused
-   * write keeps the change in memory and is counted (and reported to the user) instead of thrown.
+   * write keeps the change in memory and is counted (and reported to the user) instead of thrown. Returns whether it
+   * was stored.
    */
-  const write = useCallback(async (op: () => Promise<void>) => {
+  const write = useCallback(async (op: () => Promise<void>): Promise<boolean> => {
     writes.current++
     try {
       await op()
       tabs.current?.postMessage('saved')
+      return true
     } catch {
-      refused.current = true
+      if (behind.current === 'no') behind.current = 'some'
       setSaveFailures((n) => n + 1)
+      return false
     }
   }, [])
+  /** Keeps a record as deleted, so a sync deletes it on the other device too (unless changed there since). */
+  const bury = useCallback(
+    async (store: Store, d: Deleted) => {
+      if (!(await write(() => store.putTombstone(d)))) unsavedDeleted.current = [...unsavedDeleted.current, d]
+    },
+    [write],
+  )
 
   // Another tab saved: read its changes, or the next edit here would write this tab's older copy over them.
   useEffect(() => {
@@ -238,7 +270,7 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
     const refresh = async () => {
       const loaded = current.current
       if (!loaded) return soon()
-      if (!loaded.persistent || refused.current) return
+      if (!loaded.persistent || behind.current !== 'no') return
       const before = writes.current
       const stored = await readAll(loaded.store).catch(() => undefined)
       if (tabs.current !== channel) return
@@ -256,7 +288,9 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
   useEffect(() => {
     let live = true
     load().then((l) => {
-      if (live) setLoaded(l)
+      if (!live) return
+      if (l.unwritten) behind.current = 'all'
+      setLoaded(l)
     })
     return () => {
       live = false
@@ -286,13 +320,12 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
       const loaded = current.current
       if (!loaded) return
       await write(() => loaded.store.remove(name, id))
-      // Kept as deleted, so a sync deletes it on the other device too (unless changed there since).
-      await write(() => loaded.store.putTombstone({ collection: name, id, deletedAt: new Date().toISOString() }))
+      await bury(loaded.store, { collection: name, id, deletedAt: new Date().toISOString() })
       setLoaded((l) =>
         l ? { ...l, [name]: (l[name as ListKey] as unknown as { id: string }[]).filter((x) => x.id !== id) } : l,
       )
     },
-    [setLoaded, write],
+    [setLoaded, write, bury],
   )
 
   const updateSettings = useCallback(
@@ -311,7 +344,10 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
       const loaded = current.current
       if (!loaded) return
       const settings = Settings.parse({ ...backup.settings, onboarded: true })
-      await write(() => loaded.store.replaceAll({ ...backup, settings }))
+      const stored = await write(() => loaded.store.replaceAll({ ...backup, settings }))
+      // Stored whole, this tab and the store hold the same again; refused, the store holds none of it.
+      behind.current = stored ? 'no' : 'all'
+      unsavedDeleted.current = stored ? [] : backup.deleted
       setLoaded((l) =>
         l
           ? {
@@ -330,10 +366,10 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
     [setLoaded, write],
   )
 
-  const snapshot = useCallback(async (): Promise<Backup | undefined> => {
+  const snapshot = useCallback(async (): Promise<Backup> => {
     const loaded = current.current
-    if (!loaded) return undefined
-    return {
+    if (!loaded) throw new Error('snapshot before the data is loaded')
+    const shown: Backup = {
       app: 'cadence',
       version: BACKUP_VERSION,
       exportedAt: new Date().toISOString(),
@@ -344,15 +380,19 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
       sessions: loaded.sessions,
       goals: loaded.goals,
       notes: loaded.notes,
-      deleted: await loaded.store.tombstones().catch(() => []),
+      deleted: unsavedDeleted.current,
     }
+    const stored = await exportBackup(loaded.store).catch(() => undefined)
+    if (!stored) return shown
+    if (behind.current === 'all') return { ...shown, deleted: [...stored.deleted, ...shown.deleted] }
+    return behind.current === 'some' ? withUnsaved(stored, shown) : stored
   }, [])
 
   const importBackup = useCallback(
     async (file: Backup, parts: readonly BackupPart[], mode: ImportMode) => {
       const loaded = current.current
+      if (!loaded) return undefined
       const here = await snapshot()
-      if (!loaded || !here) return undefined
       const plan = applyImport(here, file, parts, mode)
       // Every part of a whole backup in place of the device's: the file's records as they are.
       if (mode === 'replace' && isWhole(parts) && isWhole(partsOf(file))) {
@@ -441,12 +481,12 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
       const deletedAt = new Date().toISOString()
       for (const id of ids) {
         await write(() => loaded.store.remove(key, id))
-        await write(() => loaded.store.putTombstone({ collection: key, id, deletedAt }))
+        await bury(loaded.store, { collection: key, id, deletedAt })
       }
       ;(next as Record<ListKey, unknown[]>)[key] = (loaded[key] as { id: string }[]).filter((x) => !ids.has(x.id))
     }
     setLoaded(next)
-  }, [setLoaded, write])
+  }, [setLoaded, write, bury])
 
   const value = useMemo<Data | null>(() => {
     if (!state) return null
