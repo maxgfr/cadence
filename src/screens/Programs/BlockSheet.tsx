@@ -115,7 +115,7 @@ function BlockForm({ block, onSave, onDelete }: { block: Block; onSave: (b: Bloc
           e.preventDefault()
           const next: Block = { id: block.id, exerciseId, sets: setCount }
           const r = num(reps)
-          if (showReps && r !== undefined) next.reps = Math.round(r)
+          if (showReps && r !== undefined) next.reps = Math.max(1, Math.round(r))
           const d = num(distance)
           if (showDistance && d !== undefined) next.distance = fromDisplayDistance(d, units.distanceUnit)
           const du = parseTime(duration)
@@ -129,7 +129,7 @@ function BlockForm({ block, onSave, onDelete }: { block: Block; onSave: (b: Bloc
               const rowReps = num(row.reps)
               const value = storedValue(kind, row.value)
               return {
-                ...(rowReps !== undefined ? { reps: Math.min(500, Math.round(rowReps)) } : {}),
+                ...(rowReps !== undefined ? { reps: Math.max(1, Math.round(rowReps)) } : {}),
                 ...(value !== undefined ? { value } : {}),
               }
             })

@@ -51,6 +51,8 @@ export type Discipline = z.infer<typeof Discipline>
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected YYYY-MM-DD')
 const positive = z.number().finite().positive()
 const nonNegative = z.number().finite().nonnegative()
+/** No upper limit: the app takes what is typed (a skipping rope's reps), and a backup has to read it back. */
+const plannedReps = z.number().int().min(1)
 
 /** How a pace reads for an open-distance exercise: per 100 m (swimming) or per km (running). */
 export const PaceUnit = z.enum(['100m', 'km'])
@@ -97,7 +99,7 @@ export type Intensity = z.infer<typeof Intensity>
 
 /** One set's own target where a block's sets differ: its reps, and its intensity value in the block's kind. */
 export const SetTarget = z.object({
-  reps: z.number().int().min(1).max(500).optional(),
+  reps: plannedReps.optional(),
   value: positive.optional(),
 })
 export type SetTarget = z.infer<typeof SetTarget>
@@ -107,7 +109,7 @@ export const Block = z.object({
   id,
   exerciseId: id,
   sets: z.number().int().min(1).max(50),
-  reps: z.number().int().min(1).max(500).optional(),
+  reps: plannedReps.optional(),
   /** Set by set, in order, when they differ ("15 light, then 6 heavy"); what an entry leaves out is the block's. */
   perSet: z.array(SetTarget).max(50).optional(),
   /** Metres per repetition. */
@@ -171,7 +173,8 @@ export const Program = z.object({
 export type Program = z.infer<typeof Program>
 
 export const SetLog = z.object({
-  reps: z.number().int().min(0).max(1000).optional(),
+  /** No upper limit, as for planned reps. */
+  reps: z.number().int().min(0).optional(),
   /** Kilograms. */
   weight: nonNegative.optional(),
   /** Seconds. */
@@ -205,7 +208,8 @@ export type ProgramRef = z.infer<typeof ProgramRef>
 export const Session = z.object({
   id,
   date: isoDate,
-  title: z.string().max(80),
+  /** The names of a program's day and week together, when it starts from one: longer than a title typed by hand. */
+  title: z.string().max(200),
   disciplineId: z.string().optional(),
   programRef: ProgramRef.optional(),
   entries: z.array(Entry),

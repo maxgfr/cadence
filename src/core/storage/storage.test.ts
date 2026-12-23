@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { openDB } from 'idb'
 import { instantiate, TEMPLATES } from '../demo/programs.ts'
+import { sessionFromDay } from '../model/program.ts'
 import {
   BACKUP_VERSION,
   type Backup,
@@ -186,6 +187,24 @@ describe('a program saved with a session left without a name', () => {
     const p = program('plan', [day('c', 'Legs')])
     expect(nameDays([p])[0]).toBe(p)
   })
+})
+
+test('what the app lets an athlete save is read back from its backup, whatever its size', async () => {
+  const s = memoryStore()
+  const p = instantiate(must(TEMPLATES[0]), new Set(['gym'] as const))
+  const [week, ...weeks] = p.weeks
+  const [day, ...days] = must(week).days
+  // Names as long as their fields take, and a skipping rope's reps, planned and logged.
+  const long = { ...must(day), name: 'd'.repeat(60) }
+  long.blocks = long.blocks.map((b) => ({ ...b, reps: 600 }))
+  const program = { ...p, weeks: [{ ...must(week), name: 'w'.repeat(60), days: [long, ...days] }, ...weeks] }
+  const logged = sessionFromDay(program, { programId: p.id, week: 0, day: 0 }, IDX, () => undefined, '2026-12-01')
+  logged.entries = [entry('back-squat', [set({ reps: 1500 })])]
+  await s.put('programs', program)
+  await s.put('sessions', logged)
+  const back = parseBackup(JSON.stringify(await exportBackup(s)))
+  expect(back.programs).toEqual([program])
+  expect(back.sessions).toEqual([logged])
 })
 
 describe('an exercise photo', () => {
