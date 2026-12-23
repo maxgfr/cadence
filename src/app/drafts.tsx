@@ -56,10 +56,11 @@ export interface ExerciseDescriptionDraft {
   text: string
 }
 
-// A program being written may have a name emptied for a moment, which a saved one cannot.
+// A program being written may have a name emptied for a moment, or a duplicated week's name too long, which a saved
+// one cannot.
 const Unsaved = Program.extend({
   name: z.string(),
-  weeks: z.array(Week.extend({ days: z.array(Day.extend({ name: z.string() })) })).min(1),
+  weeks: z.array(Week.extend({ name: z.string().optional(), days: z.array(Day.extend({ name: z.string() })) })).min(1),
 })
 const KeptDraft = z
   .object({
