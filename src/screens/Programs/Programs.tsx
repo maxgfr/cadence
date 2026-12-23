@@ -54,26 +54,48 @@ export function Programs() {
     where: 'their list of programs',
     starters: [t.coach.starters.program, t.coach.starters.sessionSet],
   })
-  const { draft, setDraft, edits } = useDraft()
+  const { draft, aside, setDraft, resume, edits } = useDraft()
   const [, navigate] = useLocation()
   // Every program, the latest edited first.
   const all = [...data.programs].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
   const dname = (id: string) => data.disciplineIndex.get(id)?.name
   const write = (layout: ProgramLayout) => {
-    setDraft({ program: blankProgram(layout, t), newExercises: [], newDisciplines: [], notes: [], origin: 'new' })
+    setDraft({
+      program: blankProgram(layout, t),
+      untouched: true,
+      newExercises: [],
+      newDisciplines: [],
+      notes: [],
+      origin: 'new',
+    })
     navigate('/programs/draft')
   }
 
   return (
     <Screen title={t.programs.title}>
-      {draft && (
+      {(draft || aside.length > 0) && (
         <ListGroup>
-          <ListRow
-            leading={<Pencil size={20} strokeWidth={1.75} />}
-            title={draft.program.name || t.common.program}
-            subtitle={t.programs.draftNotSaved}
-            href="/programs/draft"
-          />
+          {draft && (
+            <ListRow
+              leading={<Pencil size={20} strokeWidth={1.75} />}
+              title={draft.program.name || t.common.program}
+              subtitle={t.programs.draftNotSaved}
+              href="/programs/draft"
+            />
+          )}
+          {aside.map((d) => (
+            <ListRow
+              key={d.key}
+              leading={<Pencil size={20} strokeWidth={1.75} />}
+              title={d.program.name || t.common.program}
+              subtitle={t.programs.draftNotSaved}
+              onClick={() => {
+                resume(d.key)
+                navigate('/programs/draft')
+              }}
+              chevron
+            />
+          ))}
         </ListGroup>
       )}
 

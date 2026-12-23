@@ -64,7 +64,7 @@ export function DraftEditor() {
       </Screen>
     )
   }
-  return <ProgramForm key={draft.program.id} initial={draft.program} draft={draft} saved={false} />
+  return <ProgramForm key={draft.key} initial={draft.program} draft={draft} saved={false} />
 }
 
 function ProgramForm({ initial, draft, saved }: { initial: Program; draft?: ProgramDraft; saved: boolean }) {

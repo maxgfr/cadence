@@ -1,6 +1,15 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { z } from 'zod'
 import type { ExercisesDraft } from '../core/ai/exercises.ts'
+import {
+  closeDraft,
+  type HeldDraft,
+  type HeldDrafts,
+  resumeDraft,
+  startDraft,
+  writeDraft,
+} from '../core/model/drafts.ts'
+import { newId } from '../core/model/ids.ts'
 import { Day, Discipline, Exercise, Program, Week } from '../core/model/schemas.ts'
 import { forgetKept, keep, readKept } from './kept.ts'
 
@@ -8,8 +17,7 @@ import { forgetKept, keep, readKept } from './kept.ts'
  * A program not saved yet: from a template, from AI, from a past session, or new. It lives until saved or discarded,
  * across reloads too.
  */
-export interface ProgramDraft {
-  program: Program
+export interface ProgramDraft extends HeldDraft {
   newExercises: Exercise[]
   newDisciplines: Discipline[]
   notes: string[]
@@ -20,8 +28,14 @@ export interface ProgramDraft {
 type ProgramEdits = Readonly<Record<string, Program>>
 
 interface Drafts {
+  /** The draft being written. */
   draft: ProgramDraft | null
-  setDraft(d: ProgramDraft | null): void
+  /** The others, kept aside when another one was started. */
+  aside: readonly ProgramDraft[]
+  /** Starts a draft, the one being written being kept aside; null when that one was saved or discarded. */
+  setDraft(d: Omit<ProgramDraft, 'key'> | null): void
+  /** Goes back to a draft kept aside. */
+  resume(key: string): void
   edits: ProgramEdits
   /** Keeps a program as it is being edited: in the draft, or as the unsaved edits of a saved one. */
   keepProgram(program: Program, saved: boolean): void
@@ -46,13 +60,18 @@ const Unsaved = Program.extend({
   name: z.string(),
   weeks: z.array(Week.extend({ days: z.array(Day.extend({ name: z.string() })) })).min(1),
 })
-const KeptDraft = z.object({
-  program: Unsaved,
-  newExercises: z.array(Exercise),
-  newDisciplines: z.array(Discipline),
-  notes: z.array(z.string()),
-  origin: z.enum(['new', 'template', 'ai', 'adjust', 'session', 'customize']),
-})
+const KeptDraft = z
+  .object({
+    // Absent from a draft kept when there was only one at a time.
+    key: z.string().optional(),
+    program: Unsaved,
+    untouched: z.boolean().optional(),
+    newExercises: z.array(Exercise),
+    newDisciplines: z.array(Discipline),
+    notes: z.array(z.string()),
+    origin: z.enum(['new', 'template', 'ai', 'adjust', 'session', 'customize']),
+  })
+  .transform((d) => ({ ...d, key: d.key ?? d.program.id }))
 const KeptEdits = z.record(z.string(), Unsaved)
 
 /** Reads what was kept, or `fallback` when there is nothing, or nothing this version can read. */
@@ -67,7 +86,9 @@ function kept<T>(name: string, schema: z.ZodType<T>, fallback: T): T {
 
 const DraftContext = createContext<Drafts>({
   draft: null,
+  aside: [],
   setDraft: () => {},
+  resume: () => {},
   edits: {},
   keepProgram: () => {},
   dropEdits: () => {},
@@ -83,21 +104,30 @@ export function useDraft(): Drafts {
 }
 
 export function DraftProvider({ children }: { children: ReactNode }) {
-  const [draft, setDraft] = useState<ProgramDraft | null>(() => kept('draft', KeptDraft.nullable(), null))
+  const [held, setHeld] = useState<HeldDrafts<ProgramDraft>>(() => ({
+    current: kept<ProgramDraft | null>('draft', KeptDraft.nullable(), null),
+    aside: kept<ProgramDraft[]>('drafts', z.array(KeptDraft), []),
+  }))
+  const { current: draft, aside } = held
   const [edits, setEdits] = useState<ProgramEdits>(() => kept('edits', KeptEdits, {}))
   const [exercises, setExercises] = useState<ExercisesDraft | null>(null)
   const [description, setDescription] = useState<ExerciseDescriptionDraft | null>(null)
   useEffect(() => keep('draft', draft && JSON.stringify(draft)), [draft])
+  useEffect(() => keep('drafts', aside.length > 0 ? JSON.stringify(aside) : null), [aside])
   useEffect(() => keep('edits', Object.keys(edits).length > 0 ? JSON.stringify(edits) : null), [edits])
+  const setDraft = useCallback((d: Omit<ProgramDraft, 'key'> | null) => {
+    setHeld((h) => (d ? startDraft(h, { ...d, key: newId() }) : closeDraft(h)))
+  }, [])
+  const resume = useCallback((key: string) => setHeld((h) => resumeDraft(h, key)), [])
   const keepProgram = useCallback((program: Program, saved: boolean) => {
     if (saved) setEdits((all) => ({ ...all, [program.id]: program }))
-    else setDraft((d) => (d && d.program.id === program.id && d.program !== program ? { ...d, program } : d))
+    else setHeld((h) => writeDraft(h, program))
   }, [])
   const dropEdits = useCallback((programId: string) => {
     setEdits(({ [programId]: _dropped, ...rest }) => rest)
   }, [])
   const forget = useCallback(() => {
-    setDraft(null)
+    setHeld({ current: null, aside: [] })
     setEdits({})
     setExercises(null)
     setDescription(null)
@@ -106,7 +136,9 @@ export function DraftProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       draft,
+      aside,
       setDraft,
+      resume,
       edits,
       keepProgram,
       dropEdits,
@@ -116,7 +148,7 @@ export function DraftProvider({ children }: { children: ReactNode }) {
       description,
       setDescription,
     }),
-    [draft, edits, keepProgram, dropEdits, forget, exercises, description],
+    [draft, aside, setDraft, resume, edits, keepProgram, dropEdits, forget, exercises, description],
   )
   return <DraftContext.Provider value={value}>{children}</DraftContext.Provider>
 }

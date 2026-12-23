@@ -42,6 +42,35 @@ test('a program being written outlives another screen and a reload', async ({ pa
   await expect(page.getByText('Draft, not saved yet')).toHaveCount(0)
 })
 
+test('starting another program keeps the one being written', async ({ page }) => {
+  await startWithGym(page)
+  const programs = tab(page, 'Programs')
+  await programs.click()
+  // Opened and left as it is, a blank program leaves nothing behind.
+  await page.getByRole('button', { name: /A set of sessions/ }).click()
+  await programs.click()
+  await page.getByRole('button', { name: /A set of sessions/ }).click()
+  await page.getByLabel('Name', { exact: true }).fill('My split')
+  await programs.click()
+  await expect(page.getByText('Draft, not saved yet')).toHaveCount(1)
+
+  await page.getByRole('button', { name: /A week-by-week plan/ }).click()
+  await page.getByLabel('Name', { exact: true }).fill('My plan')
+  await programs.click()
+  await page.reload()
+  await expect(page.getByText('Draft, not saved yet')).toHaveCount(2)
+  await page.getByRole('button', { name: /^My split.*Draft, not saved yet/ }).click()
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('My split')
+  await page.getByRole('button', { name: 'Save program' }).click()
+  await expect(page.getByText('My split saved')).toBeVisible()
+
+  await programs.click()
+  await page.getByRole('button', { name: /^My plan.*Draft, not saved yet/ }).click()
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('My plan')
+  await page.getByRole('button', { name: 'Discard', exact: true }).click()
+  await expect(page.getByText('Draft, not saved yet')).toHaveCount(0)
+})
+
 test('changes to a saved program wait for Save or Discard', async ({ page }) => {
   await startWithGym(page)
   await tab(page, 'Programs').click()
