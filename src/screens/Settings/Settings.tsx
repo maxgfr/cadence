@@ -20,7 +20,7 @@ import { lastSynced } from '../../app/sync/lastSync.ts'
 import { useToast } from '../../app/toast.tsx'
 import { browserUpdateHost } from '../../app/update.ts'
 import { LANGUAGE_NAMES, LOCALES } from '../../core/i18n/locale.ts'
-import { BACKUP_VERSION, type Backup, DEFAULT_SETTINGS, ExerciseLanguage, Language } from '../../core/model/schemas.ts'
+import { type Backup, ExerciseLanguage, Language } from '../../core/model/schemas.ts'
 import { BackupError, parseBackup, sessionsCsv } from '../../core/storage/backup.ts'
 import { checkForUpdate, type UpdateStatus } from '../../core/update/update.ts'
 import { Button } from '../../ui/components/Button.tsx'
@@ -285,24 +285,10 @@ export function Settings() {
               <Button
                 variant="danger"
                 onClick={async () => {
-                  const before = await data.snapshot()
-                  await data.replaceAll({
-                    app: 'cadence',
-                    version: BACKUP_VERSION,
-                    exportedAt: new Date().toISOString(),
-                    settings: { ...DEFAULT_SETTINGS, ...s },
-                    disciplines: [],
-                    exercises: [],
-                    programs: [],
-                    sessions: [],
-                    goals: [],
-                    notes: [],
-                    // Nothing is kept as deleted: a sync brings back what another device has rather than erase it there.
-                    deleted: [],
-                  })
+                  const undo = await data.erase()
                   setConfirmErase(false)
                   forget()
-                  toast(t.settings.erased, before && [{ label: t.forms.undo, onClick: () => data.replaceAll(before) }])
+                  toast(t.settings.erased, [{ label: t.forms.undo, onClick: undo }])
                 }}
               >
                 {t.settings.eraseEverything}

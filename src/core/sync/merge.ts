@@ -77,7 +77,8 @@ export function newer<T extends Rec>(a: T, b: T): T {
   return canonical(a) >= canonical(b) ? a : b
 }
 
-const same = (a: unknown, b: unknown) => canonical(a) === canonical(b)
+/** Whether two versions of a record hold the same. */
+export const same = (a: unknown, b: unknown) => canonical(a) === canonical(b)
 
 /** A program's version that lost, as its own program: same id and name on both devices, whatever their language. */
 function conflictCopy(loser: Backup['programs'][number]): Backup['programs'][number] {

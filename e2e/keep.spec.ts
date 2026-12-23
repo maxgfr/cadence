@@ -186,6 +186,42 @@ test('an erase and an import in place of the data can be undone', async ({ page 
   await expect(page.getByRole('button', { name: /^Another device/ })).toHaveCount(0)
 })
 
+test('undoing an erase or an import keeps what another tab saved since', async ({ page, context }) => {
+  await startWithGym(page)
+  await page.goto('./#/notes')
+  await addNote(page, 'Months of notes')
+  const other = await context.newPage()
+  await other.goto('./#/notes')
+  await page.goto('./#/settings')
+  await page.getByRole('button', { name: 'Erase all training data…' }).click()
+  await page.getByRole('button', { name: 'Erase everything' }).click()
+  await expect(other.getByRole('button', { name: /^Months of notes/ })).toHaveCount(0)
+  await addNote(other, 'Written after the erase')
+  await page.getByRole('button', { name: 'Undo' }).click()
+  for (const tabPage of [other, page]) {
+    await tabPage.goto('./#/notes')
+    await expect(tabPage.getByRole('button', { name: /^Months of notes/ })).toBeVisible()
+    await expect(tabPage.getByRole('button', { name: /^Written after the erase/ })).toBeVisible()
+  }
+
+  await page.goto('./#/settings')
+  const at = '2026-12-01T10:00:00.000Z'
+  const lists = { disciplines: [], exercises: [], programs: [], sessions: [], goals: [], notes: [], deleted: [] }
+  const backup = { app: 'cadence', version: 13, exportedAt: at, settings: {}, ...lists, parts: ['notes'] }
+  await page
+    .getByLabel('Backup file')
+    .setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) })
+  const sheet = page.getByRole('dialog')
+  await sheet.getByRole('radio', { name: 'Replace' }).check()
+  await sheet.getByRole('button', { name: 'Import', exact: true }).click()
+  await expect(other.getByRole('button', { name: /^Months of notes/ })).toHaveCount(0)
+  await addNote(other, 'Written after the import')
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await page.goto('./#/notes')
+  await expect(page.getByRole('button', { name: /^Months of notes/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Written after the import/ })).toBeVisible()
+})
+
 test('data that cannot be read is said on every screen, and left as it is', async ({ page }) => {
   await startWithGym(page)
   await page.goto('./#/notes')

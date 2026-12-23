@@ -19,6 +19,7 @@ import {
   parseBackup,
   partsOf,
   sessionsCsv,
+  undone,
   withUnsaved,
 } from './backup.ts'
 import { idbStore } from './idb.ts'
@@ -446,6 +447,63 @@ describe('a backup of some parts', () => {
     const back = session('2026-10-01', [], { id: 'gone', updatedAt: '2026-09-30T00:00:00.000Z' })
     const plan = applyImport(here, { ...here, sessions: [back] }, ['history'], 'add', NOW)
     expect(plan.puts.sessions).toEqual([{ ...back, updatedAt: NOW.toISOString() }])
+  })
+})
+
+describe('undoing an erase or an import', () => {
+  const T1 = '2026-12-01T10:00:00.000Z'
+  const T2 = '2026-12-02T10:00:00.000Z'
+  const T3 = '2026-12-03T10:00:00.000Z'
+  const note = (id: string, updatedAt = T1, text = id) => ({ id, text, createdAt: T1, updatedAt })
+  const data = async (p: Partial<Backup>): Promise<Backup> => ({ ...(await exportBackup(memoryStore())), ...p })
+  const ids = (list: readonly { id: string }[]) => list.map((x) => x.id).sort()
+
+  test('nothing saved since: everything is as it was', async () => {
+    const before = await data({
+      notes: [note('a'), note('b')],
+      settings: { ...DEFAULT_SETTINGS, weightUnit: 'lb', updatedAt: T1 },
+      deleted: [{ collection: 'notes', id: 'gone', deletedAt: T1 }],
+    })
+    const after = await data({ notes: [note('b', T2, 'From the file'), note('c')] })
+    expect(undone(before, after, structuredClone(after))).toEqual({ ...before, exportedAt: after.exportedAt })
+  })
+
+  test('what was saved, changed or deleted since stays so', async () => {
+    const before = await data({ notes: [note('a'), note('b'), note('c')] })
+    // An erase: then another tab writes a note, and a sync brings back an older version of one.
+    const erased = await data({})
+    const since = await data({ notes: [note('new', T2), note('a', '2026-11-01T10:00:00.000Z', 'Older')] })
+    const back = undone(before, erased, since)
+    expect(ids(back.notes)).toEqual(['a', 'b', 'c', 'new'])
+    expect(back.notes.find((x) => x.id === 'a')?.text).toBe('a')
+
+    // An import added to the data: then one of the notes is changed, and another deleted.
+    const added = await data({ notes: [...before.notes, note('file')] })
+    const deleted = [{ collection: 'notes' as const, id: 'b', deletedAt: T3 }]
+    const then = await data({ notes: [note('a', T3, 'Changed'), note('c'), note('file')], deleted })
+    const undoneImport = undone(before, added, then)
+    expect(ids(undoneImport.notes)).toEqual(['a', 'c'])
+    expect(undoneImport.notes.find((x) => x.id === 'a')?.text).toBe('Changed')
+    expect(undoneImport.deleted).toEqual(deleted)
+  })
+
+  test('a setting changed since stays, the imported ones go back', async () => {
+    const before = await data({ settings: { ...DEFAULT_SETTINGS, weightUnit: 'lb' } })
+    const after = await data({ settings: { ...DEFAULT_SETTINGS, distanceUnit: 'yd' } })
+    const now = await data({ settings: { ...DEFAULT_SETTINGS, distanceUnit: 'yd', theme: 'dark' } })
+    expect(undone(before, after, now).settings).toMatchObject({ weightUnit: 'lb', distanceUnit: 'm', theme: 'dark' })
+  })
+
+  test('an imported exercise stays with a session logged on it since', async () => {
+    const before = await data({})
+    const gym = { id: 'gym', name: 'Gym', color: 'blue' as const }
+    const row = { id: 'row', name: 'Row', disciplineId: 'gym', metric: 'weight_reps' as const }
+    const curl = { id: 'curl', name: 'Curl', disciplineId: 'gym', metric: 'weight_reps' as const }
+    const after = await data({ disciplines: [gym], exercises: [row, curl] })
+    const back = undone(before, after, { ...after, sessions: [session('2026-12-02', [entry('row', [set()])])] })
+    expect(back.sessions).toHaveLength(1)
+    expect(ids(back.exercises)).toEqual(['row'])
+    expect(ids(back.disciplines)).toEqual(['gym'])
   })
 })
 

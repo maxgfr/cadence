@@ -5,6 +5,7 @@ import {
   Backup,
   BackupPart,
   DEFAULT_SETTINGS,
+  type Deleted,
   type Discipline,
   type Exercise,
   type Goal,
@@ -14,7 +15,7 @@ import {
   type Session,
   Settings,
 } from '../model/schemas.ts'
-import { mergeSnapshots, newer, usedIds } from '../sync/merge.ts'
+import { mergeSnapshots, newer, same, usedIds } from '../sync/merge.ts'
 import { migrateGoals, migrateV1, nameDays } from './migrate.ts'
 import { COLLECTIONS, type CollectionName, type Collections, type Store } from './store.ts'
 
@@ -370,6 +371,54 @@ export function applyImport(
     removes,
     ...(chosen.includes('settings') ? { settings: Settings.parse({ ...file.settings, onboarded: true }) } : {}),
     counts: Object.fromEntries(COLLECTIONS.map((c) => [c, puts[c].length])) as ImportPlan['counts'],
+  }
+}
+
+/**
+ * Undoes an erase or an import: the data as it was `before`, with what was saved or deleted since `after` it (another
+ * tab, a sync) as it is `now`. Of a record there before and saved since, the newer stays.
+ */
+export function undone(before: Backup, after: Backup, now: Backup): Backup {
+  const byId = <T extends { id: string }>(list: readonly T[]) => new Map(list.map((x) => [x.id, x]))
+  const back = <C extends CollectionName>(c: C): Collections[C][] => {
+    const then = byId(after[c] as Collections[C][])
+    const today = byId(now[c] as Collections[C][])
+    const was = byId(before[c] as Collections[C][])
+    const out: Collections[C][] = []
+    for (const id of new Set([...was.keys(), ...today.keys()])) {
+      const [old, current] = [was.get(id), today.get(id)]
+      if (same(then.get(id), current)) {
+        if (old) out.push(old)
+      } else if (current) out.push(old ? newer(old, current) : current)
+    }
+    return out
+  }
+  const lists: Lists = {
+    disciplines: back('disciplines'),
+    exercises: back('exercises'),
+    programs: back('programs'),
+    sessions: back('sessions'),
+    goals: back('goals'),
+    notes: back('notes'),
+  }
+  // What was saved since may use an exercise or a discipline the import brought: those stay with it.
+  for (const c of ['exercises', 'disciplines'] as const) {
+    const used = usedIds(c, lists)
+    const have = new Set(lists[c].map((x) => x.id))
+    const missing = (now[c] as Collections[typeof c][]).filter((x) => used.has(x.id) && !have.has(x.id))
+    setList(lists, c, [...lists[c], ...missing])
+  }
+  const tomb = (d: Deleted) => `${d.collection}:${d.id}:${d.deletedAt}`
+  const known = new Set([...before.deleted, ...after.deleted].map(tomb))
+  // Each setting on its own: one changed since stays, the others go back.
+  const setSince = Object.entries(now.settings).filter(
+    ([key, value]) => !same(value, after.settings[key as keyof Settings]),
+  )
+  return {
+    ...now,
+    settings: Settings.parse({ ...before.settings, ...Object.fromEntries(setSince) }),
+    ...lists,
+    deleted: [...before.deleted, ...now.deleted.filter((d) => !known.has(tomb(d)))],
   }
 }
 

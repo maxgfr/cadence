@@ -30,11 +30,15 @@ import {
   isWhole,
   partsOf,
   restored,
+  undone,
   withUnsaved,
 } from '../core/storage/backup.ts'
 import { idbStore } from '../core/storage/idb.ts'
 import { migrateGoals, migrateV1, nameDays, needsGoalMigration, needsMigration } from '../core/storage/migrate.ts'
 import { type CollectionName, type Collections, memoryStore, type Store } from '../core/storage/store.ts'
+
+/** Puts the data back as it was before a change, with what was saved since. */
+export type Undo = () => Promise<void>
 
 export interface Data {
   store: Store
@@ -69,9 +73,15 @@ export interface Data {
   snapshot(): Promise<Backup>
   /**
    * Imports these parts of a backup: added to the device's data (the newer of each record kept) or in place of those
-   * parts only. Returns what was taken from the file.
+   * parts only. Returns what it did, and how to undo it.
    */
-  importBackup(file: Backup, parts: readonly BackupPart[], mode: ImportMode): Promise<ImportPlan | undefined>
+  importBackup(
+    file: Backup,
+    parts: readonly BackupPart[],
+    mode: ImportMode,
+  ): Promise<{ plan: ImportPlan; undo: Undo } | undefined>
+  /** Erases the training data, not the settings. Returns how to undo it. */
+  erase(): Promise<Undo>
   /** Adds the demo for these sports; what already exists (edited demo records included) is left as it is. */
   loadDemo(sports: readonly DemoSport[], withSessions: boolean): Promise<void>
   /** Adds these sports' presets, dated so a sync carries them; returns how many records were new. */
@@ -388,26 +398,40 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
     return behind.current === 'some' ? withUnsaved(stored, shown) : stored
   }, [])
 
+  /** Puts other data in place of what is here, and returns how to undo it. */
+  const change = useCallback(
+    async (before: Backup, next: Backup): Promise<Undo> => {
+      const after = { ...next, settings: Settings.parse({ ...next.settings, onboarded: true }) }
+      await replaceAll(after)
+      // Read again then: another tab may have saved in the meantime.
+      return async () => replaceAll(undone(before, after, await snapshot()))
+    },
+    [replaceAll, snapshot],
+  )
+
   const importBackup = useCallback(
     async (file: Backup, parts: readonly BackupPart[], mode: ImportMode) => {
-      const loaded = current.current
-      if (!loaded) return undefined
+      if (!current.current) return undefined
       const here = await snapshot()
       const plan = applyImport(here, file, parts, mode)
-      // Every part of a whole backup in place of the device's: the file's records as they are.
-      if (mode === 'replace' && isWhole(parts) && isWhole(partsOf(file))) {
-        await replaceAll(restored(file))
-        return plan
-      }
-      // The file's records keep their dates, so a sync still keeps the newest of each. Nothing is kept as deleted.
+      // Every part of a whole backup in place of the device's: the file's records as they are. Else the file's records
+      // keep their dates, so a sync still keeps the newest of each. Nothing is kept as deleted.
+      const next =
+        mode === 'replace' && isWhole(parts) && isWhole(partsOf(file))
+          ? restored(file)
+          : { ...here, ...plan.data, settings: plan.settings ?? here.settings }
       // All at once: an app closed half-way has the device's data or the imported one, never a part of each.
-      const settings = plan.settings ?? loaded.settings
-      await write(() => loaded.store.replaceAll({ ...plan.data, settings }))
-      setLoaded((l) => (l ? { ...l, ...plan.data, settings } : l))
-      return plan
+      return { plan, undo: await change(here, next) }
     },
-    [replaceAll, setLoaded, snapshot, write],
+    [change, snapshot],
   )
+
+  const erase = useCallback(async () => {
+    const here = await snapshot()
+    // Nothing is kept as deleted: a sync brings back what another device has rather than erase it there.
+    const nothing = { disciplines: [], exercises: [], programs: [], sessions: [], goals: [], notes: [], deleted: [] }
+    return change(here, { ...here, ...nothing })
+  }, [change, snapshot])
 
   const loadDemo = useCallback(
     async (sports: readonly DemoSport[], withSessions: boolean) => {
@@ -504,6 +528,7 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
       replaceAll,
       snapshot,
       importBackup,
+      erase,
       loadDemo,
       loadPreset,
       addPresetExercise,
@@ -519,6 +544,7 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
     replaceAll,
     snapshot,
     importBackup,
+    erase,
     loadDemo,
     loadPreset,
     addPresetExercise,
