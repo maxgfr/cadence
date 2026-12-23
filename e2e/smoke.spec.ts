@@ -301,58 +301,63 @@ test('the week todo ticks what is finished, by tabs or by going back', async ({ 
   await expect(week.getByRole('button', { name: /^Full body B To do/ })).toBeVisible()
 })
 
-test('the coach proposes exercises, picked and edited before they reach the library', async ({ page }) => {
-  const proposal = {
-    exercises: [
-      ['Campus board', 'reps'],
-      ['Dead hang', 'time'],
-      ['Hangboard repeaters', 'time'],
-    ].map(([name, metric]) => ({
-      name,
-      discipline: 'Climbing',
-      metric,
-      distanceMeters: null,
-      pace: null,
-      muscles: null,
-      notes: null,
-    })),
-  }
-  const prompts: string[] = []
-  await answerWith(page, (body) => {
-    prompts.push(body)
-    return isCoach(body)
-      ? coachAnswer({
-          reply: 'Here are the climbing essentials.',
-          addExercises: [{ sports: ['Climbing'], level: 'beginner', size: 'essentials', equipment: '', notes: '' }],
-        })
-      : proposal
+test.describe('with a mocked model', () => {
+  // page.route does not see a request a service worker takes, and the worker can take over the page mid-test.
+  test.use({ serviceWorkers: 'block' })
+
+  test('the coach proposes exercises, picked and edited before they reach the library', async ({ page }) => {
+    const proposal = {
+      exercises: [
+        ['Campus board', 'reps'],
+        ['Dead hang', 'time'],
+        ['Hangboard repeaters', 'time'],
+      ].map(([name, metric]) => ({
+        name,
+        discipline: 'Climbing',
+        metric,
+        distanceMeters: null,
+        pace: null,
+        muscles: null,
+        notes: null,
+      })),
+    }
+    const prompts: string[] = []
+    await answerWith(page, (body) => {
+      prompts.push(body)
+      return isCoach(body)
+        ? coachAnswer({
+            reply: 'Here are the climbing essentials.',
+            addExercises: [{ sports: ['Climbing'], level: 'beginner', size: 'essentials', equipment: '', notes: '' }],
+          })
+        : proposal
+    })
+    await page.goto('./')
+    await page.getByRole('button', { name: 'Start empty' }).click()
+    await connectMockModel(page)
+
+    await page.goto('./#/exercises')
+    const coach = await openCoach(page)
+    await coach.getByLabel('Message the coach…').fill('The climbing essentials, please')
+    await coach.getByRole('button', { name: 'Send' }).click()
+    await expect(coach.getByRole('heading', { name: 'Add 3 exercises to your library' })).toBeVisible()
+    await accessible(page, 'the coach')
+    expect(prompts[1]).toContain('Climbing')
+    await coach.getByRole('button', { name: 'Review' }).click()
+    await expect(page.getByRole('heading', { name: 'Proposed exercises' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Climbing (new discipline)' })).toBeVisible()
+    await accessible(page, 'proposed exercises')
+    await page.getByRole('checkbox', { name: 'Add Dead hang' }).uncheck()
+    await page.getByRole('button', { name: 'Edit Campus board' }).click()
+    await page.getByLabel('Name').fill('Campus board ladders')
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    await page.getByRole('button', { name: 'Add 2 exercises' }).click()
+
+    await expect(page.getByRole('heading', { name: 'Exercises', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Climbing.*2 exercises/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Campus board ladders/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Hangboard repeaters/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Dead hang/ })).toHaveCount(0)
   })
-  await page.goto('./')
-  await page.getByRole('button', { name: 'Start empty' }).click()
-  await connectMockModel(page)
-
-  await page.goto('./#/exercises')
-  const coach = await openCoach(page)
-  await coach.getByLabel('Message the coach…').fill('The climbing essentials, please')
-  await coach.getByRole('button', { name: 'Send' }).click()
-  await expect(coach.getByRole('heading', { name: 'Add 3 exercises to your library' })).toBeVisible()
-  await accessible(page, 'the coach')
-  expect(prompts[1]).toContain('Climbing')
-  await coach.getByRole('button', { name: 'Review' }).click()
-  await expect(page.getByRole('heading', { name: 'Proposed exercises' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Climbing (new discipline)' })).toBeVisible()
-  await accessible(page, 'proposed exercises')
-  await page.getByRole('checkbox', { name: 'Add Dead hang' }).uncheck()
-  await page.getByRole('button', { name: 'Edit Campus board' }).click()
-  await page.getByLabel('Name').fill('Campus board ladders')
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await page.getByRole('button', { name: 'Add 2 exercises' }).click()
-
-  await expect(page.getByRole('heading', { name: 'Exercises', exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: /Climbing.*2 exercises/ })).toBeVisible()
-  await expect(page.getByRole('button', { name: /Campus board ladders/ })).toBeVisible()
-  await expect(page.getByRole('button', { name: /Hangboard repeaters/ })).toBeVisible()
-  await expect(page.getByRole('button', { name: /Dead hang/ })).toHaveCount(0)
 })
 
 test('once loaded, the app opens offline', async ({ page, context }) => {

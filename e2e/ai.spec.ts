@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test'
 import { answerWith, closeCoach, coachAnswer, connectMockModel, isCoach, openCoach } from './mockModel.ts'
 
+// The model is mocked with page.route, which does not see a request a service worker takes. The app's worker takes over
+// the page once installed, in the middle of a test: a message sent then can miss the mock and reach the network.
+test.use({ serviceWorkers: 'block' })
+
 test('asked for goals, the coach proposes them from the training, ticked one by one before they are added', async ({
   page,
 }) => {
