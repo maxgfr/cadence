@@ -89,8 +89,9 @@ export function Log() {
   // Writes of this screen still on their way: until they land, what is stored is older than what is shown.
   const writing = useRef(0)
   // The stored session, once loaded, and whenever it changes from elsewhere (sets the coach logged over this screen).
+  // Deleted from elsewhere (another tab), it goes from here too: the next tick would save this copy of it again.
   useEffect(() => {
-    if (stored && writing.current === 0) setSession(stored)
+    if (writing.current === 0) setSession(stored)
   }, [stored])
 
   const update = useCallback(
@@ -132,6 +133,11 @@ export function Log() {
     }
   }
 
+  /** Undo: the session as it was, unless it was deleted from elsewhere since. */
+  const backTo = (before: Session) => {
+    if (latest.current) update(before)
+  }
+
   const setDone = session.entries.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0)
   const setTotal = session.entries.reduce((n, e) => n + e.sets.length, 0)
   const replacing = picking !== null && picking !== 'add' ? picking : undefined
@@ -160,14 +166,14 @@ export function Log() {
     if (!previous || fromPrevious.length === 0) return
     const before = session
     update({ ...session, entries: fromPrevious })
-    toast(t.log.filledFromLast(previous.title), [{ label: t.log.undo, onClick: () => update(before) }])
+    toast(t.log.filledFromLast(previous.title), [{ label: t.log.undo, onClick: () => backTo(before) }])
   }
 
   const restart = () => {
     const before = session
     update(start.restarted(session))
     rest.stop()
-    toast(t.log.restarted, [{ label: t.log.undo, onClick: () => update(before) }])
+    toast(t.log.restarted, [{ label: t.log.undo, onClick: () => backTo(before) }])
   }
 
   const discard = async () => {

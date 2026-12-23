@@ -138,6 +138,25 @@ test('two tabs on one session keep each other’s sets', async ({ page, context 
   await expect(first).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('a session discarded in one tab is gone from the other, and does not come back', async ({ page, context }) => {
+  await startWithGym(page)
+  await startFullBody(page)
+  const other = await context.newPage()
+  await other.goto(page.url())
+  await other.getByRole('button', { name: 'Back squat, set 1 done' }).click()
+  await expect(page.getByRole('button', { name: 'Back squat, set 1 done' })).toHaveAttribute('aria-pressed', 'true')
+
+  await page.getByRole('button', { name: 'Discard session' }).click()
+  await expect(page).toHaveURL(/#\/$/)
+  await expect(other.getByRole('heading', { name: 'Session not found' })).toBeVisible()
+  await expect(other.getByRole('button', { name: 'Back squat, set 2 done' })).toHaveCount(0)
+
+  // Undone where it was discarded, it is back on both, as it was.
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(other.getByRole('button', { name: 'Back squat, set 1 done' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('link', { name: 'Resume session' })).toHaveCount(1)
+})
+
 test('an erase and an import in place of the data can be undone', async ({ page }) => {
   await startWithGym(page)
   await page.goto('./#/notes')
