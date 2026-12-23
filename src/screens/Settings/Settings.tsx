@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useAi } from '../../app/ai.tsx'
 import { BUILD } from '../../app/buildInfo.ts'
 import { useData } from '../../app/data.tsx'
+import { useDraft } from '../../app/drafts.tsx'
 import { useT } from '../../app/i18n.tsx'
 import { lastSynced } from '../../app/sync/lastSync.ts'
 import { useToast } from '../../app/toast.tsx'
@@ -79,6 +80,7 @@ export function Settings() {
   const data = useData()
   const ai = useAi()
   const toast = useToast()
+  const { forget } = useDraft()
   const t = useT()
   const modeOptions = useModeOptions()
   const s = data.settings
@@ -228,7 +230,8 @@ export function Settings() {
           onClick={() =>
             download(
               `cadence-sessions-${data.today}.csv`,
-              sessionsCsv(data.sessions, data.index, data.disciplineIndex),
+              // The mark first, or Excel reads accented names as another encoding.
+              `\uFEFF${sessionsCsv(data.sessions, data.index, data.disciplineIndex)}`,
               'text/csv',
             )
           }
@@ -270,11 +273,6 @@ export function Settings() {
           {importError}
         </p>
       )}
-      {!data.persistent && (
-        <p className={styles.error} role="alert">
-          {t.settings.notPersistent}
-        </p>
-      )}
 
       <section className={styles.section} aria-labelledby="erase-title">
         <h2 id="erase-title" className={styles.title}>
@@ -287,6 +285,7 @@ export function Settings() {
               <Button
                 variant="danger"
                 onClick={async () => {
+                  const before = await data.snapshot()
                   await data.replaceAll({
                     app: 'cadence',
                     version: BACKUP_VERSION,
@@ -302,7 +301,11 @@ export function Settings() {
                     deleted: [],
                   })
                   setConfirmErase(false)
-                  toast(t.settings.erased)
+                  forget()
+                  toast(
+                    t.settings.erased,
+                    before && [{ label: t.forms.undo, onClick: () => data.replaceAll(before) }],
+                  )
                 }}
               >
                 {t.settings.eraseEverything}

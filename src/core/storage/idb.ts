@@ -24,9 +24,14 @@ const DB_VERSION = 4
 
 /**
  * Secrets live in `sealedDb` (`llm-connect`'s `sealedStore`, encrypted at rest with the name bound to each value),
- * apart from the data.
+ * apart from the data. `onReplaced` is called when a newer version of the app, open in another tab, needs the
+ * database: the connection is closed first, or that tab would wait on this one with a blank screen.
  */
-export async function idbStore(name = 'cadence', sealedDb = `${name}-sealed`): Promise<Store> {
+export async function idbStore(
+  name = 'cadence',
+  sealedDb = `${name}-sealed`,
+  onReplaced: () => void = () => {},
+): Promise<Store> {
   const db: IDBPDatabase<CadenceDB> = await openDB<CadenceDB>(name, DB_VERSION, {
     upgrade(d, oldVersion) {
       if (oldVersion < 1) {
@@ -39,6 +44,10 @@ export async function idbStore(name = 'cadence', sealedDb = `${name}-sealed`): P
       if (oldVersion < 2) d.createObjectStore('disciplines', { keyPath: 'id' })
       if (oldVersion < 3) d.createObjectStore('deleted', { keyPath: ['collection', 'id'] })
       if (oldVersion < 4) d.createObjectStore('notes', { keyPath: 'id' })
+    },
+    blocking(_current, _wanted, event) {
+      ;(event.target as IDBDatabase).close()
+      onReplaced()
     },
   })
   const sealed = sealedStore({ dbName: sealedDb })

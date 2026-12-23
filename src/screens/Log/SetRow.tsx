@@ -1,10 +1,11 @@
 import { Check } from 'lucide-react'
 import { useT } from '../../app/i18n.tsx'
-import { currentMessages, decimalSeparator, formatDecimal } from '../../core/i18n/index.ts'
+import { currentMessages, formatDecimal } from '../../core/i18n/index.ts'
 import { isAssisted } from '../../core/library/search.ts'
 import type { UnitPrefs } from '../../core/model/program.ts'
 import type { Block, Exercise, SetLog } from '../../core/model/schemas.ts'
 import {
+  formatClock,
   fromDisplayDistance,
   fromDisplayWeight,
   parseTime,
@@ -61,15 +62,6 @@ export function setColumns(exercise: Exercise | undefined, advanced: boolean): C
 }
 
 const trimNum = (v: number, digits = 1) => formatDecimal(v, digits)
-/** Seconds as typed back: "7.12", "1:05.3", "12:30" (decimal comma in French and German). */
-const clock = (v: number) => {
-  if (v < 60) return trimNum(v, 2)
-  const h = Math.floor(v / 3600)
-  const m = Math.floor((v % 3600) / 60)
-  const s = v % 60
-  const ss = s % 1 === 0 ? String(s).padStart(2, '0') : s.toFixed(1).padStart(4, '0').replace('.', decimalSeparator())
-  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`
-}
 
 interface SetRowProps {
   index: number
@@ -128,9 +120,9 @@ export function SetRow({ index, set, exercise, columns, planned, onChange }: Set
             {...common}
             value={set.time}
             onChange={(v) => onChange(patch(set, 'time', v))}
-            format={clock}
+            format={formatClock}
             parse={parseTime}
-            placeholder={planned?.duration !== undefined ? clock(planned.duration) : 'm:ss'}
+            placeholder={planned?.duration !== undefined ? formatClock(planned.duration) : 'm:ss'}
           />
         )
       case 'rpe':

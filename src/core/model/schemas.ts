@@ -295,6 +295,15 @@ export type Settings = z.infer<typeof Settings>
 
 export const DEFAULT_SETTINGS: Settings = Settings.parse({})
 
+/** Stored settings as this version reads them: one it does not know falls back to its default, the others stay. */
+export function readSettings(stored: unknown): Settings {
+  const whole = Settings.safeParse(stored ?? {})
+  if (whole.success) return whole.data
+  const fields: Record<string, z.ZodType> = Settings.shape
+  const known = Object.entries(Object(stored)).filter(([key, value]) => fields[key]?.safeParse(value).success)
+  return Settings.parse(Object.fromEntries(known))
+}
+
 /**
  * 3: programs can be a set of sessions (`layout`). 4: goals on an exercise are one kind, `exercise` (versions 2 and 3
  * had `e1rm` and `best_time`, read as `exercise`). 5: settings hold the interface language (`language`; earlier

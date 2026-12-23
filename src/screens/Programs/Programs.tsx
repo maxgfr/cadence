@@ -1,4 +1,4 @@
-import { CalendarRange, Repeat, Sparkles } from 'lucide-react'
+import { CalendarRange, Pencil, Repeat, Sparkles } from 'lucide-react'
 import { useLocation } from 'wouter'
 import { useAi } from '../../app/ai.tsx'
 import { useCoachScreen } from '../../app/coach.tsx'
@@ -54,7 +54,7 @@ export function Programs() {
     where: 'their list of programs',
     starters: [t.coach.starters.program, t.coach.starters.sessionSet],
   })
-  const { setDraft } = useDraft()
+  const { draft, setDraft, edits } = useDraft()
   const [, navigate] = useLocation()
   // Every program, the latest edited first.
   const all = [...data.programs].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
@@ -66,6 +66,17 @@ export function Programs() {
 
   return (
     <Screen title={t.programs.title}>
+      {draft && (
+        <ListGroup>
+          <ListRow
+            leading={<Pencil size={20} strokeWidth={1.75} />}
+            title={draft.program.name || t.common.program}
+            subtitle={t.programs.draftNotSaved}
+            href="/programs/draft"
+          />
+        </ListGroup>
+      )}
+
       {all.length > 0 && (
         <ListGroup title={t.programs.yourPrograms(all.length)}>
           {all.map((p) => (
@@ -79,7 +90,11 @@ export function Programs() {
                 )
               }
               title={p.name}
-              subtitle={`${programLine(p, dname, t)} · ${t.programs.source[p.source]}`}
+              subtitle={[
+                programLine(p, dname, t),
+                t.programs.source[p.source],
+                ...(edits[p.id]?.updatedAt === p.updatedAt ? [t.programs.changesNotSaved] : []),
+              ].join(' · ')}
               href={`/programs/${p.id}`}
             />
           ))}

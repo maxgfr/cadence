@@ -13,19 +13,37 @@ export interface RestTimerState {
   stop(): void
 }
 
+/** The rest under way: it goes on while another screen is open. */
+let running: { endsAt: number; total: number } | null = null
+
 export function useRestTimer(): RestTimerState {
-  const [endsAt, setEndsAt] = useState<number | null>(null)
-  const [total, setTotal] = useState(0)
-  const start = useCallback((seconds: number) => {
-    if (seconds <= 0) return
-    setTotal(seconds)
-    setEndsAt(Date.now() + seconds * 1000)
+  const [rest, setRest] = useState(() => {
+    if (running && running.endsAt <= Date.now()) running = null
+    return running
+  })
+  const set = useCallback((next: typeof running) => {
+    running = next
+    setRest(next)
   }, [])
-  const add = useCallback((seconds: number) => {
-    setEndsAt((e) => (e === null ? e : Math.max(Date.now() + 1000, e + seconds * 1000)))
-    setTotal((t) => Math.max(1, t + seconds))
-  }, [])
-  const stop = useCallback(() => setEndsAt(null), [])
+  const start = useCallback(
+    (seconds: number) => {
+      if (seconds > 0) set({ endsAt: Date.now() + seconds * 1000, total: seconds })
+    },
+    [set],
+  )
+  const add = useCallback(
+    (seconds: number) => {
+      if (!running) return
+      set({
+        endsAt: Math.max(Date.now() + 1000, running.endsAt + seconds * 1000),
+        total: Math.max(1, running.total + seconds),
+      })
+    },
+    [set],
+  )
+  const stop = useCallback(() => set(null), [set])
+  const endsAt = rest?.endsAt ?? null
+  const total = rest?.total ?? 0
   return useMemo(() => ({ endsAt, total, start, add, stop }), [endsAt, total, start, add, stop])
 }
 

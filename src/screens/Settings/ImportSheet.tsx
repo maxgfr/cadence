@@ -73,8 +73,18 @@ export function ImportSheet({ file, onClose }: { file: Backup | undefined; onClo
             onClick={async () => {
               setBusy(true)
               try {
+                const before = await data.snapshot()
                 const plan = await data.importBackup(file, parts, mode)
-                if (plan) toast(summary(plan))
+                if (plan) {
+                  const took = summary(plan)
+                  const changed = mode === 'replace' || took !== b.nothingNew
+                  toast(
+                    took,
+                    changed && before
+                      ? [{ label: t.forms.undo, onClick: () => data.replaceAll(before) }]
+                      : undefined,
+                  )
+                }
                 onClose()
               } finally {
                 setBusy(false)

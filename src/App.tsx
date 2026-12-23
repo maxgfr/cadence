@@ -23,6 +23,8 @@ import { Demo } from './screens/Settings/Demo.tsx'
 import { Presets } from './screens/Settings/Presets.tsx'
 import { Settings } from './screens/Settings/Settings.tsx'
 import { Today } from './screens/Today/Today.tsx'
+import { Banner } from './ui/components/Banner.tsx'
+import { Button } from './ui/components/Button.tsx'
 import { Shell } from './ui/shell/Shell.tsx'
 
 const ReviewExercises = lazyChunk(() =>
@@ -47,6 +49,10 @@ function Routes() {
           <Switch>
             <Route path="/" component={Today} />
             <Route path="/log/:id" component={Log} />
+            {/* The installed app's "Log a session" shortcut: sessions are started from Today. */}
+            <Route path="/log">
+              <Redirect to="/" replace />
+            </Route>
             {/* History lives in Progress; older links still land there. */}
             <Route path="/history">
               <Redirect to="/progress?view=history" replace />
@@ -91,6 +97,20 @@ function StorageNotice() {
   return null
 }
 
+/** On every screen while nothing is being saved on this device, the first one included. */
+function NotSavedBanner() {
+  const { persistent, unreadable } = useData()
+  const t = useT()
+  if (persistent) return null
+  return (
+    <Banner
+      title={t.shell.notSavedTitle}
+      body={unreadable ? t.shell.unreadableBody : t.settings.notPersistent}
+      action={unreadable ? <Button onClick={() => location.reload()}>{t.shell.reload}</Button> : undefined}
+    />
+  )
+}
+
 export function App() {
   return (
     <Router hook={useHashLocation} searchHook={useHashSearch}>
@@ -100,6 +120,7 @@ export function App() {
             <DraftProvider>
               <CoachProvider>
                 <ToastProvider>
+                  <NotSavedBanner />
                   <Routes />
                   <StorageNotice />
                 </ToastProvider>

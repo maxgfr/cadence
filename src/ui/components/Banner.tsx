@@ -7,7 +7,7 @@ export interface BannerProps {
   action?: ReactNode
 }
 
-/** Blocking alert pinned to the top of every screen: data is at risk until it goes away. */
+/** Alert at the top of every screen, above its content and never over it: data is at risk until it goes away. */
 export function Banner({ title, body, action }: BannerProps) {
   return (
     <div className={styles.banner} role="alert">

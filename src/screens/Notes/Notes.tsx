@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useCoachScreen } from '../../app/coach.tsx'
 import { useData } from '../../app/data.tsx'
 import { useT } from '../../app/i18n.tsx'
+import { keep, useKeptText } from '../../app/kept.ts'
 import { useToast } from '../../app/toast.tsx'
 import { formatShortDay, todayIso } from '../../core/model/dates.ts'
 import { newId } from '../../core/model/ids.ts'
@@ -22,7 +23,7 @@ export function Notes() {
   const t = useT()
   const m = t.notes
   useCoachScreen({ where: 'their free notes' })
-  const [text, setText] = useState('')
+  const [text, setText] = useKeptText('note')
   const [editing, setEditing] = useState<Note | null>(null)
   const notes = [...data.notes].sort((a, b) => changedAt(b).localeCompare(changedAt(a)))
 
@@ -77,7 +78,8 @@ function EditNote({ note, onDone }: { note: Note; onDone: () => void }) {
   const data = useData()
   const t = useT()
   const toast = useToast()
-  const [text, setText] = useState(note.text)
+  // Closing the sheet before saving, by mistake or not, loses nothing.
+  const [text, setText] = useKeptText(`note:${note.id}`, note.text)
   return (
     <form
       className={styles.compose}
@@ -86,6 +88,7 @@ function EditNote({ note, onDone }: { note: Note; onDone: () => void }) {
         const value = text.trim()
         if (!value) return
         await data.put('notes', { ...note, text: value })
+        keep(`note:${note.id}`, null)
         toast(t.notes.saved)
         onDone()
       }}
@@ -94,12 +97,25 @@ function EditNote({ note, onDone }: { note: Note; onDone: () => void }) {
       <Button type="submit" variant="primary" size="large" full disabled={!text.trim()}>
         {t.common.save}
       </Button>
+      {text !== note.text && (
+        <Button
+          variant="plain"
+          full
+          onClick={() => {
+            setText(note.text)
+            onDone()
+          }}
+        >
+          {t.programs.editor.discard}
+        </Button>
+      )}
       <Button
         variant="danger"
         full
         icon={<Trash2 size={18} strokeWidth={1.75} aria-hidden="true" />}
         onClick={async () => {
           await data.remove('notes', note.id)
+          keep(`note:${note.id}`, null)
           toast(t.notes.deleted, [{ label: t.forms.undo, onClick: () => data.put('notes', note) }])
           onDone()
         }}

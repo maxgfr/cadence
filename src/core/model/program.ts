@@ -18,6 +18,15 @@ import type {
 } from './schemas.ts'
 import { type DistanceUnit, formatDistance, formatTime, formatWeight, type WeightUnit } from './units.ts'
 
+/**
+ * Undoes the removal or the swap of one exercise of a session: it takes its place again, or goes back to `index`. The
+ * other exercises stay as they are now, with the sets ticked since.
+ */
+export function restoreEntry(entries: readonly Entry[], entry: Entry, index: number): Entry[] {
+  if (entries.some((e) => e.id === entry.id)) return entries.map((e) => (e.id === entry.id ? entry : e))
+  return [...entries.slice(0, index), entry, ...entries.slice(index)]
+}
+
 export interface UnitPrefs {
   weightUnit: WeightUnit
   distanceUnit: DistanceUnit

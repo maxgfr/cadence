@@ -18,6 +18,7 @@ import {
   previousSessionFor,
   replaceBlockExercise,
   restFor,
+  restoreEntry,
   setsFromLast,
   swapEntryExercise,
 } from '../../core/model/program.ts'
@@ -60,6 +61,9 @@ export function Log() {
   const rest = useRestTimer()
   // Optional blocks of the session's day not added yet: offered after its exercises, stored only once added.
   const offered = session ? offeredBlocks(session, data.programs) : []
+  // What an Undo pressed seconds later starts from: the session as it is by then.
+  const latest = useRef(session)
+  latest.current = session
   // The coach logs what the athlete tells it into this session, even while they rest.
   useCoachScreen(
     session
@@ -116,6 +120,17 @@ export function Log() {
 
   const updateEntry = (entryId: string, fn: (e: Entry) => Entry) =>
     update({ ...session, entries: session.entries.map((e) => (e.id === entryId ? fn(e) : e)) })
+
+  const undoEntry = (entry: Entry) => {
+    const index = session.entries.findIndex((e) => e.id === entry.id)
+    return {
+      label: t.log.undo,
+      onClick: () => {
+        const now = latest.current
+        if (now) update({ ...now, entries: restoreEntry(now.entries, entry, index) })
+      },
+    }
+  }
 
   const setDone = session.entries.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0)
   const setTotal = session.entries.reduce((n, e) => n + e.sets.length, 0)
@@ -174,7 +189,6 @@ export function Log() {
       return
     }
     if (replacing.exerciseId === ex.id) return
-    const before = session
     const from = data.index.get(replacing.exerciseId)
     update({
       ...session,
@@ -189,7 +203,7 @@ export function Log() {
         ? replaceBlockExercise(program, ref, replacing.planned.id, ex.id)
         : undefined
     toast(t.log.swapped(from?.name ?? t.common.exercise, ex.name), [
-      { label: t.log.undo, onClick: () => update(before) },
+      undoEntry(replacing),
       ...(updated
         ? [
             {
@@ -287,11 +301,8 @@ export function Log() {
                 onSwap={() => setPicking(entry)}
                 onChange={(fn) => updateEntry(entry.id, fn)}
                 onRemove={() => {
-                  const before = session
                   update({ ...session, entries: session.entries.filter((e) => e.id !== entry.id) })
-                  toast(t.log.removed(ex?.name ?? t.common.exercise), [
-                    { label: t.log.undo, onClick: () => update(before) },
-                  ])
+                  toast(t.log.removed(ex?.name ?? t.common.exercise), [undoEntry(entry)])
                 }}
                 rest={restFor(
                   entry.planned,
@@ -377,6 +388,7 @@ export function Log() {
           const done: Session = { ...session, ...patch, status: 'done' }
           await saving.current
           await data.put('sessions', done)
+          latest.current = done
           rest.stop()
           navigate(`/progress/sessions/${done.id}?saved=1`, { replace: true })
         }}

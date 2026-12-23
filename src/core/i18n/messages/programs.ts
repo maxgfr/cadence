@@ -24,6 +24,8 @@ export const programs = namespace(
     setOfSessionsSub: 'Leg day, Upper body, Bodyweight… done in any order, again and again',
     weekPlanTitle: 'A week-by-week plan',
     weekPlanSub: 'Weeks of days that progress to an end, all editable',
+    draftNotSaved: 'Draft, not saved yet',
+    changesNotSaved: 'changes not saved',
     editor: {
       noDraft: 'No draft',
       nothingToEdit: 'Nothing to edit',
@@ -139,6 +141,8 @@ export const programs = namespace(
     setOfSessionsSub: 'Jambes, Haut du corps, Poids du corps… dans n’importe quel ordre, encore et encore',
     weekPlanTitle: 'Un plan semaine par semaine',
     weekPlanSub: 'Des semaines de séances qui progressent jusqu’au bout, toutes modifiables',
+    draftNotSaved: 'Brouillon, pas encore enregistré',
+    changesNotSaved: 'modifications non enregistrées',
     editor: {
       noDraft: 'Aucun brouillon',
       nothingToEdit: 'Rien à modifier',
@@ -258,6 +262,8 @@ export const programs = namespace(
     setOfSessionsSub: 'Beintag, Oberkörper, Eigengewicht… in beliebiger Reihenfolge, immer wieder',
     weekPlanTitle: 'Ein Wochenplan',
     weekPlanSub: 'Wochen mit Trainingstagen, die bis zum Ende aufbauen, alles anpassbar',
+    draftNotSaved: 'Entwurf, noch nicht gespeichert',
+    changesNotSaved: 'Änderungen nicht gespeichert',
     editor: {
       noDraft: 'Kein Entwurf',
       nothingToEdit: 'Nichts zu bearbeiten',

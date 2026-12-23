@@ -61,13 +61,26 @@ export function formatTonnage(kg: number, unit: WeightUnit): string {
 export function formatTime(seconds: number, precise = true): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '–'
   if (seconds < 60 && precise) return `${trim(seconds, 2)}${NBSP}s`
-  const h = Math.floor(seconds / 3600)
-  const m = Math.floor((seconds % 3600) / 60)
-  const s = seconds % 60
+  // Rounded before it is split, or 119.6 s would read "1:60".
+  const rounded = precise ? Math.round(seconds * 10) / 10 : Math.round(seconds)
+  const h = Math.floor(rounded / 3600)
+  const m = Math.floor((rounded % 3600) / 60)
+  const s = rounded % 60
   const ss =
     precise && s % 1 !== 0
       ? s.toFixed(1).padStart(4, '0').replace('.', decimalSeparator())
       : String(Math.round(s)).padStart(2, '0')
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`
+}
+
+/** Seconds as they are typed, to the hundredth: "7.12", "1:05.37", "12:30" (decimal comma in French and German). */
+export function formatClock(seconds: number): string {
+  if (seconds < 60) return trim(seconds, 2)
+  const hundredths = Math.round(seconds * 100)
+  const h = Math.floor(hundredths / 360_000)
+  const m = Math.floor((hundredths % 360_000) / 6000)
+  const s = (hundredths % 6000) / 100
+  const ss = `${s < 10 ? '0' : ''}${trim(s, 2)}`
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`
 }
 

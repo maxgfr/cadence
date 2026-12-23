@@ -15,6 +15,7 @@ import {
   type Goal,
   type Note,
   type Program,
+  readSettings,
   type Session,
   Settings,
 } from '../core/model/schemas.ts'
@@ -24,12 +25,14 @@ import { refreshPresets } from '../core/presets/refresh.ts'
 import { applyImport, type ImportMode, type ImportPlan, isWhole, partsOf } from '../core/storage/backup.ts'
 import { idbStore } from '../core/storage/idb.ts'
 import { migrateGoals, migrateV1, needsGoalMigration, needsMigration } from '../core/storage/migrate.ts'
-import { COLLECTIONS, type CollectionName, type Collections, memoryStore, type Store } from '../core/storage/store.ts'
+import { type CollectionName, type Collections, memoryStore, type Store } from '../core/storage/store.ts'
 
 export interface Data {
   store: Store
   /** False when IndexedDB was unavailable and data lives in memory only (lost on reload). */
   persistent: boolean
+  /** True when there is stored data that could not be read: it is left as it is, and nothing is saved over it. */
+  unreadable: boolean
   /** Counts writes the browser refused (storage full): those changes live in memory only. */
   saveFailures: number
   settings: Settings
@@ -50,6 +53,8 @@ export interface Data {
   remove(name: CollectionName, id: string): Promise<void>
   updateSettings(patch: Partial<Settings>): Promise<void>
   replaceAll(backup: Backup): Promise<void>
+  /** Everything on the device now, to put back with `replaceAll` when an import or an erase is undone. */
+  snapshot(): Promise<Backup | undefined>
   /**
    * Imports these parts of a backup: added to the device's data (the newer of each record kept) or in place of those
    * parts only. Returns what was taken from the file.
@@ -79,6 +84,7 @@ export function useData(): Data {
 interface Loaded {
   store: Store
   persistent: boolean
+  unreadable: boolean
   settings: Settings
   disciplines: Discipline[]
   exercises: Exercise[]
@@ -92,7 +98,7 @@ type ListKey = 'disciplines' | 'exercises' | 'programs' | 'sessions' | 'goals' |
 
 async function open(): Promise<{ store: Store; persistent: boolean }> {
   try {
-    return { store: await idbStore(), persistent: true }
+    return { store: await idbStore(undefined, undefined, () => location.reload()), persistent: true }
   } catch {
     return { store: memoryStore(), persistent: false }
   }
@@ -103,12 +109,13 @@ async function load(): Promise<Loaded> {
   try {
     return await loadFrom(opened.store, opened.persistent)
   } catch {
-    // Unreadable storage must not leave a blank page: start in memory, as when IndexedDB is missing.
-    return loadFrom(memoryStore(), false)
+    // Unreadable storage must not leave a blank page: start in memory, as when IndexedDB is missing, and say so.
+    return { ...(await loadFrom(memoryStore(), false)), unreadable: opened.persistent }
   }
 }
 
-async function loadFrom(store: Store, persistent: boolean): Promise<Loaded> {
+/** Everything stored, as it is. */
+async function readAll(store: Store) {
   const [stored, disciplines, exercises, programs, sessions, goals, notes] = await Promise.all([
     store.getSettings(),
     store.all('disciplines'),
@@ -118,8 +125,12 @@ async function loadFrom(store: Store, persistent: boolean): Promise<Loaded> {
     store.all('goals'),
     store.all('notes'),
   ])
-  const settings = Settings.parse({ ...DEFAULT_SETTINGS, ...stored })
-  let lists = { disciplines, exercises, programs, sessions, goals }
+  return { settings: readSettings(stored), disciplines, exercises, programs, sessions, goals, notes }
+}
+
+async function loadFrom(store: Store, persistent: boolean): Promise<Loaded> {
+  const { settings, notes, ...stored } = await readAll(store)
+  let lists = stored
   // Data written by version 1 (fixed disciplines, built-in exercises) is moved to today's shape once.
   // Older data is moved to today's shape once: version 1 (fixed disciplines, built-in exercises), then goals of
   // versions 1 to 3 (`e1rm`, `best_time`).
@@ -132,7 +143,7 @@ async function loadFrom(store: Store, persistent: boolean): Promise<Loaded> {
   }
   // A preset that cannot be rebuilt must not cost the athlete their data: it stays as stored.
   lists = await refreshStoredPresets(store, lists, settings).catch(() => lists)
-  return { store, persistent, settings, ...lists, notes }
+  return { store, persistent, unreadable: false, settings, ...lists, notes }
 }
 
 /**
@@ -191,17 +202,54 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
   }, [])
   const today = useToday()
   const [saveFailures, setSaveFailures] = useState(0)
+  /** The app open in another tab: each tells the others when it has saved. */
+  const tabs = useRef<BroadcastChannel | null>(null)
+  /** Counts the writes begun, so what was read before one is never shown over it. */
+  const writes = useRef(0)
+  /** A refused write lives in this tab's memory only: reading the store again would drop it. */
+  const refused = useRef(false)
   /**
    * Runs one write. maxgfr.github.io is a single origin shared by many sites, so its storage can be full: a refused
    * write keeps the change in memory and is counted (and reported to the user) instead of thrown.
    */
   const write = useCallback(async (op: () => Promise<void>) => {
+    writes.current++
     try {
       await op()
+      tabs.current?.postMessage('saved')
     } catch {
+      refused.current = true
       setSaveFailures((n) => n + 1)
     }
   }, [])
+
+  // Another tab saved: read its changes, or the next edit here would write this tab's older copy over them.
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return
+    const channel = new BroadcastChannel('cadence')
+    tabs.current = channel
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const soon = () => {
+      clearTimeout(timer)
+      timer = setTimeout(refresh, 50)
+    }
+    const refresh = async () => {
+      const loaded = current.current
+      if (!loaded) return soon()
+      if (!loaded.persistent || refused.current) return
+      const before = writes.current
+      const stored = await readAll(loaded.store).catch(() => undefined)
+      if (tabs.current !== channel) return
+      if (writes.current !== before) soon()
+      else if (stored) setLoaded((l) => (l ? { ...l, ...stored } : l))
+    }
+    channel.addEventListener('message', soon)
+    return () => {
+      clearTimeout(timer)
+      channel.close()
+      tabs.current = null
+    }
+  }, [setLoaded])
 
   useEffect(() => {
     let live = true
@@ -280,23 +328,29 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
     [setLoaded, write],
   )
 
+  const snapshot = useCallback(async (): Promise<Backup | undefined> => {
+    const loaded = current.current
+    if (!loaded) return undefined
+    return {
+      app: 'cadence',
+      version: BACKUP_VERSION,
+      exportedAt: new Date().toISOString(),
+      settings: loaded.settings,
+      disciplines: loaded.disciplines,
+      exercises: loaded.exercises,
+      programs: loaded.programs,
+      sessions: loaded.sessions,
+      goals: loaded.goals,
+      notes: loaded.notes,
+      deleted: await loaded.store.tombstones().catch(() => []),
+    }
+  }, [])
+
   const importBackup = useCallback(
     async (file: Backup, parts: readonly BackupPart[], mode: ImportMode) => {
       const loaded = current.current
-      if (!loaded) return undefined
-      const here: Backup = {
-        app: 'cadence',
-        version: BACKUP_VERSION,
-        exportedAt: new Date().toISOString(),
-        settings: loaded.settings,
-        disciplines: loaded.disciplines,
-        exercises: loaded.exercises,
-        programs: loaded.programs,
-        sessions: loaded.sessions,
-        goals: loaded.goals,
-        notes: loaded.notes,
-        deleted: await loaded.store.tombstones().catch(() => []),
-      }
+      const here = await snapshot()
+      if (!loaded || !here) return undefined
       const plan = applyImport(here, file, parts, mode)
       // Every part of a whole backup in place of the device's: the file as it is, what it deleted included.
       if (mode === 'replace' && isWhole(parts) && isWhole(partsOf(file))) {
@@ -304,16 +358,13 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
         return plan
       }
       // The file's records keep their dates, so a sync still keeps the newest of each. Nothing is kept as deleted.
-      for (const c of COLLECTIONS) {
-        for (const id of plan.removes[c]) await write(() => loaded.store.remove(c, id))
-        for (const x of plan.puts[c]) await write(() => loaded.store.put(c, x as never))
-      }
-      const settings = plan.settings
-      if (settings) await write(() => loaded.store.putSettings(settings))
-      setLoaded((l) => (l ? { ...l, ...plan.data, settings: settings ?? l.settings } : l))
+      // All at once: an app closed half-way has the device's data or the imported one, never a part of each.
+      const settings = plan.settings ?? loaded.settings
+      await write(() => loaded.store.replaceAll({ ...plan.data, settings }))
+      setLoaded((l) => (l ? { ...l, ...plan.data, settings } : l))
       return plan
     },
-    [replaceAll, setLoaded, write],
+    [replaceAll, setLoaded, snapshot, write],
   )
 
   const loadDemo = useCallback(
@@ -409,6 +460,7 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
       remove,
       updateSettings,
       replaceAll,
+      snapshot,
       importBackup,
       loadDemo,
       loadPreset,
@@ -423,6 +475,7 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
     remove,
     updateSettings,
     replaceAll,
+    snapshot,
     importBackup,
     loadDemo,
     loadPreset,

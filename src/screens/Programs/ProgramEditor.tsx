@@ -1,5 +1,5 @@
 import { Copy, Pencil, Play, Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'wouter'
 import { useStartSession } from '../../app/actions.ts'
 import { useCoachScreen } from '../../app/coach.tsx'
@@ -73,10 +73,20 @@ function ProgramForm({ initial, draft, saved }: { initial: Program; draft?: Prog
   const toast = useToast()
   const units = useUnits()
   const start = useStartSession()
-  const { setDraft } = useDraft()
+  const { setDraft, edits, keepProgram, dropEdits } = useDraft()
   const [, navigate] = useLocation()
-  const [program, setProgram] = useState<Program>(initial)
-  const [dirty, setDirty] = useState(!saved)
+  // Edits left unsaved the last time come back, unless the program changed since.
+  const [left] = useState(() => {
+    const e = saved ? edits[initial.id] : undefined
+    return e?.updatedAt === initial.updatedAt ? e : undefined
+  })
+  const [program, setProgram] = useState<Program>(left ?? initial)
+  const [dirty, setDirty] = useState(!saved || left !== undefined)
+  // What is typed is kept as it goes; with nothing unsaved, the screen shows what is stored.
+  useEffect(() => {
+    if (dirty) keepProgram(program, saved)
+    else setProgram(initial)
+  }, [dirty, program, saved, initial, keepProgram])
   const [weekIndex, setWeekIndex] = useState(() => {
     if (draft?.origin === 'adjust') {
       const changed = initial.weeks.findIndex(
@@ -153,6 +163,7 @@ function ProgramForm({ initial, draft, saved }: { initial: Program; draft?: Prog
     }
     await data.put('programs', final)
     setDirty(false)
+    dropEdits(final.id)
     if (draft) {
       setDraft(null)
       navigate(`/programs/${final.id}`, { replace: true })
@@ -491,6 +502,7 @@ function ProgramForm({ initial, draft, saved }: { initial: Program; draft?: Prog
                   variant="danger"
                   onClick={async () => {
                     await data.remove('programs', program.id)
+                    dropEdits(program.id)
                     navigate('/programs', { replace: true })
                     toast(m.programDeleted, [{ label: m.undo, onClick: () => data.put('programs', initial) }])
                   }}
@@ -518,6 +530,18 @@ function ProgramForm({ initial, draft, saved }: { initial: Program; draft?: Prog
               onClick={() => {
                 setDraft(null)
                 navigate(draft.origin === 'adjust' ? `/programs/${program.id}` : '/programs', { replace: true })
+              }}
+            >
+              {m.discard}
+            </Button>
+          )}
+          {saved && dirty && (
+            <Button
+              variant="plain"
+              onClick={() => {
+                setDirty(false)
+                setWeekIndex(0)
+                dropEdits(program.id)
               }}
             >
               {m.discard}
