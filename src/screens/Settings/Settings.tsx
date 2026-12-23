@@ -15,7 +15,7 @@ import { useAi } from '../../app/ai.tsx'
 import { BUILD } from '../../app/buildInfo.ts'
 import { useData } from '../../app/data.tsx'
 import { useDraft } from '../../app/drafts.tsx'
-import { useT } from '../../app/i18n.tsx'
+import { useLocale, useT } from '../../app/i18n.tsx'
 import { lastSynced } from '../../app/sync/lastSync.ts'
 import { useToast } from '../../app/toast.tsx'
 import { browserUpdateHost } from '../../app/update.ts'
@@ -82,6 +82,7 @@ export function Settings() {
   const toast = useToast()
   const { forget } = useDraft()
   const t = useT()
+  const locale = useLocale()
   const modeOptions = useModeOptions()
   const s = data.settings
   const file = useRef<HTMLInputElement>(null)
@@ -315,6 +316,17 @@ export function Settings() {
 
       <ListGroup title={t.settings.about}>
         <VersionRow />
+        <li className={styles.linkRow}>
+          <a
+            href={locale === 'fr' ? './about/fr/' : './about/'}
+            target="_blank"
+            rel="noreferrer"
+            className={styles.link}
+          >
+            <ExternalLink size={20} strokeWidth={1.75} aria-hidden="true" />
+            {t.settings.aboutPage}
+          </a>
+        </li>
         <li className={styles.linkRow}>
           <a href="https://github.com/maxgfr/cadence" target="_blank" rel="noreferrer" className={styles.link}>
             <ExternalLink size={20} strokeWidth={1.75} aria-hidden="true" />

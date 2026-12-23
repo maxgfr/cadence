@@ -29,9 +29,9 @@ export function pwaOptions(base: string): Partial<VitePWAOptions> {
     },
     workbox: {
       globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2,json}'],
-      // move.html brings over the data of the old address: a page of its own, not the app's.
-      globIgnores: ['**/apple-splash-*.png', '**/move.html'],
-      navigateFallbackDenylist: [/^\/move\.html/],
+      // Not the app's: move.html brings over the data of the old address, the rest is for search engines.
+      globIgnores: ['**/apple-splash-*.png', '**/move.html', 'about/**', 'og.png'],
+      navigateFallbackDenylist: [/^\/(?:move\.html|about(?:\/|$)|robots\.txt|sitemap\.xml|og\.png)/],
       maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
       navigateFallback: 'index.html',
       cleanupOutdatedCaches: true,

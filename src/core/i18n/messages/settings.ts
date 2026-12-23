@@ -90,6 +90,7 @@ export const settings = namespace(
       upToDate: 'Cadence is up to date',
       failed: 'Could not check. Try again once online.',
     },
+    aboutPage: 'What Cadence does, and its limits',
     sourceCode: 'Source code and issues on GitHub',
     footnote: 'No account, no server, no tracking. MIT licence.',
     demoPage: {
@@ -196,6 +197,7 @@ export const settings = namespace(
       upToDate: 'Cadence est à jour',
       failed: 'Vérification impossible. Réessayez une fois en ligne.',
     },
+    aboutPage: 'Ce que fait Cadence, et ses limites',
     sourceCode: 'Code source et tickets sur GitHub',
     footnote: 'Aucun compte, aucun serveur, aucun pistage. Licence MIT.',
     demoPage: {
@@ -301,6 +303,7 @@ export const settings = namespace(
       upToDate: 'Cadence ist auf dem neuesten Stand',
       failed: 'Prüfung nicht möglich. Versuche es erneut, sobald du online bist.',
     },
+    aboutPage: 'Was Cadence kann, und seine Grenzen (auf Englisch)',
     sourceCode: 'Quellcode und Issues auf GitHub',
     footnote: 'Kein Konto, kein Server, kein Tracking. MIT-Lizenz.',
     demoPage: {
