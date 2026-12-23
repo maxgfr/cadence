@@ -240,6 +240,21 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
    * changes live in this tab's memory only: reading the store again would drop them.
    */
   const behind = useRef<'no' | 'some' | 'all'>('no')
+  /** The last change asked for, done or not. */
+  const last = useRef<Promise<unknown>>(Promise.resolve())
+  /**
+   * Makes a change wait for those asked for before it. An import, an erase or an undo reads everything, then writes
+   * everything: a record saved in between would be written over.
+   */
+  const inTurn = useCallback(
+    <A extends unknown[], R>(change: (...args: A) => Promise<R>) =>
+      (...args: A): Promise<R> => {
+        const done = last.current.then(() => change(...args))
+        last.current = done.catch(() => {})
+        return done
+      },
+    [],
+  )
   /** Deletions the browser refused to remember. */
   const unsavedDeleted = useRef<Deleted[]>([])
   /**
@@ -339,15 +354,23 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
 
   const updateSettings = useCallback(
     async (patch: Partial<Settings>) => {
-      const loaded = current.current
-      if (!loaded) return
-      const next = Settings.parse({ ...loaded.settings, ...patch, updatedAt: new Date().toISOString() })
+      const choose = () => {
+        const loaded = current.current
+        if (!loaded) return undefined
+        const next = Settings.parse({ ...loaded.settings, ...patch, updatedAt: new Date().toISOString() })
+        setLoaded((l) => (l ? { ...l, settings: next } : l))
+        return () => loaded.store.putSettings(next)
+      }
       // Shown before it is stored: the choice would go back for a moment, and a second one made meanwhile, read from
       // the settings before the first, would undo it.
-      setLoaded((l) => (l ? { ...l, settings: next } : l))
-      await write(() => loaded.store.putSettings(next))
+      choose()
+      // Chosen again in its turn: an import before it may have brought other settings.
+      await inTurn(async () => {
+        const store = choose()
+        if (store) await write(store)
+      })()
     },
-    [setLoaded, write],
+    [setLoaded, write, inTurn],
   )
 
   const replaceAll = useCallback(
@@ -405,9 +428,9 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
       const after = { ...next, settings: Settings.parse({ ...next.settings, onboarded: true }) }
       await replaceAll(after)
       // Read again then: another tab may have saved in the meantime.
-      return async () => replaceAll(undone(before, after, await snapshot()))
+      return inTurn(async () => replaceAll(undone(before, after, await snapshot())))
     },
-    [replaceAll, snapshot],
+    [replaceAll, snapshot, inTurn],
   )
 
   const importBackup = useCallback(
@@ -513,6 +536,35 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
     setLoaded(next)
   }, [setLoaded, write, bury])
 
+  // What the app calls: one after the other, whichever screen asks. They call each other above without waiting.
+  const actions = useMemo(
+    () => ({
+      put: inTurn(put),
+      remove: inTurn(remove),
+      replaceAll: inTurn(replaceAll),
+      snapshot: inTurn(snapshot),
+      importBackup: inTurn(importBackup),
+      erase: inTurn(erase),
+      loadDemo: inTurn(loadDemo),
+      loadPreset: inTurn(loadPreset),
+      addPresetExercise: inTurn(addPresetExercise),
+      removeDemo: inTurn(removeDemo),
+    }),
+    [
+      inTurn,
+      put,
+      remove,
+      replaceAll,
+      snapshot,
+      importBackup,
+      erase,
+      loadDemo,
+      loadPreset,
+      addPresetExercise,
+      removeDemo,
+    ],
+  )
+
   const value = useMemo<Data | null>(() => {
     if (!state) return null
     const exercises = sortedExercises(state.exercises)
@@ -523,34 +575,10 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
       index: indexExercises(exercises),
       disciplineIndex: new Map(state.disciplines.map((d) => [d.id, d])),
       today,
-      put,
-      remove,
+      ...actions,
       updateSettings,
-      replaceAll,
-      snapshot,
-      importBackup,
-      erase,
-      loadDemo,
-      loadPreset,
-      addPresetExercise,
-      removeDemo,
     }
-  }, [
-    state,
-    saveFailures,
-    today,
-    put,
-    remove,
-    updateSettings,
-    replaceAll,
-    snapshot,
-    importBackup,
-    erase,
-    loadDemo,
-    loadPreset,
-    addPresetExercise,
-    removeDemo,
-  ])
+  }, [state, saveFailures, today, actions, updateSettings])
 
   if (!value) return <>{fallback}</>
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>
