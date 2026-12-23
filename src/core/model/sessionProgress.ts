@@ -39,9 +39,7 @@ export function sessionClock(session: Pick<Session, 'status' | 'startedAt'>, now
  * to say yet.
  */
 export type SessionPosition =
-  | { kind: 'at'; index: number; total: number; entryId: string }
-  | { kind: 'done'; total: number }
-  | { kind: 'none' }
+  { kind: 'at'; index: number; total: number; entryId: string } | { kind: 'done'; total: number } | { kind: 'none' }
 
 /**
  * The exercise the athlete is on: the first one with a set still to tick. Every set ticked is "done"; no exercise, or

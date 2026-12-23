@@ -382,8 +382,7 @@ export function libraryText({ exercises, disciplines }: AthleteLibrary): string 
  * `sessions` of them, or as many as the model sees fit).
  */
 export type ProgramShape =
-  | { layout: 'weeks'; daysPerWeek: number; weeks: number }
-  | { layout: 'sessions'; sessions?: number }
+  { layout: 'weeks'; daysPerWeek: number; weeks: number } | { layout: 'sessions'; sessions?: number }
 
 /** What to ask for, by shape. */
 function shapeLines(s: ProgramShape): string[] {
