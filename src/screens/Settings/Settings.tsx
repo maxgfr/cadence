@@ -287,8 +287,16 @@ export function Settings() {
                 onClick={async () => {
                   const undo = await data.erase()
                   setConfirmErase(false)
-                  forget()
-                  toast(t.settings.erased, [{ label: t.forms.undo, onClick: undo }])
+                  const remember = forget()
+                  toast(t.settings.erased, [
+                    {
+                      label: t.forms.undo,
+                      onClick: async () => {
+                        await undo()
+                        remember()
+                      },
+                    },
+                  ])
                 }}
               >
                 {t.settings.eraseEverything}

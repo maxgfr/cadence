@@ -41,3 +41,9 @@ export function writeDraft<T extends HeldDraft>(held: HeldDrafts<T>, program: Pr
   if (!current || current.program.id !== program.id || current.program === program) return held
   return { ...held, current: { ...current, program, untouched: undefined } }
 }
+
+/** Drafts forgotten and wanted back, with the ones started since: what is being written now stays in hand. */
+export function restoreDrafts<T extends HeldDraft>(now: HeldDrafts<T>, forgotten: HeldDrafts<T>): HeldDrafts<T> {
+  const back = now.current ? setAside(forgotten) : forgotten.aside
+  return { current: now.current ?? forgotten.current, aside: [...now.aside, ...back] }
+}

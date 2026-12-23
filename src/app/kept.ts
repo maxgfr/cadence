@@ -25,13 +25,24 @@ export function keep(name: string, text: string | null): void {
   }
 }
 
-/** Forgets everything kept (the training data was erased). */
-export function forgetKept(): void {
+/** Forgets everything kept (the training data was erased), and returns it by name, for an undo. */
+export function forgetKept(): ReadonlyMap<string, string> {
+  const forgotten = new Map<string, string>()
   try {
-    for (const key of Object.keys(localStorage)) if (key.startsWith(PREFIX)) localStorage.removeItem(key)
+    for (const key of Object.keys(localStorage)) {
+      if (!key.startsWith(PREFIX)) continue
+      forgotten.set(key.slice(PREFIX.length), localStorage.getItem(key) ?? '')
+      localStorage.removeItem(key)
+    }
   } catch {
     // Storage blocked: nothing was kept.
   }
+  return forgotten
+}
+
+/** Keeps again what was forgotten, except where something was written since. */
+export function restoreKept(forgotten: ReadonlyMap<string, string>): void {
+  for (const [name, text] of forgotten) if (readKept(name) === null) keep(name, text)
 }
 
 /** A text field's state that outlives its screen, until it is back to `initial` (the saved text, or nothing). */

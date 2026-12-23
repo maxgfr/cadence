@@ -5,13 +5,14 @@ import {
   closeDraft,
   type HeldDraft,
   type HeldDrafts,
+  restoreDrafts,
   resumeDraft,
   startDraft,
   writeDraft,
 } from '../core/model/drafts.ts'
 import { newId } from '../core/model/ids.ts'
 import { Day, Discipline, Exercise, Program, Week } from '../core/model/schemas.ts'
-import { forgetKept, keep, readKept } from './kept.ts'
+import { forgetKept, keep, readKept, restoreKept } from './kept.ts'
 
 /**
  * A program not saved yet: from a template, from AI, from a past session, or new. It lives until saved or discarded,
@@ -40,8 +41,8 @@ interface Drafts {
   /** Keeps a program as it is being edited: in the draft, or as the unsaved edits of a saved one. */
   keepProgram(program: Program, saved: boolean): void
   dropEdits(programId: string): void
-  /** Forgets every draft and all that was typed and not saved. */
-  forget(): void
+  /** Forgets every draft and all that was typed and not saved. Returns how to have it back. */
+  forget(): () => void
   /** Exercises the coach proposed, picked and edited before they reach the library. */
   exercises: ExercisesDraft | null
   setExercises(d: ExercisesDraft | null): void
@@ -92,7 +93,7 @@ const DraftContext = createContext<Drafts>({
   edits: {},
   keepProgram: () => {},
   dropEdits: () => {},
-  forget: () => {},
+  forget: () => () => {},
   exercises: null,
   setExercises: () => {},
   description: null,
@@ -131,8 +132,15 @@ export function DraftProvider({ children }: { children: ReactNode }) {
     setEdits({})
     setExercises(null)
     setDescription(null)
-    forgetKept()
-  }, [])
+    const texts = forgetKept()
+    return () => {
+      setHeld((h) => restoreDrafts(h, held))
+      setEdits((now) => ({ ...edits, ...now }))
+      setExercises((now) => now ?? exercises)
+      setDescription((now) => now ?? description)
+      restoreKept(texts)
+    }
+  }, [held, edits, exercises, description])
   const value = useMemo(
     () => ({
       draft,

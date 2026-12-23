@@ -215,6 +215,31 @@ test('an erase and an import in place of the data can be undone', async ({ page 
   await expect(page.getByRole('button', { name: /^Another device/ })).toHaveCount(0)
 })
 
+test('undoing an erase brings back what was being written too', async ({ page }) => {
+  await startWithGym(page)
+  await tab(page, 'Programs').click()
+  await page.getByRole('button', { name: /A set of sessions/ }).click()
+  await page.getByLabel('Name', { exact: true }).fill('My split')
+  await page.goto('./#/notes')
+  await page.getByLabel('New note').fill('Half a note')
+
+  await page.goto('./#/settings')
+  await page.getByRole('button', { name: 'Erase all training data…' }).click()
+  await page.getByRole('button', { name: 'Erase everything' }).click()
+  await expect(page.getByText('All training data erased')).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByText('All training data erased')).toHaveCount(0)
+
+  await tab(page, 'Programs').click()
+  await expect(page.getByRole('link', { name: /^My split.*Draft, not saved yet/ })).toBeVisible()
+  await page.goto('./#/notes')
+  await expect(page.getByLabel('New note')).toHaveValue('Half a note')
+  await page.reload()
+  await expect(page.getByLabel('New note')).toHaveValue('Half a note')
+  await tab(page, 'Programs').click()
+  await expect(page.getByRole('link', { name: /^My split.*Draft, not saved yet/ })).toBeVisible()
+})
+
 test('undoing an erase or an import keeps what another tab saved since', async ({ page, context }) => {
   await startWithGym(page)
   await page.goto('./#/notes')

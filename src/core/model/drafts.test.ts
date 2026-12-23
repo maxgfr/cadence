@@ -1,5 +1,13 @@
 import { describe, expect, test } from 'bun:test'
-import { closeDraft, type HeldDraft, type HeldDrafts, resumeDraft, startDraft, writeDraft } from './drafts.ts'
+import {
+  closeDraft,
+  type HeldDraft,
+  type HeldDrafts,
+  restoreDrafts,
+  resumeDraft,
+  startDraft,
+  writeDraft,
+} from './drafts.ts'
 import type { Program } from './schemas.ts'
 
 const program = (id: string, name = id): Program => ({
@@ -47,6 +55,12 @@ describe('several programs being written', () => {
     const both = startDraft(startDraft(none, mine), coach)
     expect(both.current?.program.name).toBe('From the coach')
     expect(both.aside.map((d) => d.program.name)).toEqual(['Mine'])
+  })
+
+  test('forgotten ones come back as they were, beside what was started since', () => {
+    const both = startDraft(startDraft(none, draft('first')), draft('second'))
+    expect(restoreDrafts(none, both)).toEqual(both)
+    expect(keys(restoreDrafts(startDraft(none, draft('since')), both))).toEqual(['since', 'second', 'first'])
   })
 
   test('what is typed for another program is not written over the draft', () => {
