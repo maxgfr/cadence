@@ -249,4 +249,11 @@ describe('goals', () => {
       goalBaseline({ kind: 'exercise', exerciseId: 'deadlift', deadline: '2026-12-01' }, lifts, IDX, '2026-10-14', 1),
     ).toBeUndefined()
   })
+
+  test('the recent average is over the last four full weeks, not the running one', () => {
+    const days = ['2026-09-14', '2026-09-15', '2026-09-16', '2026-09-17', '2026-09-18']
+    const weeks = [...days, '2026-09-22', '2026-09-29', '2026-10-07', '2026-10-13'].map((d) => session(d, []))
+    const often = goalBaseline({ kind: 'frequency', deadline: '2026-12-01' }, weeks, IDX, '2026-10-14', 1)
+    expect(often?.current).toBe(2)
+  })
 })

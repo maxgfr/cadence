@@ -200,6 +200,8 @@ function goalSeries(
   exercises: ExerciseIndex,
   today: string,
   weekStart: 0 | 1,
+  /** Weeks to go back at least, the running one included. */
+  atLeast = 4,
 ): { series: { date: string; value: number }[]; lower: boolean; weekly: boolean } {
   if (goal.kind === 'exercise') {
     const ex: Exercise | undefined = goal.exerciseId ? exercises.get(goal.exerciseId) : undefined
@@ -208,7 +210,7 @@ function goalSeries(
     return { series: pts, lower: lowerIsBetter(measureOf(ex)), weekly: false }
   }
   const since = goal.createdAt.slice(0, 10)
-  const weeks = Math.max(4, Math.ceil(daysBetween(since, today) / 7) + 1)
+  const weeks = Math.max(atLeast, Math.ceil(daysBetween(since, today) / 7) + 1)
   const vol = weeklyVolume(sessions, exercises, today, weekStart, Math.min(weeks, 52))
   const value = (w: WeekVolume) => {
     const scope = goal.disciplineId ? w.byDiscipline[goal.disciplineId] : undefined
@@ -302,7 +304,8 @@ export function goalBaseline(
   weekStart: 0 | 1,
 ): GoalBaseline | undefined {
   const goal: Goal = { id: 'baseline', target: 1, createdAt: today, ...draft }
-  const { series, lower, weekly } = goalSeries(goal, sessions, exercises, today, weekStart)
+  // Four full weeks, and the running one, which does not count.
+  const { series, lower, weekly } = goalSeries(goal, sessions, exercises, today, weekStart, 5)
   let current: number
   if (weekly) {
     const full = series.slice(0, -1).slice(-4)
