@@ -85,7 +85,11 @@ export async function idbStore(
     },
     getSettings: () => db.get('meta', 'settings'),
     async putSettings(s) {
-      await db.put('meta', s, 'settings')
+      const tx = db.transaction('meta', 'readwrite')
+      const put = tx.store.put(s, 'settings')
+      // Committed without waiting for the answer: a page closed or reloaded right after a choice still keeps it.
+      tx.commit()
+      await Promise.all([put, tx.done])
     },
     async getSecret(key) {
       return (await sealed.get(key)) ?? undefined

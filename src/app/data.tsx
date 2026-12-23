@@ -343,8 +343,10 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
       const loaded = current.current
       if (!loaded) return
       const next = Settings.parse({ ...loaded.settings, ...patch, updatedAt: new Date().toISOString() })
-      await write(() => loaded.store.putSettings(next))
+      // Shown before it is stored: the choice would go back for a moment, and a second one made meanwhile, read from
+      // the settings before the first, would undo it.
       setLoaded((l) => (l ? { ...l, settings: next } : l))
+      await write(() => loaded.store.putSettings(next))
     },
     [setLoaded, write],
   )
