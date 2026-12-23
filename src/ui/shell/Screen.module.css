@@ -45,10 +45,11 @@
   /*
    * Takes what the trailing control leaves (zero basis: the full title width never forces a wrap).
    * Never narrower than its longest unbreakable word, so it cannot run under the control; only a
-   * word too long to sit beside the control sends the control to its own row.
+   * word too long to sit beside the control sends the control to its own row, and only one longer
+   * than the screen is cut (the maximum caps the automatic minimum).
    */
   flex: 1 1 0%;
-  min-width: min(100%, min-content);
+  max-width: 100%;
   overflow-wrap: break-word;
   hyphens: auto;
   font-size: var(--text-large-title);

@@ -139,6 +139,19 @@ test('demo sport → logged session → record and chart → backup round trip',
   }
 })
 
+test('a title longer than the screen in one word is cut, not the page widened', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  await page.goto('./')
+  await page.getByRole('checkbox', { name: /^Gym/ }).check()
+  await page.getByRole('button', { name: 'Start with the demo' }).click()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Programs', exact: true }).click()
+  await page.getByRole('button', { name: /A set of sessions/ }).click()
+  const name = 'Ganzkörperkrafttrainingsprogrammübersicht'
+  await page.getByLabel('Name', { exact: true }).fill(name)
+  await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+})
+
 test('starting empty: create a discipline and an exercise from the picker, mid-session', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('button', { name: 'Start empty' }).click()
