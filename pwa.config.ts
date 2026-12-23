@@ -11,7 +11,7 @@ export function pwaOptions(base: string): Partial<VitePWAOptions> {
     base,
     pwaAssets: { config: true, overrideManifestIcons: true },
     manifest: {
-      id: './',
+      id: '/cadence/',
       name: 'Cadence',
       short_name: 'Cadence',
       description: 'Plan and log gym, swim and sprint training. Local-first.',
