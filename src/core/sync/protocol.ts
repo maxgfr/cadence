@@ -106,7 +106,8 @@ export function parsePairing(text: string): Pairing | undefined {
 
 /** What carries bytes between the two devices (WebRTC in the app, memory in tests). */
 export interface Channel {
-  send(bytes: Uint8Array): void
+  /** Resolves, when it can tell, once the bytes are on their way to the other device. */
+  send(bytes: Uint8Array): void | Promise<void>
   /** Resolves with the other device's bytes. */
   receive(): Promise<Uint8Array>
 }
@@ -133,10 +134,12 @@ export function newerAi(mine: AiSecrets | undefined, theirs: AiSecrets | undefin
 /** One sync over a channel: send ours, receive theirs, merge, apply: everything, the AI settings included. */
 export async function runSync(channel: Channel, key: string, side: SyncSide, now = new Date()): Promise<SyncOutcome> {
   const mine = await side.snapshot()
-  channel.send(await sealPayload(key, mine))
+  const sent = channel.send(await sealPayload(key, mine))
   const theirs = await openPayload(key, await channel.receive())
   const result = mergeSnapshots(mine.backup, theirs.backup, now, { local: mine.syncedAt, remote: theirs.syncedAt })
   const ai = newerAi(mine.ai, theirs.ai)
   await side.apply(result.merged, ai, mine.backup)
+  // The channel closes once this is over: ours may take longer to go than theirs took to come.
+  await sent
   return { ...result, tookAi: ai !== undefined }
 }

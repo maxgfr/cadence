@@ -386,6 +386,30 @@ describe('a sync between two devices', () => {
     expect(r2.received.exercises).toBe(1)
   })
 
+  test('a device is not done before its own data has gone, however fast the other’s came', async () => {
+    const key = newPairingKey()
+    const [c1, c2] = channelPair()
+    let gone = () => {}
+    const sending = new Promise<void>((resolve) => {
+      gone = resolve
+    })
+    // Megabytes of photos on their way out: leaving now would cut them off.
+    const slow: Channel = { send: (bytes) => sending.then(() => c1.send(bytes)), receive: c1.receive }
+    let applied = 0
+    const side = { snapshot: async () => ({ backup: snapshot() }), apply: async () => void applied++ }
+    let done = false
+    const first = runSync(slow, key, side).then(() => {
+      done = true
+    })
+    const second = runSync(c2, key, side)
+    while (applied === 0) await new Promise((r) => setTimeout(r, 1))
+    await new Promise((r) => setTimeout(r, 5))
+    expect(done).toBe(false)
+    gone()
+    await Promise.all([first, second])
+    expect(applied).toBe(2)
+  })
+
   test('both devices with AI settings: the most recently saved win on both, the key with them', () => {
     const older: AiSecrets = { config: '{"providerId":"openai"}', key: 'sk-old', savedAt: '2026-11-01T10:00:00.000Z' }
     const newer: AiSecrets = {

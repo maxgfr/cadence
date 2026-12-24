@@ -10,8 +10,12 @@ import type { Channel, Pairing } from '../../core/sync/protocol.ts'
 
 export interface Link {
   channel: Channel
+  /** Leaves the room once the other device has, or a few seconds later: what was last sent may still be on its way. */
   close(): Promise<void>
 }
+
+/** How long to stay for the end of what was sent, when the other device does not leave first. */
+const LINGER_MS = 3000
 
 /** A test can put its own transport here (two browser contexts relayed by the test runner). */
 interface TestTransport {
@@ -57,7 +61,11 @@ export async function connect(p: Pairing, signal: AbortSignal): Promise<Link> {
     peer ??= peerId
     if (peerId === peer) box.push(data instanceof Uint8Array ? data : new Uint8Array(data as ArrayBuffer))
   })
-  const close = () => room.leave()
+  const left = new Promise<void>((resolve) => {
+    room.onPeerLeave(({ peerId }) => {
+      if (peerId === peer) resolve()
+    })
+  })
   try {
     peer = await new Promise<string>((resolve, reject) => {
       if (signal.aborted) reject(signal.reason)
@@ -65,18 +73,23 @@ export async function connect(p: Pairing, signal: AbortSignal): Promise<Link> {
       room.onPeerJoin(({ peerId }) => resolve(peer ?? peerId), { replay: true })
     })
   } catch (e) {
-    await close()
+    await room.leave()
     throw e
   }
   const target = peer
   return {
     channel: {
-      send: (bytes) => {
-        // A send to a device that has gone rejects since Trystero 0.27; the exchange then stops on its own timeout.
-        action.send(bytes, { target }).catch(() => {})
-      },
+      // A send to a device that has gone rejects since Trystero 0.27; the exchange then stops on its own timeout.
+      send: (bytes) =>
+        action.send(bytes, { target }).then(
+          () => {},
+          () => {},
+        ),
       receive: box.receive,
     },
-    close,
+    close: async () => {
+      await Promise.race([left, new Promise((resolve) => setTimeout(resolve, LINGER_MS))])
+      await room.leave()
+    },
   }
 }

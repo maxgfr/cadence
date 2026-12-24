@@ -143,7 +143,8 @@ export function Sync() {
         })
       } finally {
         clearTimeout(wait)
-        await close?.().catch(() => {})
+        // Not waited for: another sync, in a room of its own, can start meanwhile.
+        close?.().catch(() => {})
         busy.current = false
       }
     },
