@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useLocation } from 'wouter'
 import { useData } from '../../app/data.tsx'
-import { useT } from '../../app/i18n.tsx'
+import { useLocale, useT } from '../../app/i18n.tsx'
 import type { DemoSport } from '../../core/demo/catalog.ts'
+import { LANGUAGE_NAMES, LOCALES } from '../../core/i18n/locale.ts'
 import type { Mode, Settings } from '../../core/model/schemas.ts'
 import { Button } from '../../ui/components/Button.tsx'
 import { RadioCards } from '../../ui/components/RadioCards.tsx'
@@ -19,11 +20,12 @@ export function useModeOptions(): readonly { value: Mode; title: string; body: s
   ]
 }
 
-/** First run: the two choices that change every screen, then straight to Today. */
+/** First run: the language, the choices that change every screen, then straight to Today. */
 export function Welcome() {
   const { settings, updateSettings, loadDemo } = useData()
   const [, navigate] = useLocation()
   const t = useT()
+  const locale = useLocale()
   const modeOptions = useModeOptions()
   const [sports, setSports] = useState<DemoSport[]>([])
   const [withSessions, setWithSessions] = useState(false)
@@ -43,6 +45,12 @@ export function Welcome() {
           <h1 className={styles.title}>{t.common.appName}</h1>
           <p className={styles.lead}>{t.welcome.lead}</p>
         </header>
+        <Segmented
+          label={t.settings.language}
+          options={LOCALES.map((l) => ({ value: l, label: LANGUAGE_NAMES[l], lang: l }))}
+          value={locale}
+          onChange={(language) => updateSettings({ language })}
+        />
         <RadioCards label={t.welcome.detailQuestion} options={modeOptions} value={mode} onChange={setMode} />
         <div className={styles.units}>
           <Segmented
