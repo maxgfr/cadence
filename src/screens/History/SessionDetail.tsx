@@ -188,6 +188,8 @@ function DetailsForm({ session, onDone }: { session: Session; onDone: () => void
   const t = useT()
   const toast = useToast()
   const [title, setTitle] = useState(session.title)
+  // Eighty characters by hand; the names of a program's day and week together can be longer, and stay.
+  const titleMax = Math.max(80, session.title.length)
   const [date, setDate] = useState(session.date)
   const [discipline, setDiscipline] = useState(session.disciplineId ?? '')
   const [duration, setDuration] = useState(session.duration !== undefined ? String(session.duration) : '')
@@ -207,7 +209,7 @@ function DetailsForm({ session, onDone }: { session: Session; onDone: () => void
         const { disciplineId: _d, duration: _m, rpe: _r, notes: _n, ...rest } = session
         await data.put('sessions', {
           ...rest,
-          title: title.trim().slice(0, 80) || session.title,
+          title: title.trim().slice(0, titleMax) || session.title,
           date,
           ...(discipline ? { disciplineId: discipline } : {}),
           ...(Number.isFinite(minutes) && minutes > 0 ? { duration: minutes } : {}),
@@ -218,7 +220,7 @@ function DetailsForm({ session, onDone }: { session: Session; onDone: () => void
         onDone()
       }}
     >
-      <Field label={t.common.name} value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} />
+      <Field label={t.common.name} value={title} maxLength={titleMax} onChange={(e) => setTitle(e.target.value)} />
       <Field
         label={t.common.date}
         type="date"

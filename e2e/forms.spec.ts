@@ -92,3 +92,15 @@ test('what is cleared when finishing a session again is gone from it', async ({ 
   expect(session.status).toBe('done')
   expect([session.duration, session.rpe, session.notes]).toEqual([undefined, undefined, undefined])
 })
+
+test('editing the details of a session keeps the long name its program gave it', async ({ page }) => {
+  const title = `${'Upper body, heavy and slow '.repeat(3)}· Week 3, the hard one`
+  expect(title.length).toBeGreaterThan(80)
+  await startWith(page, { exercises: [squat], sessions: [{ ...done, title }] })
+  await page.goto('./#/progress/sessions/s1')
+  await page.getByRole('button', { name: 'Edit details' }).click()
+  await page.getByRole('dialog').getByLabel('Duration (minutes)').fill('45')
+  await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByText('Session updated')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
+})
