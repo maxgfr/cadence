@@ -243,13 +243,13 @@ test('a version 7 backup reads with no notes, its sessions naming their days by 
   expect(b.sessions[0]?.programRef).toEqual(ref)
 })
 
-test('a version 4 backup reads with the language of the system', async () => {
+test('a version 4 backup reads with no language picked', async () => {
   const store = memoryStore()
   const v4 = { ...(await exportBackup(store)), version: 4 } as Record<string, unknown>
   const { language: _, ...settings } = v4.settings as Record<string, unknown>
   const b = parseBackup(JSON.stringify({ ...v4, settings }))
   expect(b.version).toBe(BACKUP_VERSION)
-  expect(b.settings.language).toBe('system')
+  expect(b.settings.language).toBeUndefined()
 })
 
 describe('version 1 backups', () => {

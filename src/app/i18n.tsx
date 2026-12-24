@@ -11,7 +11,7 @@ const I18nContext = createContext<I18n>({ locale: 'en', t: messagesFor('en') })
 
 const systemLanguages = () => (typeof navigator === 'undefined' ? [] : navigator.languages)
 
-/** The interface language: the one picked in Settings, or the system's. */
+/** The interface language: the one picked in Settings (it can be the system's), else English. */
 export function I18nProvider({ children }: { children: ReactNode }) {
   const { settings } = useData()
   const locale = resolveLocale(settings.language, systemLanguages())

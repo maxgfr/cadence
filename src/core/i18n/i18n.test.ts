@@ -51,11 +51,12 @@ describe('messages', () => {
 })
 
 describe('resolveLocale', () => {
-  test('a pick wins; otherwise the first system language we have; otherwise English', () => {
+  test('a pick wins; the system language only when it is the pick; otherwise English', () => {
     expect(resolveLocale('de', ['fr-FR'])).toBe('de')
     expect(resolveLocale('system', ['es-ES', 'fr-CA', 'de'])).toBe('fr')
     expect(resolveLocale('system', ['DE-at'])).toBe('de')
     expect(resolveLocale('system', ['es-ES'])).toBe('en')
+    expect(resolveLocale(undefined, ['fr-FR'])).toBe('en')
     expect(resolveLocale(undefined, [])).toBe('en')
   })
 })

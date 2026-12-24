@@ -103,7 +103,7 @@ export function Settings() {
           <SelectField
             label={t.settings.language}
             hideLabel
-            value={s.language}
+            value={s.language ?? 'en'}
             options={[
               { value: 'system', label: t.settings.languageSystem },
               ...LOCALES.map((l) => ({ value: l, label: LANGUAGE_NAMES[l] })),

@@ -7,7 +7,8 @@ and needs no account. The app starts empty; a demo (Gym, Swimming, Track and fie
 starting point. AI, to design programs and propose exercises, is optional and uses your own model and key.
 
 - App: <https://cadence.maxgfr.fr/>
-- Interface languages: English, French and German (the system's by default, or chosen in *Settings*).
+- Interface languages: English, French and German (English by default; another one is picked on the first screen or in
+  *Settings*, which also offers the system's).
 
 ## Features
 

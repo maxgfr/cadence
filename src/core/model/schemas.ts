@@ -269,7 +269,7 @@ export type Deleted = z.infer<typeof Deleted>
 export const Mode = z.enum(['normal', 'advanced'])
 export type Mode = z.infer<typeof Mode>
 
-/** The interface language: one of ours, or what the system prefers. */
+/** The interface language: one of ours, or what the system prefers. English until one is picked. */
 export const Language = z.enum(['system', 'en', 'fr', 'de'])
 export type Language = z.infer<typeof Language>
 
@@ -279,7 +279,8 @@ export type ExerciseLanguage = z.infer<typeof ExerciseLanguage>
 
 export const Settings = z.object({
   mode: Mode.default('normal'),
-  language: Language.default('system'),
+  /** Absent until one is picked: English then. */
+  language: Language.optional(),
   exerciseLanguage: ExerciseLanguage.default('en'),
   weightUnit: z.enum(['kg', 'lb']).default('kg'),
   distanceUnit: z.enum(['m', 'yd']).default('m'),
@@ -311,7 +312,7 @@ export function readSettings(stored: unknown): Settings {
 /**
  * 3: programs can be a set of sessions (`layout`). 4: goals on an exercise are one kind, `exercise` (versions 2 and 3
  * had `e1rm` and `best_time`, read as `exercise`). 5: settings hold the interface language (`language`; earlier
- * versions read as `system`). 6: records carry `updatedAt` and deletions are kept as tombstones (`deleted`), so two
+ * versions read with none picked). 6: records carry `updatedAt` and deletions are kept as tombstones (`deleted`), so two
  * devices can be merged; earlier versions read with no date and no deletion. 7: disciplines and exercises carry their
  * rest between sets (`rest`); earlier versions read with none, the settings' rest standing for all. 8: free notes
  * (`notes`), an exercise's `description`, and sessions name their program day by id (`programRef.dayId`); earlier

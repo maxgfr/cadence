@@ -14,9 +14,9 @@ export const LOCALE_TAGS: Record<Locale, string> = { en: 'en-GB', fr: 'fr-FR', d
 
 const isLocale = (v: string): v is Locale => (LOCALES as readonly string[]).includes(v)
 
-/** The language to show: the user's pick, else the first system language we have, else English. */
+/** The language to show: the user's pick, English without one; `system` is the first system language we have. */
 export function resolveLocale(pref: LanguagePref | undefined, systemLanguages: readonly string[] = []): Locale {
-  if (pref && pref !== 'system') return pref
+  if (pref !== 'system') return pref ?? 'en'
   for (const tag of systemLanguages) {
     const base = tag.toLowerCase().split('-')[0] ?? ''
     if (isLocale(base)) return base

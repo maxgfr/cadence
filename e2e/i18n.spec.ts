@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
-import { type Locale, messagesFor } from '../src/core/i18n/index.ts'
+import { LANGUAGE_NAMES, type Locale, messagesFor } from '../src/core/i18n/index.ts'
 
 /** No serious or critical accessibility violation, and nothing wider than the screen or cut in the tab bar. */
 async function check(page: Page, screen: string) {
@@ -47,10 +47,13 @@ for (const locale of ['fr', 'de'] as const satisfies readonly Locale[]) {
     test.use({ locale: locale === 'fr' ? 'fr-FR' : 'de-DE' })
     const t = messagesFor(locale)
 
-    test('follows the system language, from the demo to a logged set', async ({ page, isMobile }) => {
+    test('opens in English, and once picked is used from the demo to a logged set', async ({ page, isMobile }) => {
       // The narrowest phones in use.
       if (isMobile) await page.setViewportSize({ width: 360, height: 740 })
       await page.goto('./')
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+      await expect(page.getByRole('radio', { name: 'English' })).toBeChecked()
+      await page.getByRole('radio', { name: LANGUAGE_NAMES[locale] }).check()
       await expect(page.locator('html')).toHaveAttribute('lang', locale)
       await check(page, 'welcome')
       await page.getByRole('checkbox', { name: new RegExp(`^${t.demo.disciplines.gym}`) }).check()
@@ -77,18 +80,24 @@ for (const locale of ['fr', 'de'] as const satisfies readonly Locale[]) {
       await check(page, 'log')
     })
 
-    test('the language can be changed in Settings, and back to the system one', async ({ page }) => {
+    test('the language can be changed in Settings, the system one included', async ({ page }) => {
       await page.goto('./')
-      await page.getByRole('button', { name: t.welcome.startEmpty }).click()
-      await page.goto('./#/settings')
       const en = messagesFor('en')
-      await page.getByRole('combobox', { name: t.settings.language }).selectOption({ label: 'English' })
-      await expect(page.getByRole('heading', { name: en.settings.title, level: 1 })).toBeVisible()
+      await page.getByRole('button', { name: en.welcome.startEmpty }).click()
+      await page.goto('./#/settings')
+      const picker = (m: typeof t) => page.getByRole('combobox', { name: m.settings.language, exact: true })
+      const title = (m: typeof t) => page.getByRole('heading', { name: m.settings.title, level: 1 })
+      await expect(title(en)).toBeVisible()
+      await expect(picker(en)).toHaveValue('en')
+      await picker(en).selectOption({ label: LANGUAGE_NAMES[locale] })
+      await page.reload()
+      await expect(title(t)).toBeVisible()
+      await picker(t).selectOption({ label: 'English' })
+      await expect(title(en)).toBeVisible()
       await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-      await page
-        .getByRole('combobox', { name: en.settings.language })
-        .selectOption({ label: en.settings.languageSystem })
-      await expect(page.getByRole('heading', { name: t.settings.title, level: 1 })).toBeVisible()
+      await picker(en).selectOption({ label: en.settings.languageSystem })
+      await page.reload()
+      await expect(title(t)).toBeVisible()
     })
   })
 }

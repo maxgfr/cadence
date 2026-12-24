@@ -145,7 +145,7 @@ export function parseBackup(text: string): Backup {
     throw new BackupError(currentMessages().core.backup.version(String(version)))
   // Version 1: fixed disciplines and built-in exercises, read into today's shape.
   // Versions 2 to 4 differ by what they cannot hold (program layouts, the language) and the names of exercise
-  // goals; the language they lack reads as the system's.
+  // goals; the language they lack reads as none picked.
   // Before version 6, records have no date and nothing deleted was kept: they read as such.
   // Before version 8, no notes, no exercise description, and sessions name their program day by position.
   // Before version 9, exercises have no photo. Before version 10, programs have no resets.
