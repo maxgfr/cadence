@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, type Page, test } from '@playwright/test'
 
 /** What is typed in a form is what is stored, and what is not touched stays as it was. */
@@ -16,6 +17,15 @@ async function startWith(page: Page, lists: Record<string, unknown[]>, settings:
     .setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) })
   await page.getByRole('dialog').getByRole('button', { name: 'Import', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
+}
+
+/** What the app has now, as its own backup says it. */
+async function exported(page: Page) {
+  await page.goto('./#/settings')
+  await page.getByRole('button', { name: /Export backup/ }).click()
+  const downloading = page.waitForEvent('download')
+  await page.getByRole('dialog').getByRole('button', { name: 'Export', exact: true }).click()
+  return JSON.parse(await readFile((await (await downloading).path()) ?? '', 'utf8'))
 }
 
 test('a goal on a time under a minute is set from its suggestion, and edited', async ({ page }) => {
@@ -64,4 +74,21 @@ test('the duration typed when finishing stays when the rest ends behind the shee
   // A minute and a half of rest, then the few seconds its end is shown: the screen behind changes.
   await page.clock.runFor(100_000)
   await expect(sheet.getByLabel('Duration (minutes)')).toHaveValue('55')
+})
+
+test('what is cleared when finishing a session again is gone from it', async ({ page }) => {
+  await startWith(page, { exercises: [squat], sessions: [done] })
+  await page.goto('./#/progress/sessions/s1')
+  await page.getByRole('button', { name: 'Edit sets' }).click()
+  await page.getByRole('button', { name: 'Finish', exact: true }).click()
+  const sheet = page.getByRole('dialog')
+  await sheet.getByLabel('Notes').fill('')
+  await sheet.getByLabel('Duration (minutes)').fill('')
+  await sheet.getByRole('button', { name: /^RPE 8/ }).click()
+  await sheet.getByRole('button', { name: 'Save session' }).click()
+  await expect(page.getByText('Session saved.')).toBeVisible()
+  await expect(page.getByText('Knee hurts')).toHaveCount(0)
+  const [session] = (await exported(page)).sessions
+  expect(session.status).toBe('done')
+  expect([session.duration, session.rpe, session.notes]).toEqual([undefined, undefined, undefined])
 })

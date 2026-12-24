@@ -391,7 +391,9 @@ export function Log() {
         }
         onClose={() => setFinishing(false)}
         onSave={async (patch) => {
-          const done: Session = { ...session, ...patch, status: 'done' }
+          // What the sheet was left without goes, on a session finished again.
+          const { duration: _d, rpe: _r, notes: _n, ...logged } = session
+          const done: Session = { ...logged, ...patch, status: 'done' }
           await saving.current
           await data.put('sessions', done)
           latest.current = done
