@@ -90,6 +90,7 @@ export function Settings() {
   const [exporting, setExporting] = useState(false)
   const [importing, setImporting] = useState<Backup>()
   const [confirmErase, setConfirmErase] = useState(false)
+  const [erasing, setErasing] = useState(false)
   const [persisted, persist] = usePersisted()
 
   return (
@@ -285,8 +286,11 @@ export function Settings() {
             <div className={styles.row}>
               <Button
                 variant="danger"
+                // Pressed twice, it would erase nothing the second time, and that is what Undo would bring back.
+                loading={erasing}
                 onClick={async () => {
-                  const undo = await data.erase()
+                  setErasing(true)
+                  const undo = await data.erase().finally(() => setErasing(false))
                   setConfirmErase(false)
                   const remember = forget()
                   toast(t.settings.erased, [

@@ -166,3 +166,13 @@ test('editing the notes of an exercise in yards keeps its distance in metres', a
   const [exercise] = (await exported(page)).exercises
   expect(exercise).toMatchObject({ distance: 100, notes: 'Spikes' })
 })
+
+test('erasing with a double click can still be undone', async ({ page }) => {
+  await startWith(page, { exercises: [squat], sessions: [done] })
+  await page.getByRole('button', { name: 'Erase all training data…' }).click()
+  await page.getByRole('button', { name: 'Erase everything' }).dblclick()
+  await expect(page.getByText('All training data erased').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).first().click()
+  await page.goto('./#/exercises')
+  await expect(page.getByRole('button', { name: /^Squat/ })).toBeVisible()
+})
