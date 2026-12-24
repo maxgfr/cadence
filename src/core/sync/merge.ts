@@ -1,9 +1,11 @@
 import { type Backup, type COLLECTION_NAMES, type Deleted, Settings } from '../model/schemas.ts'
+import { isPresetProgram } from '../presets/refresh.ts'
 
 /**
  * Two devices' data as one: each record keeps its newest version (`updatedAt`), a deletion wins over any version
  * that is not newer than it, settings keep the newest. A deletion never takes away an exercise or a discipline still
- * used, and a program changed on both devices since they last synced keeps the older version as a copy. Symmetric
+ * used, and a program changed on both devices since they last synced keeps the older version as a copy, unless it is
+ * a preset: each device brings those up to date from the code, there is nothing of the athlete's to lose. Symmetric
  * and deterministic: both devices compute the same result from the same two snapshots, whichever is "local".
  */
 
@@ -130,6 +132,7 @@ export function mergeSnapshots(
         a &&
         b &&
         kept &&
+        !isPresetProgram(kept as Backup['programs'][number]) &&
         !same(a, b) &&
         sinceLocal !== undefined &&
         sinceRemote !== undefined &&
@@ -183,7 +186,8 @@ export function withSavedSince(merged: Backup, before: Backup, now: Backup): Bac
   const copies = merged.programs.flatMap((theirs) => {
     const old = was.get(theirs.id)
     const ours = here.get(theirs.id)
-    if (!old || !ours || same(theirs, old) || same(ours, old) || same(theirs, ours)) return []
+    if (!old || !ours || isPresetProgram(theirs) || same(theirs, old) || same(ours, old) || same(theirs, ours))
+      return []
     const copy = conflictCopy(newer(theirs, ours) === ours ? theirs : ours)
     return known.has(copy.id) ? [] : [copy]
   })
