@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useT } from '../../app/i18n.tsx'
 import type { Session } from '../../core/model/schemas.ts'
 import { Button } from '../../ui/components/Button.tsx'
@@ -27,12 +27,15 @@ export function FinishSheet({ open, session, elapsedMinutes, onClose, onSave, on
   const [busy, setBusy] = useState(false)
   const [confirmDiscard, setConfirmDiscard] = useState(false)
 
+  const wasOpen = useRef(false)
   useEffect(() => {
-    if (open) {
+    // Once, as it opens: the time goes on behind it, and what is typed here stays.
+    if (open && !wasOpen.current) {
       // A session left open for hours was most likely forgotten: no guess past four hours.
       setDuration(String(session.duration ?? (elapsedMinutes > 0 && elapsedMinutes <= 240 ? elapsedMinutes : '')))
       setConfirmDiscard(false)
     }
+    wasOpen.current = open
   }, [open, session.duration, elapsedMinutes])
 
   const doneSets = session.entries.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0)
