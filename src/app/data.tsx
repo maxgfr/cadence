@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { DemoSport } from '../core/demo/catalog.ts'
 import { buildDemo, demoRemoval } from '../core/demo/demo.ts'
-import { resolveLocale, setDisplayLocale } from '../core/i18n/index.ts'
+import { setDisplayLocale } from '../core/i18n/index.ts'
 import { type ExerciseIndex, indexExercises, sortedExercises } from '../core/library/exercises.ts'
 import { presetSlugOf } from '../core/library/search.ts'
 import { todayIso } from '../core/model/dates.ts'
@@ -37,6 +37,7 @@ import { idbStore } from '../core/storage/idb.ts'
 import { migrateGoals, migrateV1, nameDays, needsGoalMigration, needsMigration } from '../core/storage/migrate.ts'
 import { type CollectionName, type Collections, memoryStore, type Store } from '../core/storage/store.ts'
 import { withSavedSince } from '../core/sync/merge.ts'
+import { forgetAskedLocale, shownLocale } from './locale.ts'
 
 /** Puts the data back as it was before a change, with what was saved since. */
 export type Undo = () => Promise<void>
@@ -158,7 +159,7 @@ async function readAll(store: Store) {
 async function loadFrom(store: Store, persistent: boolean): Promise<Loaded> {
   const { settings, notes, ...stored } = await readAll(store)
   // What is written here (program text, the name of a day) follows the interface language, set before the interface is.
-  setDisplayLocale(resolveLocale(settings.language, typeof navigator === 'undefined' ? [] : navigator.languages))
+  setDisplayLocale(shownLocale(settings.language))
   let lists = stored
   let unwritten = false
   // Older data is moved to today's shape once: version 1 (fixed disciplines, built-in exercises), then goals of
@@ -357,6 +358,7 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
 
   const updateSettings = useCallback(
     async (patch: Partial<Settings>) => {
+      if (patch.language) forgetAskedLocale()
       const choose = () => {
         const loaded = current.current
         if (!loaded) return undefined

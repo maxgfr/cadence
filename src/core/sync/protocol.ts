@@ -88,7 +88,7 @@ export const newPairing = (key: string): Pairing => ({ room: randomToken(16), ke
 
 /** The link the QR code holds: opening it on the other device starts the sync there. */
 export function pairingLink(appUrl: string, p: Pairing): string {
-  return `${appUrl.split('#')[0]}#/sync?r=${p.room}&k=${p.key}`
+  return `${appUrl.split(/[?#]/)[0]}#/sync?r=${p.room}&k=${p.key}`
 }
 
 /** A pairing from a scanned or pasted link (or its query alone); undefined when it is not one. */

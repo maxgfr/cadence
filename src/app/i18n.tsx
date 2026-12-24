@@ -1,6 +1,7 @@
 import { createContext, type ReactNode, useContext, useEffect, useMemo } from 'react'
-import { type Locale, type Messages, messagesFor, resolveLocale, setDisplayLocale } from '../core/i18n/index.ts'
+import { type Locale, type Messages, messagesFor, setDisplayLocale } from '../core/i18n/index.ts'
 import { useData } from './data.tsx'
+import { shownLocale } from './locale.ts'
 
 interface I18n {
   locale: Locale
@@ -9,12 +10,9 @@ interface I18n {
 
 const I18nContext = createContext<I18n>({ locale: 'en', t: messagesFor('en') })
 
-const systemLanguages = () => (typeof navigator === 'undefined' ? [] : navigator.languages)
-
-/** The interface language: the one picked in Settings (it can be the system's), else English. */
 export function I18nProvider({ children }: { children: ReactNode }) {
   const { settings } = useData()
-  const locale = resolveLocale(settings.language, systemLanguages())
+  const locale = shownLocale(settings.language)
   // Set before the tree renders, so numbers and dates written by the core read in the same language.
   setDisplayLocale(locale)
   useEffect(() => {

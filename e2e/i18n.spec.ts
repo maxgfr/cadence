@@ -101,3 +101,22 @@ for (const locale of ['fr', 'de'] as const satisfies readonly Locale[]) {
     })
   })
 }
+
+test('the French page opens the app in French for that visit, and a language picked there wins', async ({ page }) => {
+  const html = page.locator('html')
+  await page.goto('./about/fr/index.html')
+  await page.getByRole('link', { name: 'Ouvrir Cadence' }).click()
+  await expect(html).toHaveAttribute('lang', 'fr')
+  await page.goto('./')
+  await expect(html).toHaveAttribute('lang', 'en')
+  await page.goto('./?lang=fr&kept=1')
+  await page.getByRole('button', { name: messagesFor('fr').welcome.startEmpty }).click()
+  await page.goto('./?lang=fr&kept=1#/settings')
+  const picker = page.getByRole('combobox', { name: messagesFor('fr').settings.language, exact: true })
+  await expect(picker).toHaveValue('fr')
+  await picker.selectOption('en')
+  await expect(html).toHaveAttribute('lang', 'en')
+  await expect(page).toHaveURL(/\?kept=1#\/settings$/)
+  await page.reload()
+  await expect(html).toHaveAttribute('lang', 'en')
+})

@@ -16,6 +16,7 @@ import { BUILD } from '../../app/buildInfo.ts'
 import { useData } from '../../app/data.tsx'
 import { useDraft } from '../../app/drafts.tsx'
 import { useLocale, useT } from '../../app/i18n.tsx'
+import { askedLocale } from '../../app/locale.ts'
 import { lastSynced } from '../../app/sync/lastSync.ts'
 import { useToast } from '../../app/toast.tsx'
 import { browserUpdateHost } from '../../app/update.ts'
@@ -103,7 +104,7 @@ export function Settings() {
           <SelectField
             label={t.settings.language}
             hideLabel
-            value={s.language ?? 'en'}
+            value={askedLocale() ?? s.language ?? 'en'}
             options={[
               { value: 'system', label: t.settings.languageSystem },
               ...LOCALES.map((l) => ({ value: l, label: LANGUAGE_NAMES[l] })),

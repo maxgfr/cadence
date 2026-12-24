@@ -335,6 +335,8 @@ describe('pairing', () => {
     const link = pairingLink('https://cadence.maxgfr.fr/#/settings', p)
     expect(link).toStartWith('https://cadence.maxgfr.fr/#/sync?r=')
     expect(parsePairing(link)).toEqual(p)
+    // Not the language or anything else this visit's address holds.
+    expect(pairingLink('https://cadence.maxgfr.fr/?lang=fr#/settings', p)).toBe(link)
     // A device still open at the old address shows a code this one can read.
     expect(parsePairing(pairingLink('https://maxgfr.github.io/cadence/#/settings', p))).toEqual(p)
     expect(parsePairing('https://example.com/?r=abc&k=short')).toBeUndefined()
