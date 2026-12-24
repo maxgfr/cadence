@@ -172,4 +172,22 @@ export function mergeSnapshots(
   }
 }
 
+/**
+ * What a sync merged from the snapshot `before`, with what was saved on this device since then (`now`). A program the
+ * sync brought another version of, and changed here meanwhile, keeps the older of the two as a copy.
+ */
+export function withSavedSince(merged: Backup, before: Backup, now: Backup): Backup {
+  const was = new Map(before.programs.map((p) => [p.id, p]))
+  const here = new Map(now.programs.map((p) => [p.id, p]))
+  const known = new Set([...merged.programs, ...now.programs].map((p) => p.id))
+  const copies = merged.programs.flatMap((theirs) => {
+    const old = was.get(theirs.id)
+    const ours = here.get(theirs.id)
+    if (!old || !ours || same(theirs, old) || same(ours, old) || same(theirs, ours)) return []
+    const copy = conflictCopy(newer(theirs, ours) === ours ? theirs : ours)
+    return known.has(copy.id) ? [] : [copy]
+  })
+  return mergeSnapshots({ ...merged, programs: [...merged.programs, ...copies] }, now).merged
+}
+
 export const total = (c: Counts) => Object.values(c).reduce((n, v) => n + v, 0)

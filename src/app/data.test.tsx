@@ -130,35 +130,35 @@ describe('a change made while everything is being replaced', () => {
 })
 
 describe('a change made between the snapshot of a sync and its end', () => {
-  /** What the merge gives from this device as it is now and another one with these notes. */
+  /** What the merge gives from this device as it is now and another one with these notes, and what this one held. */
   const mergedWith = async (...notes: Note[]) => {
     const here = await data().snapshot()
-    return mergeSnapshots(here, { ...here, notes }).merged
+    return [mergeSnapshots(here, { ...here, notes }).merged, here] as const
   }
 
   test('a record saved meanwhile stays, with those of the other device', async () => {
     await act(async () => {
-      const merged = await mergedWith(note('theirs'))
+      const [merged, here] = await mergedWith(note('theirs'))
       await data().put('notes', note('meanwhile'))
-      await data().applySync(merged)
+      await data().applySync(merged, here)
     })
     await expectNotes(['before', 'meanwhile', 'theirs'])
   })
 
   test('a record changed meanwhile keeps the change', async () => {
     await act(async () => {
-      const merged = await mergedWith()
+      const [merged, here] = await mergedWith()
       await data().put('notes', { ...note('before'), text: 'Changed' })
-      await data().applySync(merged)
+      await data().applySync(merged, here)
     })
     expect(data().notes.map((n) => n.text)).toEqual(['Changed'])
   })
 
   test('a record deleted meanwhile stays deleted, for the next sync too', async () => {
     await act(async () => {
-      const merged = await mergedWith(note('theirs'))
+      const [merged, here] = await mergedWith(note('theirs'))
       await data().remove('notes', 'before')
-      await data().applySync(merged)
+      await data().applySync(merged, here)
     })
     await expectNotes(['theirs'])
     expect((await data().snapshot()).deleted.map((d) => d.id)).toContain('before')
@@ -167,11 +167,11 @@ describe('a change made between the snapshot of a sync and its end', () => {
   test('a setting chosen meanwhile stays', async () => {
     await act(async () => {
       await data().updateSettings({ theme: 'light' })
-      const merged = await mergedWith()
+      const [merged, here] = await mergedWith()
       // Settings are dated to the millisecond.
       await new Promise((r) => setTimeout(r, 2))
       await data().updateSettings({ theme: 'dark' })
-      await data().applySync(merged)
+      await data().applySync(merged, here)
     })
     expect(data().settings.theme).toBe('dark')
   })
@@ -181,7 +181,7 @@ describe('a change made between the snapshot of a sync and its end', () => {
       const here = await data().snapshot()
       const deleted = [{ collection: 'notes' as const, id: 'before', deletedAt: new Date().toISOString() }]
       const { merged } = mergeSnapshots(here, { ...here, notes: [], deleted })
-      await data().applySync(merged)
+      await data().applySync(merged, here)
     })
     await expectNotes([])
   })

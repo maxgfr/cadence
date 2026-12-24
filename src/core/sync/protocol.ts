@@ -114,8 +114,8 @@ export interface Channel {
 export interface SyncSide {
   /** This device's snapshot, read when the other device is there. */
   snapshot(): Promise<SyncPayload>
-  /** Writes the merged data (and the other device's AI settings, when this one takes them). */
-  apply(merged: Backup, ai: AiSecrets | undefined): Promise<void>
+  /** Writes the merged data, merged from `before` (and the other device's AI settings, when this one takes them). */
+  apply(merged: Backup, ai: AiSecrets | undefined, before: Backup): Promise<void>
 }
 
 export interface SyncOutcome extends MergeResult {
@@ -137,6 +137,6 @@ export async function runSync(channel: Channel, key: string, side: SyncSide, now
   const theirs = await openPayload(key, await channel.receive())
   const result = mergeSnapshots(mine.backup, theirs.backup, now, { local: mine.syncedAt, remote: theirs.syncedAt })
   const ai = newerAi(mine.ai, theirs.ai)
-  await side.apply(result.merged, ai)
+  await side.apply(result.merged, ai, mine.backup)
   return { ...result, tookAi: ai !== undefined }
 }

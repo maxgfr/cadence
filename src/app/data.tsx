@@ -36,7 +36,7 @@ import {
 import { idbStore } from '../core/storage/idb.ts'
 import { migrateGoals, migrateV1, nameDays, needsGoalMigration, needsMigration } from '../core/storage/migrate.ts'
 import { type CollectionName, type Collections, memoryStore, type Store } from '../core/storage/store.ts'
-import { mergeSnapshots } from '../core/sync/merge.ts'
+import { withSavedSince } from '../core/sync/merge.ts'
 
 /** Puts the data back as it was before a change, with what was saved since. */
 export type Undo = () => Promise<void>
@@ -72,8 +72,8 @@ export interface Data {
    * What leaves the device (a backup, a sync) and what an undo puts back is read here, never from the store alone.
    */
   snapshot(): Promise<Backup>
-  /** Writes what a sync merged from an earlier snapshot, with what was saved or deleted here since. */
-  applySync(merged: Backup): Promise<void>
+  /** Writes what a sync merged from the snapshot `before`, with what was saved or deleted here since. */
+  applySync(merged: Backup, before: Backup): Promise<void>
   /**
    * Imports these parts of a backup: added to the device's data (the newer of each record kept) or in place of those
    * parts only. Returns what it did, and how to undo it.
@@ -426,7 +426,7 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
   }, [])
 
   const applySync = useCallback(
-    async (merged: Backup) => replaceAll(mergeSnapshots(merged, await snapshot()).merged),
+    async (merged: Backup, before: Backup) => replaceAll(withSavedSince(merged, before, await snapshot())),
     [replaceAll, snapshot],
   )
 

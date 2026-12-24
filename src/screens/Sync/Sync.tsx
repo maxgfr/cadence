@@ -124,8 +124,8 @@ export function Sync() {
                 }
               : {}),
           }),
-          apply: async (merged, theirs) => {
-            await data.applySync(merged)
+          apply: async (merged, theirs, before) => {
+            await data.applySync(merged, before)
             if (theirs) await ai.save(parseConfig(theirs.config), theirs.key, theirs.savedAt)
           },
         })

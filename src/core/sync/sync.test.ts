@@ -13,7 +13,7 @@ import {
 import { exportBackup, importBackup } from '../storage/backup.ts'
 import { memoryStore } from '../storage/store.ts'
 import { isPairingKey, newPairingKey, open, seal, signalingPassword } from './crypto.ts'
-import { mergeSnapshots, total } from './merge.ts'
+import { mergeSnapshots, total, withSavedSince } from './merge.ts'
 import {
   type AiSecrets,
   type Channel,
@@ -213,6 +213,16 @@ describe('training on the phone, editing programs on the computer', () => {
       const older = { local: T3, remote: LAST_SYNC }
       expect(mergeSnapshots(phone, pc, new Date(), older).merged.programs.map((p) => p.name)).toEqual(['PC version'])
       expect(mergeSnapshots(phone, pc).merged.programs.map((p) => p.name)).toEqual(['PC version'])
+    })
+
+    test('changed here while the sync brings the other version, both are kept too', () => {
+      const before = snapshot({ programs: [program('Before', T1)] })
+      const { merged } = mergeSnapshots(before, phone)
+      const names = (b: Backup) => b.programs.map((p) => p.name).sort()
+      expect(names(withSavedSince(merged, before, pc))).toEqual(['PC version', 'Phone version · 2026-11-06'])
+      // Nothing to keep twice when only one of them changed it.
+      expect(names(withSavedSince(merged, before, before))).toEqual(['Phone version'])
+      expect(names(withSavedSince(before, before, pc))).toEqual(['PC version'])
     })
 
     test('a sync carries when each device last synced', async () => {
