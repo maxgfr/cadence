@@ -8,6 +8,7 @@ import { addDays, formatDay } from '../../core/model/dates.ts'
 import { newId } from '../../core/model/ids.ts'
 import type { Exercise, Goal, GoalKind } from '../../core/model/schemas.ts'
 import {
+  formatClock,
   formatTime,
   fromDisplayDistance,
   fromDisplayWeight,
@@ -245,7 +246,7 @@ function GoalForm({ goal, preset, onClose }: { goal: Goal | 'new'; preset: Prese
         case 'pace':
           return formatTime(ex?.pace === 'km' ? v * 10 : v, false)
         default:
-          return formatTime(v).replace(' s', '')
+          return formatClock(v)
       }
     }
     if (kind === 'weekly_volume' && volume === 'distance')
