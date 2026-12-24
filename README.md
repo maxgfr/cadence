@@ -6,6 +6,8 @@ sets, and follow records, goals and progress charts. It works offline, keeps its
 and needs no account. The app starts empty; a demo (Gym, Swimming, Track and field, any combination) gives a solid
 starting point. AI, to design programs and propose exercises, is optional and uses your own model and key.
 
+[![Demo: a gym session is started from a program, a heavier squat is logged, the session ends with a new record and the progress chart](docs/demo.webp)](https://cadence.maxgfr.fr/)
+
 - App: <https://cadence.maxgfr.fr/>
 - Interface languages: English, French and German (English by default; another one is picked on the first screen or in
   *Settings*, which also offers the system's).
