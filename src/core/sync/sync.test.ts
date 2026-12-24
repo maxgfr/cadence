@@ -149,6 +149,8 @@ describe('training on the phone, editing programs on the computer', () => {
     programRef: { programId: 'p', week: 0, day: dayIndex, dayId },
   })
   const LAST_SYNC = '2026-11-06T09:00:00.000Z'
+  /** After the phone's change (T2), before the PC's (T3). */
+  const BETWEEN = '2026-11-06T11:30:00.000Z'
 
   test('a session logged on one side and a program edited on the other are both kept', () => {
     const beforeSync = '2026-11-06T08:00:00.000Z'
@@ -211,9 +213,22 @@ describe('training on the phone, editing programs on the computer', () => {
     })
 
     test('no copy when only one side changed since, or before a first sync', () => {
-      const older = { local: T3, remote: LAST_SYNC }
-      expect(mergeSnapshots(phone, pc, new Date(), older).merged.programs.map((p) => p.name)).toEqual(['PC version'])
+      const both = { local: BETWEEN, remote: BETWEEN }
+      expect(mergeSnapshots(phone, pc, new Date(), both).merged.programs.map((p) => p.name)).toEqual(['PC version'])
       expect(mergeSnapshots(phone, pc).merged.programs.map((p) => p.name)).toEqual(['PC version'])
+    })
+
+    test('the phone synced its version with a third device meanwhile: it is still kept, on every device', () => {
+      const elsewhere = { local: BETWEEN, remote: LAST_SYNC }
+      const names = (b: Backup) => b.programs.map((p) => p.name)
+      const { merged } = mergeSnapshots(phone, pc, new Date(), elsewhere)
+      expect(names(merged)).toEqual(['PC version', 'Phone version · 2026-11-06'])
+      // The third device has the phone's version already: it gets both, and no other copy.
+      const third = mergeSnapshots(phone, merged, new Date(), { local: BETWEEN, remote: T3 })
+      expect(names(third.merged)).toEqual(['PC version', 'Phone version · 2026-11-06'])
+      // The PC is the one that synced elsewhere, without hearing of the phone's version.
+      const { merged: other } = mergeSnapshots(phone, pc, new Date(), { local: LAST_SYNC, remote: T3 })
+      expect(names(other)).toEqual(['PC version', 'Phone version · 2026-11-06'])
     })
 
     test('changed here while the sync brings the other version, both are kept too', () => {

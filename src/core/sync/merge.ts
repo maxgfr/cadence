@@ -4,9 +4,9 @@ import { isPresetProgram } from '../presets/refresh.ts'
 /**
  * Two devices' data as one: each record keeps its newest version (`updatedAt`), a deletion wins over any version
  * that is not newer than it, settings keep the newest. A deletion never takes away an exercise or a discipline still
- * used, and a program changed on both devices since they last synced keeps the older version as a copy, unless it is
- * a preset: each device brings those up to date from the code, there is nothing of the athlete's to lose. Symmetric
- * and deterministic: both devices compute the same result from the same two snapshots, whichever is "local".
+ * used, and a program changed on both devices without hearing of each other keeps the older version as a copy, unless
+ * it is a preset: each device brings those up to date from the code, there is nothing of the athlete's to lose.
+ * Symmetric and deterministic: both devices compute the same result from the same two snapshots, whichever is "local".
  */
 
 type Collection = (typeof COLLECTION_NAMES)[number]
@@ -125,8 +125,11 @@ export function mergeSnapshots(
       else if (tomb) deleted.push(tomb)
       if (!same(a, kept)) received[c]++
       if (!same(b, kept)) sent[c]++
-      // Changed on both sides since each last synced: neither version derives from the other, so neither is dropped.
+      // The older version was changed since either device last synced: it had not left its device, or the other one,
+      // which may have synced with a third device since, had not heard of it. The newer does not derive from it, so
+      // neither is dropped.
       const { local: sinceLocal, remote: sinceRemote } = synced
+      const loser = kept === a ? b : a
       if (
         c === 'programs' &&
         a &&
@@ -136,10 +139,9 @@ export function mergeSnapshots(
         !same(a, b) &&
         sinceLocal !== undefined &&
         sinceRemote !== undefined &&
-        stamp(a) > sinceLocal &&
-        stamp(b) > sinceRemote
+        (stamp(loser) > sinceLocal || stamp(loser) > sinceRemote)
       ) {
-        const copy = conflictCopy((kept === a ? b : a) as Backup['programs'][number])
+        const copy = conflictCopy(loser as Backup['programs'][number])
         if (!mine.has(copy.id) && !theirs.has(copy.id) && !tombs.has(copy.id)) {
           out[c].push(copy)
           received[c]++
