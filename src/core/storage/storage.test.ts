@@ -369,6 +369,31 @@ describe('a backup of some parts', () => {
     expect(partsOf(b)).toEqual([...BACKUP_PARTS])
   })
 
+  test('exercises named in another alphabet are told apart, accents and case still are not', async () => {
+    const squat: Exercise = { id: 'squat-here', name: '深蹲', metric: 'weight_reps', updatedAt: T1 }
+    const incline: Exercise = { id: 'incline-here', name: 'Développé incliné', metric: 'weight_reps', updatedAt: T1 }
+    const lift = session('2026-10-05', [{ ...entry('x', [set({ reps: 5, weight: 50 })]), exerciseId: 'squat-here' }])
+    const here: Backup = {
+      ...(await exportBackup(memoryStore(), NOW)),
+      exercises: [squat, incline],
+      sessions: [lift],
+    }
+    const file: Backup = {
+      ...here,
+      exercises: [
+        { id: 'plank-there', name: '平板支撑', metric: 'time', updatedAt: T2 },
+        { id: 'incline-there', name: 'developpe incline', metric: 'weight_reps', updatedAt: T2 },
+      ],
+      sessions: [],
+    }
+    const { data } = applyImport(here, file, BACKUP_PARTS, 'add', NOW)
+    expect(data.exercises.map((x) => [x.id, x.metric])).toEqual([
+      ['squat-here', 'weight_reps'],
+      ['incline-here', 'weight_reps'],
+      ['plank-there', 'time'],
+    ])
+  })
+
   test('added: the newer of each record stays, nothing goes, and settings stay unless chosen', async () => {
     const here = await exportBackup(await device(), NOW)
     const mine = must(here.sessions[0])

@@ -179,7 +179,8 @@ const normalizeName = (s) =>
   s
     .toLowerCase()
     .normalize('NFKD')
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
     .trim()
 
 /** Lower case, accents and punctuation dropped (the app's search `fold`). */

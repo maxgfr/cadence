@@ -22,11 +22,13 @@ export function indexExercises(all: readonly Exercise[]): ExerciseIndex {
   return new Map(all.map((e) => [e.id, e]))
 }
 
+/** Only the accents of Latin letters go: in other alphabets, marks and letters are what tells two names apart. */
 const norm = (s: string) =>
   s
     .toLowerCase()
     .normalize('NFKD')
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
     .trim()
 
 /** Finds an exercise by id or, failing that, by name (case, accents and punctuation ignored). */
