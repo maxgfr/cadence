@@ -152,7 +152,7 @@ function BlockForm({ block, onSave, onDelete }: { block: Block; onSave: (b: Bloc
           const rs = parseTime(rest)
           if (rs !== undefined && rs > 0) next.rest = Math.round(rs)
           const iv = parseTime(interval)
-          if (iv !== undefined && iv > 0) next.interval = Math.round(iv)
+          if (iv !== undefined && iv > 0) next.interval = Math.max(1, Math.round(iv))
           if (tempo.trim()) next.tempo = tempo.trim().slice(0, 20)
           if (notes.trim()) next.notes = notes.trim().slice(0, 300)
           if (optional) next.optional = true

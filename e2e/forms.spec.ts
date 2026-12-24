@@ -137,3 +137,20 @@ test('editing the notes of a planned exercise changes nothing else of it', async
   const [program] = (await exported(page)).programs
   expect(program.weeks[0].days[0].blocks[0]).toMatchObject({ ...block, notes: 'Belt on' })
 })
+
+test('a send-off under half a second does not spoil the backup', async ({ page }) => {
+  const swim = { id: 'swim', name: 'Freestyle', metric: 'distance_time' }
+  await startWith(page, { exercises: [swim], programs: [programOf({ exerciseId: 'swim', distance: 50 })] })
+  await page.goto('./#/programs/p1')
+  await page.getByRole('button', { name: /^Freestyle/ }).click()
+  await page.getByLabel('Send-off interval (m:ss)').fill('0.4')
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click()
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(page.getByText('Program saved')).toBeVisible()
+  const backup = JSON.stringify(await exported(page))
+  await page
+    .getByLabel('Backup file')
+    .setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(backup) })
+  await expect(page.getByRole('dialog', { name: 'Import a backup' })).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
