@@ -62,9 +62,11 @@ function BlockForm({ block, onSave, onDelete }: { block: Block; onSave: (b: Bloc
   const metric = ex?.metric ?? 'weight_reps'
   const [sets, setSets] = useState(String(block.sets))
   const [reps, setReps] = useState(str(block.reps, 0))
-  const [distance, setDistance] = useState(
-    str(block.distance === undefined ? undefined : toDisplayDistance(block.distance, units.distanceUnit), 0),
+  const shownDistance = str(
+    block.distance === undefined ? undefined : toDisplayDistance(block.distance, units.distanceUnit),
+    0,
   )
+  const [distance, setDistance] = useState(shownDistance)
   const [duration, setDuration] = useState(clock(block.duration))
   const [kind, setKind] = useState<IntensityKind | ''>(block.intensity?.kind ?? '')
   const [intensity, setIntensity] = useState(() => {
@@ -78,6 +80,11 @@ function BlockForm({ block, onSave, onDelete }: { block: Block; onSave: (b: Bloc
   const shownValue = (k: IntensityKind | '', v: number | undefined) =>
     k === 'kg' && v !== undefined ? str(toDisplayWeight(v, units.weightUnit)) : k === 'pace' ? clock(v) : str(v)
   const storedValue = (k: IntensityKind | '', text: string) => {
+    // A field shows a rounded value: read back as it is stored when its text is the same.
+    const same = [block.intensity?.value, ...(block.perSet ?? []).map((s) => s.value)].find(
+      (v) => v !== undefined && k === block.intensity?.kind && shownValue(k, v) === text,
+    )
+    if (same !== undefined) return same
     const v = k === 'pace' ? parseTime(text) : num(text)
     if (!k || v === undefined || v <= 0) return undefined
     return k === 'kg' ? fromDisplayWeight(v, units.weightUnit) : v
@@ -117,8 +124,12 @@ function BlockForm({ block, onSave, onDelete }: { block: Block; onSave: (b: Bloc
           const r = num(reps)
           if (showReps && r !== undefined) next.reps = Math.max(1, Math.round(r))
           const d = num(distance)
-          if (showDistance && d !== undefined) next.distance = fromDisplayDistance(d, units.distanceUnit)
-          const du = parseTime(duration)
+          if (showDistance && d !== undefined)
+            next.distance =
+              block.distance !== undefined && distance === shownDistance
+                ? block.distance
+                : fromDisplayDistance(d, units.distanceUnit)
+          const du = duration === clock(block.duration) ? block.duration : parseTime(duration)
           if (showDuration && du !== undefined && du > 0) next.duration = du
           if (kind) {
             const v = storedValue(kind, intensity)

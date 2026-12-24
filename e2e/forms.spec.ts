@@ -104,3 +104,36 @@ test('editing the details of a session keeps the long name its program gave it',
   await expect(page.getByText('Session updated')).toBeVisible()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
 })
+
+const programOf = (block: Record<string, unknown>) => ({
+  id: 'p1',
+  name: 'Mine',
+  goal: '',
+  layout: 'sessions',
+  weeks: [{ id: 'w1', days: [{ id: 'd1', name: 'Legs', blocks: [{ id: 'b1', sets: 3, ...block }] }] }],
+  source: 'manual',
+  createdAt: AT,
+  updatedAt: AT,
+})
+
+test('editing the notes of a planned exercise changes nothing else of it', async ({ page }) => {
+  const block = {
+    exerciseId: 'squat',
+    reps: 5,
+    intensity: { kind: 'kg', value: 61.25 },
+    perSet: [
+      { reps: 5, value: 61.25 },
+      { reps: 4, value: 63.75 },
+      { reps: 3, value: 66.25 },
+    ],
+  }
+  await startWith(page, { exercises: [squat], programs: [programOf(block)] }, { mode: 'advanced' })
+  await page.goto('./#/programs/p1')
+  await page.getByRole('button', { name: /^Squat/ }).click()
+  await page.getByRole('dialog').getByLabel('Notes').fill('Belt on')
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click()
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(page.getByText('Program saved')).toBeVisible()
+  const [program] = (await exported(page)).programs
+  expect(program.weeks[0].days[0].blocks[0]).toMatchObject({ ...block, notes: 'Belt on' })
+})
