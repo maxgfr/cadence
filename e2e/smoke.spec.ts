@@ -139,6 +139,26 @@ test('demo sport → logged session → record and chart → backup round trip',
   }
 })
 
+test('another screen opens at its top, and going back finds the place left', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('checkbox', { name: /^Gym/ }).check()
+  await page.getByRole('button', { name: 'Start with the demo' }).click()
+  await expect(page.getByRole('heading', { name: 'New session' })).toBeVisible()
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  await nav.getByRole('link', { name: 'Exercises' }).click()
+  await expect(page.getByRole('heading', { name: 'Exercises', level: 1 })).toBeVisible()
+  await page.evaluate(() => scrollTo(0, 400))
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(400)
+
+  await nav.getByRole('link', { name: 'Settings' }).click()
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'Exercises', level: 1 })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(400)
+})
+
 test('a title longer than the screen in one word is cut, not the page widened', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 })
   await page.goto('./')

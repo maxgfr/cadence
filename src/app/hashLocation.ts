@@ -42,9 +42,12 @@ export function navigate(to: string, { replace = false }: { replace?: boolean; s
   const url = new URL(oldURL)
   url.hash = to.startsWith('/') ? to : `/${to}`
   const here = `/${hash()}`
+  const path = currentPath()
   const from = replace ? cameFrom() : here
   history[replace ? 'replaceState' : 'pushState'](from !== undefined ? { from } : null, '', url.href)
   dispatchEvent(new HashChangeEvent('hashchange', { oldURL, newURL: url.href }))
+  // Another screen opens at its top, not where the one before was scrolled to. Going back, the browser puts it back.
+  if (currentPath() !== path) scrollTo({ top: 0, behavior: 'instant' })
 }
 
 export function useHashLocation(): [string, typeof navigate] {
