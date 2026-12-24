@@ -154,3 +154,15 @@ test('a send-off under half a second does not spoil the backup', async ({ page }
   await expect(page.getByRole('dialog', { name: 'Import a backup' })).toBeVisible()
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
+
+test('editing the notes of an exercise in yards keeps its distance in metres', async ({ page }) => {
+  const sprint = { id: 'sprint', name: 'Sprint 100 m', metric: 'distance_time', distance: 100 }
+  await startWith(page, { exercises: [sprint] }, { distanceUnit: 'yd' })
+  await page.goto('./#/exercises')
+  await page.getByRole('button', { name: /^Sprint 100 m/ }).click()
+  await page.getByLabel('My notes').fill('Spikes')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  const [exercise] = (await exported(page)).exercises
+  expect(exercise).toMatchObject({ distance: 100, notes: 'Spikes' })
+})

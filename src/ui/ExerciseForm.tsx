@@ -81,11 +81,9 @@ export function ExerciseForm({
   const [pace, setPace] = useState<PaceUnit>(
     exercise?.pace ?? data.exercises.find((e) => e.disciplineId === initialDisciplineId && e.pace)?.pace ?? '100m',
   )
-  const [distance, setDistance] = useState(
-    exercise?.distance !== undefined
-      ? String(Math.round(toDisplayDistance(exercise.distance, units.distanceUnit)))
-      : '',
-  )
+  const shownDistance =
+    exercise?.distance !== undefined ? String(Math.round(toDisplayDistance(exercise.distance, units.distanceUnit))) : ''
+  const [distance, setDistance] = useState(shownDistance)
   const [muscles, setMuscles] = useState<Muscle[]>(exercise?.muscles ?? [])
   const [rest, setRest] = useState<number | undefined>(exercise?.rest)
   const [description, setDescription] = useState(initialDescription ?? exercise?.description ?? '')
@@ -144,7 +142,15 @@ export function ExerciseForm({
           name: n,
           metric,
           ...(did ? { disciplineId: did } : {}),
-          ...(fixed ? { distance: fromDisplayDistance(d, units.distanceUnit) } : {}),
+          // Shown rounded to a whole yard: the distance logged sets are compared to stays when it is not changed.
+          ...(fixed
+            ? {
+                distance:
+                  exercise?.distance !== undefined && distance === shownDistance
+                    ? exercise.distance
+                    : fromDisplayDistance(d, units.distanceUnit),
+              }
+            : {}),
           ...(metric === 'distance_time' && !fixed ? { pace } : {}),
           ...(muscles.length > 0 ? { muscles } : {}),
           ...(exercise?.stroke ? { stroke: exercise.stroke } : {}),
