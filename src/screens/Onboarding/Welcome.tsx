@@ -5,7 +5,7 @@ import { useLocale, useT } from '../../app/i18n.tsx'
 import type { DemoSport } from '../../core/demo/catalog.ts'
 import { LANGUAGE_NAMES, LOCALES } from '../../core/i18n/locale.ts'
 import type { Mode, Settings } from '../../core/model/schemas.ts'
-import { Button } from '../../ui/components/Button.tsx'
+import { Button, buttonClass } from '../../ui/components/Button.tsx'
 import { RadioCards } from '../../ui/components/RadioCards.tsx'
 import { Segmented } from '../../ui/components/Segmented.tsx'
 import { DemoPicker } from '../../ui/DemoPicker.tsx'
@@ -91,6 +91,10 @@ export function Welcome() {
         <Button variant="plain" full onClick={() => navigate('/settings/sync')}>
           {t.welcome.syncInstead}
         </Button>
+        {/* A page apart from the app: it copies what this browser kept at the former address. */}
+        <a className={buttonClass({ variant: 'plain', full: true })} href="./move.html">
+          {t.welcome.moved}
+        </a>
       </div>
     </main>
   )

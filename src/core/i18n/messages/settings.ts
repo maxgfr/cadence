@@ -32,6 +32,8 @@ export const settings = namespace(
     exportBackupHint: 'History, exercises, programs, goals, notes and settings, or some of them, as JSON',
     importBackup: 'Import backup',
     importBackupHint: 'Adds to what is on this device, or replaces some of it',
+    moved: 'Data from the old address',
+    movedHint: 'If you used Cadence at maxgfr.github.io in this browser. Adds to what is here',
     backupSheet: {
       exportTitle: 'Export a backup',
       exportLegend: 'What to export',
@@ -139,6 +141,8 @@ export const settings = namespace(
     exportBackupHint: 'Historique, exercices, programmes, objectifs, notes et réglages, ou une partie, en JSON',
     importBackup: 'Importer une sauvegarde',
     importBackupHint: 'S’ajoute à ce qui se trouve sur cet appareil, ou en remplace une partie',
+    moved: 'Données de l’ancienne adresse',
+    movedHint: 'Si vous utilisiez Cadence sur maxgfr.github.io dans ce navigateur. S’ajoute à ce qui est ici',
     backupSheet: {
       exportTitle: 'Exporter une sauvegarde',
       exportLegend: 'Quoi exporter',
@@ -245,6 +249,9 @@ export const settings = namespace(
     exportBackupHint: 'Verlauf, Übungen, Programme, Ziele, Notizen und Einstellungen, ganz oder teilweise, als JSON',
     importBackup: 'Sicherung importieren',
     importBackupHint: 'Ergänzt, was auf diesem Gerät ist, oder ersetzt einen Teil davon',
+    moved: 'Daten der alten Adresse',
+    movedHint:
+      'Falls du Cadence in diesem Browser unter maxgfr.github.io genutzt hast. Kommt zu dem hinzu, was hier ist',
     backupSheet: {
       exportTitle: 'Sicherung exportieren',
       exportLegend: 'Was exportiert wird',
