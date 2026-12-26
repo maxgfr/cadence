@@ -9,6 +9,7 @@ import type { Messages } from '../../core/i18n/index.ts'
 import { newId } from '../../core/model/ids.ts'
 import { isSessionSet, programDisciplines } from '../../core/model/program.ts'
 import type { Program, ProgramLayout } from '../../core/model/schemas.ts'
+import { latestFirst } from '../../core/presets/presets.ts'
 import { ListGroup, ListRow } from '../../ui/components/List.tsx'
 import { Screen } from '../../ui/shell/Screen.tsx'
 
@@ -57,7 +58,7 @@ export function Programs() {
   const { draft, aside, setDraft, resume, edits } = useDraft()
   const [, navigate] = useLocation()
   // Every program, the latest edited first.
-  const all = [...data.programs].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  const all = [...data.programs].sort(latestFirst)
   const dname = (id: string) => data.disciplineIndex.get(id)?.name
   const write = (layout: ProgramLayout) => {
     setDraft({

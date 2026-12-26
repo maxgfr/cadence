@@ -166,7 +166,8 @@ export function Today() {
             <p className={styles.nudge}>
               <ClipboardList size={16} strokeWidth={1.75} aria-hidden="true" />
               <span>
-                {t.today.programsNudge} <Link href="/programs">{t.today.writeOne}</Link>.
+                {t.today.programsNudge} <Link href="/programs">{t.today.writeOne}</Link>{' '}
+                <Link href="/settings/presets">{t.today.orPresets}</Link>.
               </span>
             </p>
           )

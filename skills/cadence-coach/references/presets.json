@@ -9692,7 +9692,7 @@
       },
       "goals": {
         "en": "Build your endurance with four sessions in turn",
-        "fr": "Construire ton endurance avec quatre séances en alternance",
+        "fr": "Construire votre endurance avec quatre séances en alternance",
         "de": "Ausdauer aufbauen mit vier Einheiten im Wechsel"
       },
       "days": [
@@ -9709,7 +9709,7 @@
               "distance": 6000,
               "notes": {
                 "en": "At a pace where you can still talk",
-                "fr": "À une allure où tu peux parler",
+                "fr": "À une allure où vous pouvez parler",
                 "de": "In einem Tempo, bei dem du noch reden kannst"
               }
             },
@@ -9810,7 +9810,7 @@
               "distance": 12000,
               "notes": {
                 "en": "At a pace where you can still talk",
-                "fr": "À une allure où tu peux parler",
+                "fr": "À une allure où vous pouvez parler",
                 "de": "In einem Tempo, bei dem du noch reden kannst"
               }
             }

@@ -11,6 +11,7 @@ import {
   requiredBlocks,
 } from '../../core/model/program.ts'
 import type { Program, ProgramRef } from '../../core/model/schemas.ts'
+import { latestFirst } from '../../core/presets/presets.ts'
 import { DisciplineDot } from '../../ui/components/Discipline.tsx'
 import { ListGroup, ListRow } from '../../ui/components/List.tsx'
 
@@ -20,9 +21,7 @@ export function useChoosableSessions() {
   const underWay = programsUnderWay(data.programs, data.sessions, startOfWeek(data.today, data.settings.weekStart)).map(
     (t) => t.program,
   )
-  const others = data.programs
-    .filter((p) => !underWay.includes(p))
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  const others = data.programs.filter((p) => !underWay.includes(p)).sort(latestFirst)
   return [...underWay, ...others]
     .map((program) => ({
       program,

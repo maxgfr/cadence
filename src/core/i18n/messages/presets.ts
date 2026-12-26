@@ -613,23 +613,24 @@ export const presets = namespace(
   {
     title: 'Presets',
     row: 'De vraies bibliothèques d’exercices et des programmes : musculation, natation, course',
-    subtitle: 'De vrais exercices et programmes pour t’entraîner. Pour modifier un programme, personnalise une copie.',
+    subtitle:
+      'De vrais exercices et programmes pour vous entraîner. Pour modifier un programme, personnalisez-en une copie.',
     legend: 'Quoi ajouter',
-    hint: 'Choisis ce que tu veux : tous les exercices d’un sport, ou seulement un programme, qui apporte les exercices qu’il utilise.',
+    hint: 'Choisissez ce que vous voulez : tous les exercices d’un sport, ou seulement un programme, qui apporte les exercices qu’il utilise.',
     load: 'Ajouter à ma bibliothèque',
-    pick: 'Choisis au moins une chose à ajouter',
+    pick: 'Choisissez au moins une chose à ajouter',
     loaded: (exercises: number, programs: number) =>
       `${exercises} ${pluralFr(exercises, 'exercice ajouté', 'exercices ajoutés')} et ${programs} ${pluralFr(programs, 'programme', 'programmes')}`,
-    again: 'Ajouter à nouveau n’écrase jamais tes modifications : seul ce qui manque est ajouté.',
+    again: 'Ajouter à nouveau n’écrase jamais vos modifications : seul ce qui manque est ajouté.',
     summary: (exercises: number, programs: number) =>
       `${exercises} ${pluralFr(exercises, 'exercice', 'exercices')} · ${programs} ${pluralFr(programs, 'programme', 'programmes')}`,
     allExercises: (n: number) => `Tous les exercices (${n})`,
-    sessions: (n: number) => `${n} ${pluralFr(n, 'séance', 'séances')}, dans l’ordre que tu veux`,
+    sessions: (n: number) => `${n} ${pluralFr(n, 'séance', 'séances')}, dans l’ordre de votre choix`,
     weeks: (n: number, days: number) => `${n} semaines, ${days} jours par semaine`,
     had: 'Déjà ajouté',
     webTitle: 'Tout, depuis le web',
     webBody:
-      'Pour tous les exercices d’un sport, demande au coach : si ton modèle sait chercher sur le web, il y vérifie sa liste. Tu choisis ce que tu gardes avant tout enregistrement.',
+      'Pour tous les exercices d’un sport, demandez au coach : si votre modèle sait chercher sur le web, il y vérifie sa liste. Vous choisissez ce que vous gardez avant tout enregistrement.',
     starterGym: 'Trouve sur le web tous les exercices et machines de musculation',
     starterSport: 'Trouve sur le web tous les exercices de mes autres sports',
     sport: { gym: 'Musculation', swim: 'Natation', running: 'Course à pied' },
@@ -652,7 +653,10 @@ export const presets = namespace(
         goal: 'Le minimum pour continuer à progresser : deux séances full body par semaine sur machines et poulies, quelques séries difficiles par muscle ; plus de charge dès le haut de la fourchette atteint',
       },
       'swim-endurance': { name: 'Endurance natation', goal: 'Nager plus longtemps et plus fluide' },
-      'running-10k': { name: 'Base course à pied', goal: 'Construire ton endurance avec quatre séances en alternance' },
+      'running-10k': {
+        name: 'Base course à pied',
+        goal: 'Construire votre endurance avec quatre séances en alternance',
+      },
       'beginner-full-body': {
         name: 'Full body débutant',
         goal: 'Apprendre les mouvements de base et développer une force générale.',
@@ -730,7 +734,7 @@ export const presets = namespace(
     notes: {
       warmUp: 'Échauffement',
       coolDown: 'Retour au calme, facile',
-      conversational: 'À une allure où tu peux parler',
+      conversational: 'À une allure où vous pouvez parler',
       rampUp: 'D’abord deux séries d’échauffement (environ 50 % puis 75 % de la charge de travail), sans les noter.',
       repRange: (low: number, high: number) =>
         `${low} à ${high} répétitions. Dès que chaque série atteint ${high}, monte la charge du plus petit cran.`,

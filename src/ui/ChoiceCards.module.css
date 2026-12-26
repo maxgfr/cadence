@@ -73,7 +73,9 @@
 }
 
 .card:has(input:disabled) {
+  border-color: var(--hairline-strong);
   background: var(--surface);
+  box-shadow: none;
   cursor: default;
 }
 

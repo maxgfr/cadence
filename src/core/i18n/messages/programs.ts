@@ -234,7 +234,7 @@ export const programs = namespace(
       rest: 'Récup (m:ss)',
       tempo: 'Tempo',
       optional:
-        'Facultatif : proposé pendant la séance si tu as le temps, sans en faire partie tant que tu ne l’ajoutes pas',
+        'Facultatif : proposé pendant la séance si vous avez le temps, sans en faire partie tant que vous ne l’ajoutez pas',
       removeFromPlan: 'Retirer du programme',
       changeExercise: 'Changer d’exercice',
     },

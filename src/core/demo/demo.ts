@@ -1,9 +1,9 @@
 import { currentMessages } from '../i18n/index.ts'
 import { addDays } from '../model/dates.ts'
 import type { Discipline, Exercise, ExerciseLanguage, Goal, Program, Session, SetLog } from '../model/schemas.ts'
-import { PRESET_SPORTS, type PresetSlug, type PresetSport } from '../presets/catalog.ts'
+import { PRESET_EXERCISES, PRESET_SPORTS, type PresetSlug, type PresetSport } from '../presets/catalog.ts'
 import { buildPreset } from '../presets/presets.ts'
-import { DEMO_EXERCISE_IDS } from './catalog.ts'
+import { DEMO_EXERCISE_IDS, DEMO_EXERCISES } from './catalog.ts'
 
 /**
  * The demo is example data and nothing else: ten weeks of sessions nobody did and a goal per sport, to see the records
@@ -18,7 +18,11 @@ export const DEMO_USES = {
 } as const satisfies Record<PresetSport, readonly PresetSlug[]>
 
 const USED_IDS: ReadonlySet<string> = new Set(Object.values(DEMO_USES).flatMap((s) => s.map((x) => `preset-${x}`)))
-const SPORT_IDS: ReadonlySet<string> = new Set(PRESET_SPORTS.map((s) => `preset-${s}`))
+/** The sport of each exercise of the presets, and of the older demo. */
+const SPORT_OF: ReadonlyMap<string, PresetSport> = new Map([
+  ...PRESET_EXERCISES.map((e) => [`preset-${e.slug}`, e.sport] as const),
+  ...DEMO_EXERCISES.map((e) => [e.id, e.sport === 'track' ? 'running' : e.sport] as const),
+])
 
 export interface DemoData {
   disciplines: Discipline[]
@@ -144,8 +148,8 @@ export function buildDemo({ sports, today, library, exerciseLanguage, now = new 
 
 /**
  * What removing the demo deletes: the example sessions and goals, and the programs an older demo brought unless the
- * athlete trained on them. The exercises and disciplines it needed go too when nothing uses them, but only from a
- * library that has nothing else of the presets: a library added on purpose stays whole.
+ * athlete trained on them. The exercises and disciplines it needed go too when nothing uses them, unless more of
+ * the presets of their sport is there: a library added on purpose stays whole.
  */
 export function demoRemoval(data: DemoData): { [K in keyof DemoData]: string[] } {
   const isDemo = (x: { id: string }) => x.id.startsWith('demo-')
@@ -159,10 +163,16 @@ export function demoRemoval(data: DemoData): { [K in keyof DemoData]: string[] }
     ...programs.flatMap((p) => p.weeks.flatMap((w) => w.days.flatMap((d) => d.blocks.map((b) => b.exerciseId)))),
     ...goals.map((g) => g.exerciseId),
   ])
-  const hasLibrary = data.exercises.some((e) => e.id.startsWith('preset-') && !USED_IDS.has(e.id))
-  const exercises = data.exercises.filter(
-    (e) => hasLibrary || usedExercises.has(e.id) || !(DEMO_EXERCISE_IDS.has(e.id) || USED_IDS.has(e.id)),
+  // The sports with more of the presets than the examples need: added on purpose.
+  const libraries = new Set(
+    data.exercises.flatMap((e) =>
+      e.id.startsWith('preset-') && !USED_IDS.has(e.id) ? (SPORT_OF.get(e.id) ?? []) : [],
+    ),
   )
+  const exercises = data.exercises.filter((e) => {
+    const sport = DEMO_EXERCISE_IDS.has(e.id) || USED_IDS.has(e.id) ? SPORT_OF.get(e.id) : undefined
+    return sport === undefined || libraries.has(sport) || usedExercises.has(e.id)
+  })
   const usedDisciplines = new Set<string | undefined>([
     ...exercises.map((e) => e.disciplineId),
     ...sessions.map((s) => s.disciplineId),
@@ -170,7 +180,9 @@ export function demoRemoval(data: DemoData): { [K in keyof DemoData]: string[] }
     ...goals.map((g) => g.disciplineId),
   ])
   const disciplines = data.disciplines.filter(
-    (d) => usedDisciplines.has(d.id) || !(isDemo(d) || (!hasLibrary && SPORT_IDS.has(d.id))),
+    (d) =>
+      usedDisciplines.has(d.id) ||
+      !(isDemo(d) || PRESET_SPORTS.some((s) => d.id === `preset-${s}` && !libraries.has(s))),
   )
   const gone = (all: readonly { id: string }[], kept: readonly { id: string }[]) => {
     const ids = new Set(kept.map((x) => x.id))

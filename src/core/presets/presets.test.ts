@@ -4,7 +4,7 @@ import { normalizeName } from '../library/exercises.ts'
 import { isOptional, requiredBlocks } from '../model/program.ts'
 import { Discipline, Exercise, Program } from '../model/schemas.ts'
 import { PRESET_EXERCISES, PRESET_SPORTS } from './catalog.ts'
-import { buildPreset, PRESET_PROGRAMS, presetsHad, programsOf } from './presets.ts'
+import { buildPreset, latestFirst, PRESET_PROGRAMS, presetsHad, programsOf } from './presets.ts'
 
 afterEach(() => setDisplayLocale('en'))
 
@@ -288,7 +288,7 @@ describe('presets', () => {
 
   test('the programs keep the order of the catalog in lists that go by last change', () => {
     const { programs } = all()
-    const byChange = [...programs].reverse().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+    const byChange = [...programs].reverse().sort(latestFirst)
     expect(byChange.map((p) => p.id)).toEqual(programs.map((p) => p.id))
   })
 

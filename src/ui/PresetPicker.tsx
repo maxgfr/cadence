@@ -57,7 +57,12 @@ export function PresetPicker({ choice, onChoice }: { choice: PresetChoice; onCho
         return (
           <div key={sport} className={styles.group}>
             <label className={styles.card}>
-              <input type="checkbox" checked={picked} disabled={all} onChange={(e) => pickSport(e.target.checked)} />
+              <input
+                type="checkbox"
+                checked={all || picked}
+                disabled={all}
+                onChange={(e) => pickSport(e.target.checked)}
+              />
               <span className={styles.text}>
                 <span className={styles.title}>
                   <ColorDot color={PRESET_COLORS[sport]} />

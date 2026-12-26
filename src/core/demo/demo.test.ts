@@ -80,6 +80,18 @@ describe('demo', () => {
     }
   })
 
+  test('removed, it leaves nothing of a sport of which nothing else was added', () => {
+    const gym = buildPreset({ sports: ['gym'], library: empty, exerciseLanguage: 'en' })
+    const gone = demoRemoval(both(gym, demo({ library: gym })))
+    expect(gone.exercises.sort()).toEqual([
+      'preset-run-100',
+      'preset-run-60',
+      'preset-swim-freestyle',
+      'preset-swim-kick',
+    ])
+    expect(gone.disciplines).toEqual(['preset-swim', 'preset-running'])
+  })
+
   test("removed, it keeps what the athlete's own sessions use, and the program of an older demo they trained on", () => {
     const mine = {
       id: 'mine',

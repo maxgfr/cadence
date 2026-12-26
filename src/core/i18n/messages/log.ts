@@ -124,7 +124,7 @@ export const log = namespace(
     set: 'N°',
     addSet: 'Ajouter une série',
     offeredTitle: 'Facultatif',
-    offeredBody: 'Si tu as le temps : un exercice ajouté rejoint la séance.',
+    offeredBody: 'Si vous avez le temps : un exercice ajouté rejoint la séance.',
     addOffered: 'Ajouter',
     addOfferedTo: (name) => `Ajouter ${name} à la séance`,
     removeLastSet: 'Retirer la dernière série',

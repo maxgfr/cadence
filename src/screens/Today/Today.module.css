@@ -185,6 +185,10 @@ a.day:hover {
   font-size: var(--text-footnote);
 }
 
+.nudge svg {
+  flex: none;
+}
+
 .sessions {
   display: grid;
   gap: var(--space-4);

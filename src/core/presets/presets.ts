@@ -282,6 +282,12 @@ export function presetWeeks(
 /** The id of a preset program once added: what stays the same when its definition changes in the code. */
 export const presetProgramId = (templateId: string): string => `preset-program-${templateId}`
 
+const POSITION: ReadonlyMap<string, number> = new Map(PRESET_PROGRAMS.map((p, i) => [presetProgramId(p.id), i]))
+
+/** For lists of programs: the last changed first; those added together from the presets in the order of the presets. */
+export const latestFirst = (a: Pick<Program, 'id' | 'updatedAt'>, b: Pick<Program, 'id' | 'updatedAt'>): number =>
+  b.updatedAt.localeCompare(a.updatedAt) || (POSITION.get(a.id) ?? 0) - (POSITION.get(b.id) ?? 0)
+
 /** Every program of these sports. */
 export const programsOf = (sports: readonly PresetSport[]): PresetId[] =>
   PRESET_PROGRAMS.filter((p) => sports.includes(p.sport)).map((p) => p.id)
@@ -365,9 +371,8 @@ export function buildPreset({
   for (const e of PRESET_EXERCISES) if (sports.includes(e.sport)) use(e.slug)
   for (const slug of only) use(slug)
 
-  const programs = PRESET_PROGRAMS.filter((p) => picked.includes(p.id)).map((p, position): Program => {
-    // A millisecond apart: the lists go by last change, so they keep this order.
-    const at = new Date(now.getTime() - position).toISOString()
+  const at = now.toISOString()
+  const programs = PRESET_PROGRAMS.filter((p) => picked.includes(p.id)).map((p): Program => {
     const id = presetProgramId(p.id)
     const built = presetWeeks(
       p,

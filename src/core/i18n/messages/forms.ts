@@ -148,7 +148,7 @@ export const forms = namespace(
       noMatch: (query: string) => `Aucun exercice ne correspond à « ${query} ».`,
       related: 'Apparentés',
       fromPresets: (count: number) => `Dans les presets (${count})`,
-      presetHint: 'L’ajoute à ta bibliothèque',
+      presetHint: 'L’ajoute à votre bibliothèque',
     },
     sports: {
       yours: 'Vos disciplines',
