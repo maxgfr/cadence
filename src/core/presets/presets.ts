@@ -325,7 +325,10 @@ const namesOf = (read: (m: Messages) => string) => new Set(LOCALES.map((l) => no
 function ownExercise(slug: PresetSlug, library: readonly Exercise[]): Exercise | undefined {
   const id = `preset-${slug}`
   const names = namesOf((m) => m.presets.exercises[slug])
-  return library.find((x) => x.id === id || DEMO_TWINS.get(x.id) === slug || names.has(normalizeName(x.name)))
+  return (
+    library.find((x) => x.id === id) ??
+    library.find((x) => DEMO_TWINS.get(x.id) === slug || names.has(normalizeName(x.name)))
+  )
 }
 
 /**
@@ -422,13 +425,20 @@ export function buildPreset({
   }
 }
 
-/** What of the presets the library already has: whole sports, and programs (the demo's of the same name count). */
-export function presetsHad(library: { exercises: readonly Exercise[]; programs: readonly Pick<Program, 'id'>[] }): {
+/** Whether a program the older demo brought is as it came: one changed since is the athlete's own. */
+export const isUntouchedDemo = (p: Pick<Program, 'id' | 'createdAt' | 'updatedAt'>): boolean =>
+  p.id.startsWith('demo-') && p.updatedAt === p.createdAt
+
+/** What of the presets the library already has: whole sports, and programs (the older demo's count, left as they came). */
+export function presetsHad(library: {
+  exercises: readonly Exercise[]
+  programs: readonly Pick<Program, 'id' | 'createdAt' | 'updatedAt'>[]
+}): {
   sports: Set<PresetSport>
   programs: Set<PresetId>
 } {
   const missing = new Set(PRESET_EXERCISES.filter((e) => !ownExercise(e.slug, library.exercises)).map((e) => e.sport))
-  const ids = new Set(library.programs.map((p) => p.id))
+  const ids = new Set(library.programs.filter((p) => !p.id.startsWith('demo-') || isUntouchedDemo(p)).map((p) => p.id))
   return {
     sports: new Set(PRESET_SPORTS.filter((s) => !missing.has(s))),
     programs: new Set(

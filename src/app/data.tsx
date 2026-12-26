@@ -182,8 +182,10 @@ async function loadFrom(store: Store, persistent: boolean): Promise<Loaded> {
 }
 
 /**
- * Brings the preset programs up to their definition in the code, once per load: what differs is written, dated like
- * any change, so a sync carries it; the exercises they use and the library lacks are added. A second load writes
+ * Brings the preset programs up to their definition in the code, once per load: what differs is written. A program
+ * keeps its date: nothing was changed by the athlete, so a deletion or a restart made on another device since still
+ * wins in a sync (the other device brings its copy up to date itself). The rest is dated like any change, so a sync
+ * carries it; the exercises they use and the library lacks are added. A second load writes
  * nothing. Not run after a sync, so two devices on different languages do not rewrite each other's in a loop.
  */
 async function refreshStoredPresets<L extends Pick<Loaded, 'disciplines' | 'exercises' | 'programs' | 'sessions'>>(
@@ -195,7 +197,7 @@ async function refreshStoredPresets<L extends Pick<Loaded, 'disciplines' | 'exer
   const updatedAt = new Date().toISOString()
   const next = { ...lists }
   for (const key of ['disciplines', 'exercises', 'programs', 'sessions'] as const) {
-    const changed = (changes[key] as { id: string }[]).map((x) => ({ ...x, updatedAt }))
+    const changed = (changes[key] as { id: string }[]).map((x) => (key === 'programs' ? x : { ...x, updatedAt }))
     if (changed.length === 0) continue
     // A refused write keeps the change in memory; it is made again on the next load.
     for (const x of changed) await store.put(key, x as never).catch(() => {})
@@ -512,7 +514,9 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
       const next = { ...loaded }
       const added: Partial<Record<ListKey, number>> = {}
       for (const key of Object.keys(records) as ListKey[]) {
-        const have = new Set((loaded[key] as { id: string }[]).map((x) => x.id))
+        // Another tab may have saved one since this one last read: what is stored is not written over.
+        const stored = records[key]?.length ? await loaded.store.all(key).catch(() => []) : []
+        const have = new Set([...loaded[key], ...stored].map((x) => x.id))
         const fresh = (records[key] ?? []).filter((x) => !have.has(x.id)).map((x) => ({ updatedAt, ...x }))
         await writeAll(loaded.store, key, fresh)
         ;(next as Record<ListKey, unknown[]>)[key] = [...loaded[key], ...fresh]

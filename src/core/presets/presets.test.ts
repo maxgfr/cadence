@@ -295,7 +295,22 @@ describe('presets', () => {
   test('what the library already has is known, whole sports only, the programs of the first demo included', () => {
     const swim = all({ sports: ['swim'] })
     expect(presetsHad(swim)).toEqual({ sports: new Set(['swim']), programs: new Set(['swim-endurance', 'swim-1500']) })
-    const partly = { exercises: swim.exercises.slice(1), programs: [{ id: 'demo-program-five-three-one' }] }
+    const demo = { id: 'demo-program-five-three-one', createdAt: 'a', updatedAt: 'a' }
+    const partly = { exercises: swim.exercises.slice(1), programs: [demo] }
     expect(presetsHad(partly)).toEqual({ sports: new Set(), programs: new Set(['five-three-one']) })
+    // Changed since, it is a program of their own: the preset can still be added.
+    expect(presetsHad({ ...partly, programs: [{ ...demo, updatedAt: 'b' }] }).programs).toEqual(new Set())
+  })
+
+  test('with the preset and its twin of the first demo both there, the preset is used', () => {
+    const gym = all({ sports: ['gym'] })
+    const twin = { id: 'lat-pulldown', name: 'Lat pulldown', disciplineId: 'demo-gym', metric: 'weight_reps' as const }
+    const library = {
+      exercises: [twin, ...gym.exercises],
+      disciplines: [{ id: 'demo-gym', name: 'Gym', color: 'x' } as unknown as Discipline, ...gym.disciplines],
+    }
+    const again = all({ sports: ['gym'], library })
+    expect(again.exerciseIds.get('lat-pulldown')).toBe('preset-lat-pulldown')
+    expect(again.disciplineIds.gym).toBe('preset-gym')
   })
 })

@@ -4,6 +4,7 @@ import { lastPerformance } from '../stats/metrics.ts'
 import { ATHLETE, entry, IDX, must, session, set } from '../testkit.test.ts'
 import {
   activeSessions,
+  addOfferedBlock,
   currentRef,
   dayToStart,
   describeSets,
@@ -14,6 +15,7 @@ import {
   resetWeek,
   restartProgram,
   restartSession,
+  runningSession,
   sessionFromDay,
   sessionInFocus,
   setsFromLast,
@@ -258,6 +260,47 @@ describe('starting from last time', () => {
     )
     expect(s.entries[0]?.sets[0]?.weight).toBe(60)
     expect(s.programRef).toEqual(ref(0, 'd1'))
+  })
+
+  test('an exercise planned in several blocks keeps each block as planned, on the load of the same turn last time', () => {
+    const heavy = block({ id: 'h', sets: 1, reps: 3 })
+    const light = block({ id: 'l', sets: 2, reps: 10 })
+    const p = program([{ id: 'd1', name: 'd1', blocks: [heavy, light] }])
+    const done = session('2026-11-01', [
+      entry(squat.id, [set({ weight: 120, reps: 2 })]),
+      entry(squat.id, [set({ weight: 80, reps: 9 }), set({ weight: 80, reps: 8 })]),
+    ])
+    const lastOf = (id: string) => lastPerformance([done], id, before)
+    const start = (sessions = lastOf) =>
+      sessionFromDay(p, ref(0), IDX, () => undefined, '2026-11-08', new Date(), sessions)
+    const shown = (s: { entries: Entry[] }) => s.entries.map((e) => e.sets.map((x) => [x.reps, x.weight]))
+    const planned = [
+      [[3, 120]],
+      [
+        [10, 80],
+        [10, 80],
+      ],
+    ]
+    expect(shown(start())).toEqual(planned)
+    expect(shown(restartSession(start(), IDX, () => undefined, lastOf))).toEqual(planned)
+    // Laid out otherwise last time: the load of its last set.
+    const other = session('2026-11-01', [entry(squat.id, [set({ weight: 90, reps: 5 })])])
+    expect(shown(start((id) => lastPerformance([other], id, before)))[1]?.[0]).toEqual([10, 90])
+    // An offered block of an exercise already in the session is one more turn of it.
+    const more = addOfferedBlock(start(), block({ id: 'o', sets: 1, reps: 15 }), IDX, () => undefined, lastOf)
+    expect(shown(more)[2]).toEqual([[15, 80]])
+  })
+
+  test('an effort off the scale is brought back on it: a set could not be read back with it', () => {
+    const sets = plannedSets(block({ sets: 1, intensity: { kind: 'rpe', value: 12 } }), squat, undefined)
+    expect(sets[0]?.rpe).toBe(10)
+  })
+
+  test('the session in progress of a day is found, wherever the day moved', () => {
+    const running = session('2026-11-08', [], { status: 'active', programRef: ref(0, 'd2') })
+    const p = program([day('d1'), day('d2')])
+    expect(runningSession([running], [p], ref(1))?.id).toBe(running.id)
+    expect(runningSession([running], [p], ref(0))).toBeUndefined()
   })
 
   test('an exercise added by hand repeats last time, none ticked; a time or a distance starts empty', () => {

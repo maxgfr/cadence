@@ -244,9 +244,8 @@ export function goalProgress(
     const values = series.map((p) => p.value)
     current = lower ? Math.min(...values) : Math.max(...values)
   }
-  const start = weekly
-    ? series.find((p) => p.date >= startOfWeek(created, weekStart))?.value
-    : (before[before.length - 1]?.value ?? series[0]?.value)
+  // A weekly goal counts from nothing, every week: 3 sessions of 4 is three quarters of it, whatever was usual before.
+  const start = weekly ? 0 : (before[before.length - 1]?.value ?? series[0]?.value)
   const achieved = current !== undefined && (lower ? current <= goal.target : current >= goal.target)
   let fraction = 0
   if (current !== undefined) {

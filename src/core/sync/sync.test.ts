@@ -254,6 +254,20 @@ describe('training on the phone, editing programs on the computer', () => {
       expect(withSavedSince(b, before, a).programs).toHaveLength(1)
     })
 
+    test('a preset program only brought up to date here stays deleted, or restarted, as on the other device', () => {
+      // Bringing it up to date keeps its date.
+      const here = snapshot({
+        programs: [{ ...program('Corps entier', T1), id: presetProgramId('full-body'), source: 'template' }],
+      })
+      const id = presetProgramId('full-body')
+      const gone = snapshot({ deleted: [{ collection: 'programs', id, deletedAt: T2 }] })
+      expect(mergeSnapshots(here, gone, new Date(), since).merged.programs).toEqual([])
+      const restarted = snapshot({
+        programs: [{ ...program('Full body', T2), id, source: 'template', resets: [{ from: 'x', at: T2 }] }],
+      })
+      expect(mergeSnapshots(here, restarted, new Date(), since).merged.programs[0]?.resets).toHaveLength(1)
+    })
+
     test('a sync carries when each device last synced', async () => {
       const key = newPairingKey()
       const sealed = await sealPayload(key, { backup: phone, syncedAt: LAST_SYNC })

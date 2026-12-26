@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useT } from '../../app/i18n.tsx'
 import type { Session } from '../../core/model/schemas.ts'
 import { Button } from '../../ui/components/Button.tsx'
@@ -28,7 +28,8 @@ export function FinishSheet({ open, session, elapsedMinutes, onClose, onSave, on
   const [confirmDiscard, setConfirmDiscard] = useState(false)
 
   const wasOpen = useRef(false)
-  useEffect(() => {
+  // Before the sheet is shown: filled in just after, the guess would mix with the first digits typed.
+  useLayoutEffect(() => {
     // Once, as it opens: the time goes on behind it, and what is typed here stays.
     if (open && !wasOpen.current) {
       // A session left open for hours was most likely forgotten: no guess past four hours.

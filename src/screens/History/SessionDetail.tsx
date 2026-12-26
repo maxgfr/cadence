@@ -7,7 +7,7 @@ import { useT } from '../../app/i18n.tsx'
 import { useToast } from '../../app/toast.tsx'
 import { formatDay } from '../../core/model/dates.ts'
 import { describeBlock, programFromSession } from '../../core/model/program.ts'
-import type { Exercise, Session, SetLog } from '../../core/model/schemas.ts'
+import { type Exercise, isIsoDate, type Session, type SetLog } from '../../core/model/schemas.ts'
 import { formatDistance, formatTime, formatWeight } from '../../core/model/units.ts'
 import { recordsOf } from '../../core/stats/records.ts'
 import { sessionAdherence } from '../../core/stats/trends.ts'
@@ -201,7 +201,7 @@ function DetailsForm({ session, onDone }: { session: Session; onDone: () => void
       className={styles.form}
       onSubmit={async (e) => {
         e.preventDefault()
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        if (!isIsoDate(date)) {
           setError(t.history.pickDate)
           return
         }

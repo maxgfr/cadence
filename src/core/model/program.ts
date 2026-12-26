@@ -236,29 +236,60 @@ function loadAt(last: LastPerformance | undefined, i: number): number | undefine
   return (last?.sets[i] ?? last?.sets[last.sets.length - 1])?.weight
 }
 
+/** An effort on the scale sets are logged on, 1 to 10. */
+export const clampRpe = (v: number): number => Math.min(10, Math.max(1, v))
+
+/** Which of the blocks of one exercise in a day this is, when there are several. */
+export interface Turn {
+  index: number
+  of: number
+}
+
+/** The turn of each of these exercises, in order; none for one that comes up once. */
+export function turnsOf(exerciseIds: readonly string[]): (Turn | undefined)[] {
+  const seen = new Map<string, number>()
+  return exerciseIds.map((id) => {
+    const of = exerciseIds.filter((x) => x === id).length
+    const index = seen.get(id) ?? 0
+    seen.set(id, index + 1)
+    return of > 1 ? { index, of } : undefined
+  })
+}
+
 /**
  * The empty sets of an entry, pre-filled so logging is mostly confirming. An exercise counted in reps (with or without
  * a load) done before comes back as it was last time: as many sets as then, each with its reps and the load (or an
  * assisted machine's counterweight) really used, the plan filling what a set left out and keeping its RPE. With no
  * history, and for times and distances (results to beat, not settings to reuse), the plan's sets: its reps and times,
  * and its load. The plan itself stays on the entry, as the reference to read beside last time.
+ *
+ * `turn`: the day plans this exercise in several blocks, and this is one of them (heavy sets, then lighter ones). Last
+ * time as a whole says nothing of one block, so the plan leads: its sets and reps, and its load when it gives one, else
+ * the load of the same turn last time (of the last set, when the day was laid out otherwise then).
  */
 export function plannedSets(
   block: Block,
   exercise: Exercise | undefined,
   e1rm: number | undefined,
   last?: LastPerformance,
+  turn?: Turn,
 ): SetLog[] {
   const distance = block.distance ?? exercise?.distance
   const counted = exercise?.metric === 'weight_reps' || exercise?.metric === 'reps'
-  const previous = counted && last && last.sets.length > 0 ? last.sets : undefined
-  return Array.from({ length: previous?.length ?? block.sets }, (_, i) => {
+  const before = counted && !turn && last && last.sets.length > 0 ? last.sets : undefined
+  const sameTurn = counted && turn && last?.turns?.length === turn.of ? last.turns[turn.index] : undefined
+  return Array.from({ length: before?.length ?? block.sets }, (_, i) => {
     const s: SetLog = { done: false }
     const target = setTargetAt(block, i)
     const planned = suggestedWeight(target.intensity ? { ...block, intensity: target.intensity } : block, e1rm)
-    const rpe = target.intensity?.kind === 'rpe' ? target.intensity.value : undefined
-    const reps = previous?.[i]?.reps ?? target.reps
-    const weight = (carriesLoad(exercise) ? previous?.[i]?.weight : undefined) ?? planned
+    // A plan could once be saved with an RPE of 12, which a set cannot hold: a backup of it would not be read back.
+    const rpe = target.intensity?.kind === 'rpe' ? clampRpe(target.intensity.value) : undefined
+    const reps = before?.[i]?.reps ?? target.reps ?? sameTurn?.[i]?.reps
+    const carried = carriesLoad(exercise)
+    const weight =
+      (carried ? before?.[i]?.weight : undefined) ??
+      planned ??
+      (carried && turn ? (sameTurn?.[i] ?? sameTurn?.at(-1) ?? last?.sets.at(-1))?.weight : undefined)
     if (reps !== undefined) s.reps = reps
     if (weight !== undefined) s.weight = weight
     if (block.duration !== undefined) s.time = block.duration
@@ -412,12 +443,19 @@ export function entryFromBlock(
   exercises: ExerciseIndex,
   e1rmOf: (exerciseId: string) => number | undefined,
   lastOf?: (exerciseId: string) => LastPerformance | undefined,
+  turn?: Turn,
 ): Entry {
   return {
     id: newId(),
     exerciseId: block.exerciseId,
     planned: block,
-    sets: plannedSets(block, exercises.get(block.exerciseId), e1rmOf(block.exerciseId), lastOf?.(block.exerciseId)),
+    sets: plannedSets(
+      block,
+      exercises.get(block.exerciseId),
+      e1rmOf(block.exerciseId),
+      lastOf?.(block.exerciseId),
+      turn,
+    ),
   }
 }
 
@@ -432,9 +470,9 @@ export function sessionFromDay(
   lastOf?: (exerciseId: string) => LastPerformance | undefined,
 ): Session {
   const day = dayAt(program, ref)
-  const entries: Entry[] = (day ? requiredBlocks(day) : []).map((block) =>
-    entryFromBlock(block, exercises, e1rmOf, lastOf),
-  )
+  const blocks = day ? requiredBlocks(day) : []
+  const turns = turnsOf(blocks.map((b) => b.exerciseId))
+  const entries: Entry[] = blocks.map((block, i) => entryFromBlock(block, exercises, e1rmOf, lastOf, turns[i]))
   const weekName = program.weeks[ref.week]?.name ?? currentMessages().core.week(ref.week + 1)
   return {
     id: newId(),
@@ -469,7 +507,10 @@ export function addOfferedBlock(
   e1rmOf: (exerciseId: string) => number | undefined,
   lastOf?: (exerciseId: string) => LastPerformance | undefined,
 ): Session {
-  return { ...session, entries: [...session.entries, entryFromBlock(block, exercises, e1rmOf, lastOf)] }
+  // The same exercise is in the session already: this is one more turn of it.
+  const index = session.entries.filter((e) => e.exerciseId === block.exerciseId).length
+  const turn = index > 0 ? { index, of: index + 1 } : undefined
+  return { ...session, entries: [...session.entries, entryFromBlock(block, exercises, e1rmOf, lastOf, turn)] }
 }
 
 /** A session with no plan: the athlete adds exercises as they go. */
@@ -534,6 +575,17 @@ export function activeSessions(sessions: readonly Session[]): Session[] {
   return sessions.filter((s) => s.status === 'active').sort((a, b) => at(b).localeCompare(at(a)))
 }
 
+/** Whether both are the same day of the same program. */
+export const sameRef = (a: ProgramRef | undefined, b: ProgramRef): boolean =>
+  a !== undefined && a.programId === b.programId && a.week === b.week && a.day === b.day
+
+/** The session in progress for this day, wherever the day has moved since it started. */
+export const runningSession = (
+  sessions: readonly Session[],
+  programs: readonly Program[],
+  ref: ProgramRef,
+): Session | undefined => activeSessions(sessions).find((s) => sameRef(currentRef(programs, s.programRef), ref))
+
 /** The session the coach works on: the one on screen while it is in progress, else the latest started. */
 export function sessionInFocus(sessions: readonly Session[], onScreen: string | undefined): Session | undefined {
   const active = activeSessions(sessions)
@@ -551,16 +603,17 @@ export function restartSession(
   lastOf: (exerciseId: string) => LastPerformance | undefined,
   now: Date = new Date(),
 ): Session {
+  const turns = turnsOf(session.entries.map((e) => e.exerciseId))
   return {
     ...session,
     startedAt: now.toISOString(),
-    entries: session.entries.map((entry) => {
+    entries: session.entries.map((entry, i) => {
       const exercise = exercises.get(entry.exerciseId)
       const last = lastOf(entry.exerciseId)
       return {
         ...entry,
         sets: entry.planned
-          ? plannedSets(entry.planned, exercise, e1rmOf(entry.exerciseId), last)
+          ? plannedSets(entry.planned, exercise, e1rmOf(entry.exerciseId), last, turns[i])
           : setsFromLast(exercise, last),
       }
     }),

@@ -72,10 +72,12 @@ export const PRESET_TWINS: Readonly<Partial<Record<DemoExerciseId, PresetSlug>>>
   'flying-30': 'sprint-flying-30',
   'tempo-run': 'run-tempo',
   'easy-run': 'run-easy',
+  'a-skip': 'drill-a-skip',
   bounding: 'drill-bounding',
   'box-jump': 'box-jump',
   'broad-jump': 'broad-jump',
   'depth-jump': 'depth-jump',
+  'hurdle-hop': 'drill-hurdle-hop',
 }
 
 /** A demo exercise whose name follows the displayed language (`demoExercise` copies it as it reads then). */

@@ -11,6 +11,9 @@ const now = new Date('2026-10-16T08:00:00Z')
 const empty = { exercises: [], disciplines: [] }
 const demo = (over: Partial<Parameters<typeof buildDemo>[0]> = {}) =>
   buildDemo({ sports: PRESET_SPORTS, today, library: empty, exerciseLanguage: 'en', now, ...over })
+/** As the app writes them: everything of one load has its date. */
+const at = (updatedAt: string, d: Partial<DemoData>): Partial<DemoData> =>
+  Object.fromEntries(Object.entries(d).map(([k, v]) => [k, Array.isArray(v) ? v.map((x) => ({ ...x, updatedAt })) : v]))
 const both = (a: Partial<DemoData>, b: Partial<DemoData>): DemoData => {
   const of = <K extends keyof DemoData>(k: K) => [...(a[k] ?? []), ...(b[k] ?? [])] as DemoData[K]
   return {
@@ -48,6 +51,20 @@ describe('demo', () => {
     expect(demoSports(d)).toEqual(['running'])
   })
 
+  test('its sessions are under a sport that exists, the one of the exercises used', () => {
+    const track = ATHLETE.disciplines.find((d) => d.id === 'demo-track')
+    const mine = { id: 'mine', name: 'Sprints', color: track?.color } as (typeof ATHLETE.disciplines)[number]
+    const exercises = ATHLETE.exercises.map((e) =>
+      e.disciplineId === 'demo-track' ? { ...e, disciplineId: 'mine' } : e,
+    )
+    const d = demo({ sports: ['running'], library: { exercises, disciplines: [mine] } })
+    expect(d.disciplines).toEqual([])
+    expect(new Set(d.sessions.map((s) => s.disciplineId))).toEqual(new Set(['mine']))
+    // That sport deleted: none, rather than one that is not there.
+    const orphan = demo({ sports: ['running'], library: { exercises, disciplines: [] } })
+    expect(new Set(orphan.sessions.map((s) => s.disciplineId))).toEqual(new Set([undefined]))
+  })
+
   test("is written on the athlete's own exercises when they have them", () => {
     const d = demo({ library: ATHLETE })
     expect(d.exercises).toEqual([])
@@ -56,7 +73,7 @@ describe('demo', () => {
   })
 
   test('removed from an empty app, it leaves nothing', () => {
-    const d = demo()
+    const d = both(at('t1', demo()), {})
     const gone = demoRemoval(d)
     for (const k of ['disciplines', 'exercises', 'programs', 'sessions', 'goals'] as const)
       expect(gone[k]).toHaveLength(d[k].length)
@@ -66,9 +83,9 @@ describe('demo', () => {
     const preset = (library: typeof ATHLETE | typeof empty) =>
       buildPreset({ sports: ['gym'], programs: programsOf(['gym']), library, exerciseLanguage: 'en' })
     const before = preset(empty)
-    const first = both(before, demo({ sports: ['gym'], library: before }))
+    const first = both(at('t0', before), at('t1', demo({ sports: ['gym'], library: before })))
     const loaded = demo({ sports: ['gym'] })
-    const second = both(loaded, preset(loaded))
+    const second = both(at('t1', loaded), at('t2', preset(loaded)))
     for (const all of [first, second]) {
       expect(all.exercises.filter((e) => e.id === 'preset-back-squat')).toHaveLength(1)
       const gone = demoRemoval(all)
@@ -82,7 +99,7 @@ describe('demo', () => {
 
   test('removed, it leaves nothing of a sport of which nothing else was added', () => {
     const gym = buildPreset({ sports: ['gym'], library: empty, exerciseLanguage: 'en' })
-    const gone = demoRemoval(both(gym, demo({ library: gym })))
+    const gone = demoRemoval(both(at('t0', gym), at('t1', demo({ library: gym }))))
     expect(gone.exercises.sort()).toEqual([
       'preset-run-100',
       'preset-run-60',
@@ -90,6 +107,25 @@ describe('demo', () => {
       'preset-swim-kick',
     ])
     expect(gone.disciplines).toEqual(['preset-swim', 'preset-running'])
+  })
+
+  test('removed, it leaves an exercise added on its own or changed since, with its sport', () => {
+    const one = buildPreset({ only: ['back-squat'], library: empty, exerciseLanguage: 'en' })
+    const swim = demo({ sports: ['swim'] })
+    const gone = demoRemoval(both(at('t0', one), at('t1', swim)))
+    expect(gone.exercises.sort()).toEqual(['preset-swim-freestyle', 'preset-swim-kick'])
+    expect(gone.disciplines).toEqual(['preset-swim'])
+    // Nothing to remove when no demo is there.
+    expect(demoRemoval(both(at('t0', one), {})).exercises).toEqual([])
+    const changed = both(at('t1', swim), {})
+    changed.exercises = changed.exercises.map((e) => (e.id === 'preset-swim-kick' ? { ...e, updatedAt: 't2' } : e))
+    expect(demoRemoval(changed).exercises).toEqual(['preset-swim-freestyle'])
+    expect(demoRemoval(changed).disciplines).toEqual([])
+  })
+
+  test('removed, it leaves a program of the first demo changed since', () => {
+    const old = { ...program('five-three-one'), id: 'demo-program-five-three-one', updatedAt: '2026-12-01T00:00:00Z' }
+    expect(demoRemoval(both({ programs: [old] }, {})).programs).toEqual([])
   })
 
   test("removed, it keeps what the athlete's own sessions use, and the program of an older demo they trained on", () => {
@@ -105,7 +141,7 @@ describe('demo', () => {
       ...program(id),
       id: `demo-program-${id}`,
     }))
-    const gone = demoRemoval(both(demo(), { sessions: [mine], programs: old, exercises: ATHLETE.exercises }))
+    const gone = demoRemoval(both(at('t1', demo()), { sessions: [mine], programs: old, exercises: ATHLETE.exercises }))
     expect(gone.sessions).not.toContain('mine')
     expect(gone.programs).toEqual(['demo-program-swim-1500'])
     expect(gone.exercises).not.toContain('preset-run-60')

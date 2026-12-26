@@ -49,6 +49,8 @@ export const Discipline = z.object({
 })
 export type Discipline = z.infer<typeof Discipline>
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected YYYY-MM-DD')
+/** Whether a date field holds a date the data can keep: a browser lets a year of five digits be typed. */
+export const isIsoDate = (s: string): boolean => isoDate.safeParse(s).success
 const positive = z.number().finite().positive()
 const nonNegative = z.number().finite().nonnegative()
 /** No upper limit: the app takes what is typed (a skipping rope's reps), and a backup has to read it back. */

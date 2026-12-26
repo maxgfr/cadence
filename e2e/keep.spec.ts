@@ -388,3 +388,46 @@ test('a session whose name was cleared is saved under one, and its backup can be
   await expect(page.getByRole('dialog', { name: 'Import a backup' })).toBeVisible()
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
+
+test('presets added here do not write over an exercise another tab just saved', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Start empty' }).click()
+  await page.goto('./#/settings/presets')
+  await page.getByRole('checkbox', { name: /^Gym/ }).check()
+  // Saved elsewhere, this tab not told yet.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('cadence')
+        open.onerror = () => reject(open.error)
+        open.onsuccess = () => {
+          const tx = open.result.transaction('exercises', 'readwrite')
+          const exercise = { id: 'preset-back-squat', name: 'Back squat', metric: 'weight_reps', notes: 'Feet wide' }
+          tx.objectStore('exercises').put(exercise)
+          tx.oncomplete = () => {
+            open.result.close()
+            resolve()
+          }
+          tx.onerror = () => reject(tx.error)
+        }
+      }),
+  )
+  await page.getByRole('button', { name: 'Add to my library' }).click()
+  await expect(page.getByText(/exercises and 6 programs added/)).toBeVisible()
+  const notes = await page.evaluate(
+    () =>
+      new Promise<string | undefined>((resolve, reject) => {
+        const open = indexedDB.open('cadence')
+        open.onerror = () => reject(open.error)
+        open.onsuccess = () => {
+          const get = open.result.transaction('exercises').objectStore('exercises').get('preset-back-squat')
+          get.onerror = () => reject(get.error)
+          get.onsuccess = () => {
+            open.result.close()
+            resolve(get.result?.notes)
+          }
+        }
+      }),
+  )
+  expect(notes).toBe('Feet wide')
+})

@@ -2,7 +2,7 @@ import { currentMessages } from '../i18n/index.ts'
 import { addDays } from '../model/dates.ts'
 import type { Discipline, Exercise, ExerciseLanguage, Goal, Program, Session, SetLog } from '../model/schemas.ts'
 import { PRESET_EXERCISES, PRESET_SPORTS, type PresetSlug, type PresetSport } from '../presets/catalog.ts'
-import { buildPreset } from '../presets/presets.ts'
+import { buildPreset, isUntouchedDemo } from '../presets/presets.ts'
 import { DEMO_EXERCISE_IDS, DEMO_EXERCISES } from './catalog.ts'
 
 /**
@@ -59,6 +59,13 @@ export function buildDemo({ sports, today, library, exerciseLanguage, now = new 
   const only = PRESET_SPORTS.filter((s) => sports.includes(s)).flatMap((s): readonly PresetSlug[] => DEMO_USES[s])
   const { disciplines, exercises, exerciseIds, disciplineIds } = buildPreset({ only, library, exerciseLanguage, now })
   const ex = (slug: PresetSlug) => exerciseIds.get(slug) ?? `preset-${slug}`
+  // The athlete may keep these exercises under a discipline of their own: the sessions go with them.
+  const disciplineAt = new Set([...library.disciplines, ...disciplines].map((d) => d.id))
+  const disciplineOf = (sport: PresetSport): string | undefined => {
+    const id = ex(DEMO_USES[sport][0])
+    const own = library.exercises.find((e) => e.id === id)?.disciplineId
+    return [own, disciplineIds[sport]].find((d) => d !== undefined && disciplineAt.has(d))
+  }
   const data: DemoData = { disciplines, exercises, programs: [], sessions: [], goals: [] }
   const { days } = currentMessages().presets.plans
   const done = (p: Omit<SetLog, 'done'>): SetLog => ({ ...p, done: true })
@@ -73,11 +80,12 @@ export function buildDemo({ sports, today, library, exerciseLanguage, now = new 
     extra: Partial<Session>,
   ) => {
     const name = `${NAMES[sport]}-${week}`
+    const disciplineId = disciplineOf(sport)
     data.sessions.push({
       id: `demo-session-${name}`,
       date,
       title,
-      disciplineId: disciplineIds[sport],
+      ...(disciplineId === undefined ? {} : { disciplineId }),
       entries: logged.map(([slug, s], i) => ({ id: `demo-e-${name}-${i + 1}`, exerciseId: ex(slug), sets: s })),
       status: 'done',
       ...extra,
@@ -148,15 +156,21 @@ export function buildDemo({ sports, today, library, exerciseLanguage, now = new 
 
 /**
  * What removing the demo deletes: the example sessions and goals, and the programs an older demo brought unless the
- * athlete trained on them. The exercises and disciplines it needed go too when nothing uses them, unless more of
- * the presets of their sport is there: a library added on purpose stays whole.
+ * athlete changed them or trained on them. The exercises and disciplines it brought go too when nothing uses them,
+ * unless more of the presets of their sport is there: a library added on purpose stays whole.
+ *
+ * What the demo brought is told by its date: written in one go with its sessions (the older demo dated nothing). An
+ * exercise added on its own, or changed since, has another date and stays.
  */
 export function demoRemoval(data: DemoData): { [K in keyof DemoData]: string[] } {
   const isDemo = (x: { id: string }) => x.id.startsWith('demo-')
   const sessions = data.sessions.filter((s) => !isDemo(s))
   const goals = data.goals.filter((g) => !isDemo(g))
   const trained = new Set(sessions.map((s) => s.programRef?.programId))
-  const programs = data.programs.filter((p) => !isDemo(p) || trained.has(p.id))
+  const programs = data.programs.filter((p) => !isUntouchedDemo(p) || trained.has(p.id))
+  const loads = new Set(data.sessions.flatMap((s) => (isDemo(s) && s.updatedAt !== undefined ? [s.updatedAt] : [])))
+  const brought = (x: { id: string; updatedAt?: string | undefined }) =>
+    x.id.startsWith('preset-') ? x.updatedAt !== undefined && loads.has(x.updatedAt) : x.updatedAt === undefined
 
   const usedExercises = new Set<string | undefined>([
     ...sessions.flatMap((s) => s.entries.map((e) => e.exerciseId)),
@@ -171,7 +185,7 @@ export function demoRemoval(data: DemoData): { [K in keyof DemoData]: string[] }
   )
   const exercises = data.exercises.filter((e) => {
     const sport = DEMO_EXERCISE_IDS.has(e.id) || USED_IDS.has(e.id) ? SPORT_OF.get(e.id) : undefined
-    return sport === undefined || libraries.has(sport) || usedExercises.has(e.id)
+    return sport === undefined || !brought(e) || libraries.has(sport) || usedExercises.has(e.id)
   })
   const usedDisciplines = new Set<string | undefined>([
     ...exercises.map((e) => e.disciplineId),
@@ -182,6 +196,7 @@ export function demoRemoval(data: DemoData): { [K in keyof DemoData]: string[] }
   const disciplines = data.disciplines.filter(
     (d) =>
       usedDisciplines.has(d.id) ||
+      !brought(d) ||
       !(isDemo(d) || PRESET_SPORTS.some((s) => d.id === `preset-${s}` && !libraries.has(s))),
   )
   const gone = (all: readonly { id: string }[], kept: readonly { id: string }[]) => {

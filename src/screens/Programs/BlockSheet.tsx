@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useData } from '../../app/data.tsx'
 import { useT } from '../../app/i18n.tsx'
 import { formatDecimal } from '../../core/i18n/locale.ts'
+import { clampRpe } from '../../core/model/program.ts'
 import type { Block, IntensityKind, SetTarget } from '../../core/model/schemas.ts'
 import {
   formatTime,
@@ -87,6 +88,7 @@ function BlockForm({ block, onSave, onDelete }: { block: Block; onSave: (b: Bloc
     if (same !== undefined) return same
     const v = k === 'pace' ? parseTime(text) : num(text)
     if (!k || v === undefined || v <= 0) return undefined
+    if (k === 'rpe') return clampRpe(v)
     return k === 'kg' ? fromDisplayWeight(v, units.weightUnit) : v
   }
   const [varied, setVaried] = useState(Boolean(block.perSet?.length))

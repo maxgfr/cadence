@@ -7,7 +7,7 @@ import { useData } from '../../app/data.tsx'
 import { useT } from '../../app/i18n.tsx'
 import { useToast } from '../../app/toast.tsx'
 import { formatDay, startOfWeek } from '../../core/model/dates.ts'
-import { activeSessions, currentRef, dayToStart, programsUnderWay, resetWeek } from '../../core/model/program.ts'
+import { activeSessions, dayToStart, programsUnderWay, resetWeek, runningSession } from '../../core/model/program.ts'
 import type { Program, ProgramRef, Session } from '../../core/model/schemas.ts'
 import { goalProgress } from '../../core/stats/trends.ts'
 import { Button, buttonClass } from '../../ui/components/Button.tsx'
@@ -16,7 +16,7 @@ import { EmptyState } from '../../ui/components/EmptyState.tsx'
 import { ListGroup, ListRow } from '../../ui/components/List.tsx'
 import { Screen } from '../../ui/shell/Screen.tsx'
 import { GoalLine } from '../Progress/Goals.tsx'
-import { SessionList, sameRef, useChoosableSessions } from './SessionChooser.tsx'
+import { SessionList, useChoosableSessions } from './SessionChooser.tsx'
 import styles from './Today.module.css'
 import { WeekStrip } from './WeekStrip.tsx'
 import { WeekTodoCard } from './WeekTodo.tsx'
@@ -66,8 +66,7 @@ export function Today() {
   const start = useStartSession()
   const actives = activeSessions(data.sessions)
   // Where each day in progress is now: the program may have been edited on another device since it started.
-  const runningAt = (ref: ProgramRef) => actives.find((s) => sameRef(currentRef(data.programs, s.programRef), ref))
-  const isRunning = (ref: ProgramRef) => runningAt(ref) !== undefined
+  const isRunning = (ref: ProgramRef) => runningSession(data.sessions, data.programs, ref) !== undefined
   const latestNote = data.notes.reduce<(typeof data.notes)[number] | undefined>(
     (latest, n) => (!latest || (n.updatedAt ?? n.createdAt) > (latest.updatedAt ?? latest.createdAt) ? n : latest),
     undefined,
@@ -85,13 +84,13 @@ export function Today() {
       todos.find((todo) => todo.program.id === program.id),
       picked,
     )
-    const running = runningAt(ref)
-    if (running) navigate(`/log/${running.id}`)
-    else start.fromDay(program, ref)
+    start.fromDay(program, ref)
   }
-  /** A free session of this sport still empty is opened again rather than left behind. */
+  /** A free session of this sport started today and still empty is opened again rather than left behind. */
   const startFree = (disciplineId: string | undefined) => {
-    const idle = actives.find((s) => !s.programRef && s.entries.length === 0 && s.disciplineId === disciplineId)
+    const idle = actives.find(
+      (s) => !s.programRef && s.entries.length === 0 && s.disciplineId === disciplineId && s.date === data.today,
+    )
     if (idle) navigate(`/log/${idle.id}`)
     else start.free(disciplineId)
   }

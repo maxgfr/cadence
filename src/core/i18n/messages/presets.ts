@@ -737,8 +737,8 @@ export const presets = namespace(
       conversational: 'À une allure où vous pouvez parler',
       rampUp: 'D’abord deux séries d’échauffement (environ 50 % puis 75 % de la charge de travail), sans les noter.',
       repRange: (low: number, high: number) =>
-        `${low} à ${high} répétitions. Dès que chaque série atteint ${high}, monte la charge du plus petit cran.`,
-      pauseInStretch: 'Marque une seconde de pause en bas, en position étirée.',
+        `${low} à ${high} répétitions. Dès que chaque série atteint ${high}, montez la charge du plus petit cran.`,
+      pauseInStretch: 'Marquez une seconde de pause en bas, en position étirée.',
       oneArmBehind: 'Un bras à la fois, le câble passant derrière le corps.',
       onCable: 'À la poulie.',
       withRope: 'À la poulie, avec une corde.',

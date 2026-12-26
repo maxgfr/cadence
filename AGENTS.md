@@ -35,7 +35,9 @@ test is fixed in the code. A release step rejected by GitHub with no change on o
   athlete adds it, from the presets or the demo. Stored data of an older shape is migrated in
   `core/storage/migrate.ts`, both on load and on backup import.
 - The demo (`core/demo/demo.ts`) is example sessions and goals only, under `demo-*` ids, with the few preset exercises
-  they need; nothing to train with goes there, and nothing fake goes in the presets. `core/demo/catalog.ts` holds what an
+  they need; nothing to train with goes there, and nothing fake goes in the presets. A load is written
+  with one `updatedAt`: that is how removing the demo tells what it brought from what the athlete added or changed.
+  `core/demo/catalog.ts` holds what an
   older demo brought, still stored by some: never drop it, and list an exercise in both in `PRESET_TWINS`.
 - Presets (`src/core/presets`) are real exercise libraries and programs the athlete picks, whole sports or one by one
   (`PresetChoice`): stable `preset-*` ids, written through `app/data.tsx`, and an exercise or discipline they already have
@@ -45,7 +47,8 @@ test is fixed in the code. A release step rejected by GitHub with no change on o
   `app/data.tsx`; what is stored is not rewritten), unless the athlete renamed them.
   Preset programs follow the code: built with stable ids (week, day and block by position), rebuilt on load
   (`core/presets/refresh.ts`, idempotent, never re-adding one deleted), read-only in the interface and changed only
-  through a customized copy of the athlete's own (the coach's changes too).
+  through a customized copy of the athlete's own (the coach's changes too). A refreshed program keeps its `updatedAt`, so
+  a deletion or a restart on another device wins; one changed in place by an older version is kept as `<id>-own`.
 - AI is optional and never writes data: every AI result is a draft the user edits and saves. Keys and the endpoint live
   in `llm-connect`'s `sealedStore` (database `cadence-sealed`), encrypted at rest, never in clear text, and never appear in exports; a sync always sends them (user request: sync everything),
   sealed with a key derived from the pairing key, and the most recently saved (`savedAt`) win on both devices. The Anthropic browser header goes to Anthropic's own host only.

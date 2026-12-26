@@ -92,6 +92,44 @@ describe('preset programs follow the code', () => {
     expect(refreshPresetPrograms(after, gym().programs)).toEqual({ programs: [], sessions: [] })
   })
 
+  test('one changed in place, when it could be, becomes a program of their own with its sessions, beside the preset', () => {
+    const current = ppl()
+    const week = cloneWeek(must(current.weeks[0]))
+    const edited: Program = {
+      ...current,
+      name: 'My split',
+      weeks: [{ ...week, days: week.days.slice(1) }],
+      updatedAt: '2026-01-20T00:00:00Z',
+    }
+    const pull = must(edited.weeks[0]?.days[0])
+    const logged = session('s1', { programId: PPL, week: 0, day: 0, dayId: pull.id }, must(pull.blocks[0]))
+    const { programs, sessions } = refreshPresetPrograms({ programs: [edited], sessions: [logged] }, gym().programs)
+    const mine = must(programs.find((p) => p.id === `${PPL}-own`))
+    expect(mine.name).toBe('My split')
+    expect(mine.weeks).toEqual(edited.weeks)
+    expect(isPresetProgram(mine)).toBe(false)
+    expect(programs.find((p) => p.id === PPL)?.weeks).toEqual(current.weeks)
+    const moved = must(sessions[0])
+    expect(moved.programRef).toEqual({ programId: mine.id, week: 0, day: 0, dayId: pull.id })
+    expect(locate(mine, must(moved.programRef))).toEqual({ week: 0, day: 0 })
+    // Once: the next load changes nothing.
+    expect(refreshPresetPrograms({ programs, sessions }, gym().programs)).toEqual({ programs: [], sessions: [] })
+
+    // Under its own name, it is told apart; only restarted, it is still the preset.
+    const same = refreshPresetPrograms({ programs: [{ ...edited, name: current.name }], sessions: [] }, gym().programs)
+    expect(same.programs.map((p) => p.name)).toEqual([`${current.name} (copy)`, current.name])
+    const restarted = {
+      ...restartProgram(current, new Date('2026-01-20T00:00:00Z')),
+      weeks: current.weeks.map(cloneWeek),
+    }
+    const after = refreshPresetPrograms(
+      { programs: [{ ...restarted, updatedAt: '2026-01-20T00:00:00Z' }], sessions: [] },
+      gym().programs,
+    )
+    expect(after.programs.map((p) => p.id)).toEqual([PPL])
+    expect(after.programs[0]?.resets).toEqual(restarted.resets)
+  })
+
   test('a day the code no longer has leaves its sessions as they are', () => {
     const current = ppl()
     const legacy: Program = {

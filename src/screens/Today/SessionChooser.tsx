@@ -9,6 +9,7 @@ import {
   nextDay,
   programsUnderWay,
   requiredBlocks,
+  sameRef,
 } from '../../core/model/program.ts'
 import type { Program, ProgramRef } from '../../core/model/schemas.ts'
 import { latestFirst } from '../../core/presets/presets.ts'
@@ -31,9 +32,6 @@ export function useChoosableSessions() {
     }))
     .filter((g) => g.refs.length > 0)
 }
-
-export const sameRef = (a: ProgramRef | undefined, b: ProgramRef) =>
-  a !== undefined && a.programId === b.programId && a.week === b.week && a.day === b.day
 
 /** The sessions of every program, to start any of them (or come back to one in progress). */
 export function SessionList({

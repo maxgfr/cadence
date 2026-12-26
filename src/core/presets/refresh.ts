@@ -1,3 +1,4 @@
+import { currentMessages, LOCALES, messagesFor } from '../i18n/index.ts'
 import { cloneWeek } from '../model/program.ts'
 import type { Discipline, Exercise, ExerciseLanguage, Program, Session } from '../model/schemas.ts'
 import { buildPreset, PRESET_PROGRAMS, presetProgramId } from './presets.ts'
@@ -23,6 +24,21 @@ function same(a: unknown, b: unknown): boolean {
   return true
 }
 
+/** What a program plans, whatever its texts and ids: the exercises of each day, their sets and targets. */
+const shapeOf = (p: Program) =>
+  p.weeks.map((w) => w.days.map((d) => d.blocks.map(({ id: _id, notes: _notes, ...block }) => block)))
+
+/**
+ * Whether the athlete changed this copy of a preset. Any save dates it; restarting it was one too, so a program with
+ * restarts must also plan something else or have another name.
+ */
+function changedInPlace(p: Program, fresh: Program): boolean {
+  if (p.updatedAt === p.createdAt) return false
+  const preset = PRESET_PROGRAMS.find((x) => x.id === fresh.templateId)
+  const named = preset && LOCALES.some((l) => messagesFor(l).presets.programs[preset.id].name === p.name)
+  return !p.resets || !named || !same(shapeOf(p), shapeOf(fresh))
+}
+
 export interface PresetRefresh {
   /** Preset programs whose stored copy differs from the code: put as they are (their `updatedAt` set on write). */
   programs: Program[]
@@ -36,13 +52,16 @@ export interface PresetRefresh {
  * program the same as the code is not returned). A preset program not stored (never added, or deleted) is not added.
  *
  * Programs added before preset ids were stable have random week, day and block ids: they are matched by position to
- * the stable ones once, and the sessions logged on those days follow.
+ * the stable ones once, and the sessions logged on those days follow. They could then be changed in place too: one
+ * that was is kept as a program of the athlete's own, with its sessions and its resets, beside the preset.
  */
 export function refreshPresetPrograms(
   stored: { programs: readonly Program[]; sessions: readonly Session[] },
   fresh: readonly Program[],
 ): PresetRefresh {
   const programs: Program[] = []
+  /** The athlete's own copy that takes the sessions of each preset changed in place. */
+  const own = new Map<string, string>()
   const dayIds = new Map<string, Map<string, string>>()
   const blockIds = new Map<string, Map<string, string>>()
   for (const p of stored.programs) {
@@ -50,6 +69,20 @@ export function refreshPresetPrograms(
     const f = fresh.find((x) => x.id === p.id)
     if (!f) continue
     const { resets: _none, ...content } = f
+    // Ids that are not of the stable form were random: matched by position, once.
+    const stable = (id: string) => id.startsWith(`${p.id}-`)
+    const before = p.weeks.some((w) => w.days.some((d) => !stable(d.id)))
+    if (before && changedInPlace(p, f)) {
+      const { templateId: _template, ...rest } = p
+      const id = `${p.id}-own`
+      const name = p.name === f.name ? currentMessages().programs.editor.copyOf(p.name).slice(0, 80) : p.name
+      own.set(p.id, id)
+      programs.push(
+        { ...rest, id, name, source: 'manual' },
+        { ...content, createdAt: p.createdAt, updatedAt: p.updatedAt },
+      )
+      continue
+    }
     const next: Program = {
       ...content,
       ...(p.resets ? { resets: p.resets } : {}),
@@ -59,8 +92,6 @@ export function refreshPresetPrograms(
     if (same(next, p)) continue
     programs.push(next)
 
-    // Ids that are not of the stable form were random: matched by position, once.
-    const stable = (id: string) => id.startsWith(`${p.id}-`)
     const days = new Map<string, string>()
     const blocks = new Map<string, string>()
     for (const [i, w] of p.weeks.entries())
@@ -81,6 +112,11 @@ export function refreshPresetPrograms(
   for (const s of stored.sessions) {
     const ref = s.programRef
     if (!ref) continue
+    const copy = own.get(ref.programId)
+    if (copy !== undefined) {
+      sessions.push({ ...s, programRef: { ...ref, programId: copy } })
+      continue
+    }
     const days = dayIds.get(ref.programId)
     const blocks = blockIds.get(ref.programId)
     const dayId = ref.dayId !== undefined ? days?.get(ref.dayId) : undefined

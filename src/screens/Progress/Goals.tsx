@@ -6,7 +6,7 @@ import { useT } from '../../app/i18n.tsx'
 import { useToast } from '../../app/toast.tsx'
 import { addDays, formatDay } from '../../core/model/dates.ts'
 import { newId } from '../../core/model/ids.ts'
-import type { Exercise, Goal, GoalKind } from '../../core/model/schemas.ts'
+import { type Exercise, type Goal, type GoalKind, isIsoDate } from '../../core/model/schemas.ts'
 import {
   formatClock,
   formatTime,
@@ -300,7 +300,7 @@ function GoalForm({ goal, preset, onClose }: { goal: Goal | 'new'; preset: Prese
           setError(t.progress.enterTarget)
           return
         }
-        if (deadline <= data.today) {
+        if (!isIsoDate(deadline) || deadline <= data.today) {
           setError(t.progress.pickDeadline)
           return
         }
@@ -328,7 +328,8 @@ function GoalForm({ goal, preset, onClose }: { goal: Goal | 'new'; preset: Prese
           const next = e.target.value
           setSport(next)
           setTyped(null)
-          if (kind === 'exercise' && next && data.index.get(exerciseId)?.disciplineId !== next) {
+          // Whatever the goal is on now: coming back to an exercise finds one of the sport shown.
+          if (next && data.index.get(exerciseId)?.disciplineId !== next) {
             const first =
               trained.find((x) => x.disciplineId === next) ?? data.exercises.find((x) => x.disciplineId === next)
             setExerciseId(first?.id ?? '')

@@ -176,3 +176,100 @@ test('erasing with a double click can still be undone', async ({ page }) => {
   await page.goto('./#/exercises')
   await expect(page.getByRole('button', { name: /^Squat/ })).toBeVisible()
 })
+
+test('a goal keeps a deadline the data can hold, and an exercise of the sport shown', async ({ page }) => {
+  const sports = [
+    { id: 'gym', name: 'Gym', color: 'red' },
+    { id: 'swim', name: 'Swimming', color: 'blue' },
+  ]
+  const exercises = [
+    { ...squat, disciplineId: 'gym' },
+    { id: 'free', name: 'Freestyle', metric: 'reps', disciplineId: 'swim' },
+  ]
+  await startWith(page, { disciplines: sports, exercises, sessions: [{ ...done, disciplineId: 'gym' }] })
+  await page.goto('./#/progress?goal=new&exercise=squat')
+  await page.getByRole('radio', { name: 'Sessions a week' }).check()
+  await page.getByLabel('Sport', { exact: true }).selectOption('Swimming')
+  await page.getByRole('radio', { name: 'An exercise' }).check()
+  await page.getByLabel(/^Target/).fill('20')
+  await page.getByLabel('Deadline').fill('12027-01-01')
+  await page.getByRole('button', { name: 'Set goal' }).click()
+  await expect(page.getByText('Pick a deadline after today.')).toBeVisible()
+  const year = new Date().getFullYear() + 1
+  await page.getByLabel('Deadline').fill(`${year}-06-01`)
+  await page.getByRole('button', { name: 'Set goal' }).click()
+  await expect(page.getByText('Goal set')).toBeVisible()
+  const [goal] = (await exported(page)).goals
+  expect([goal.exerciseId, goal.deadline]).toEqual(['free', `${year}-06-01`])
+})
+
+test('a planned effort stays on the scale of 1 to 10', async ({ page }) => {
+  const block = { exerciseId: 'squat', reps: 5, intensity: { kind: 'rpe', value: 8 } }
+  await startWith(page, { exercises: [squat], programs: [programOf(block)] }, { mode: 'advanced' })
+  await page.goto('./#/programs')
+  await page.getByRole('link', { name: /^Mine/ }).click()
+  await page.getByRole('button', { name: /^Squat/ }).click()
+  await page.getByRole('dialog').getByLabel('RPE (1–10)').fill('12')
+  await page.getByRole('dialog').getByRole('button', { name: 'Done', exact: true }).click()
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(page.getByText('Program saved')).toBeVisible()
+  const [program] = (await exported(page)).programs
+  expect(program.weeks[0].days[0].blocks[0].intensity).toEqual({ kind: 'rpe', value: 10 })
+})
+
+test('a day in progress is opened again from its program, not started twice', async ({ page }) => {
+  await startWith(page, { exercises: [squat], programs: [programOf({ exerciseId: 'squat', reps: 5 })] })
+  for (let i = 0; i < 2; i++) {
+    await page.goto('./#/programs')
+    await page.getByRole('link', { name: /^Mine/ }).click()
+    await page.getByRole('button', { name: /^Start/ }).click()
+    await expect(page.getByRole('heading', { name: 'Legs', level: 1 })).toBeVisible()
+  }
+  expect((await exported(page)).sessions).toHaveLength(1)
+})
+
+test('a free session left empty another day does not take the one of today', async ({ page }) => {
+  const idle = { id: 'idle', date: '2026-01-05', title: 'Free', entries: [], status: 'active', startedAt: AT }
+  await startWith(page, { exercises: [squat], sessions: [idle] })
+  await page.goto('./#/')
+  await page.getByRole('button', { name: 'Start a session' }).click()
+  await expect(page).toHaveURL(/#\/log\//)
+  await expect(page).not.toHaveURL(/#\/log\/idle/)
+  expect((await exported(page)).sessions).toHaveLength(2)
+})
+
+test('a preset changed in place, in a backup of an older version, comes back as a program of their own', async ({
+  page,
+}) => {
+  const mine = {
+    ...programOf({ exerciseId: 'squat', reps: 5 }),
+    id: 'preset-program-gym-machines-ppl',
+    name: 'My Push Pull Legs',
+    source: 'template',
+    templateId: 'gym-machines-ppl',
+    updatedAt: '2026-12-02T10:00:00.000Z',
+  }
+  const ref = { programId: mine.id, week: 0, day: 0, dayId: 'd1' }
+  await startWith(page, { exercises: [squat], programs: [mine], sessions: [{ ...done, programRef: ref }] })
+  await page.reload()
+  await page.goto('./#/programs')
+  await expect(page.getByRole('link', { name: /^Push Pull Legs — machines/ })).toBeVisible()
+  await page.getByRole('link', { name: /^My Push Pull Legs/ }).click()
+  await expect(page.getByRole('button', { name: /^Squat/ })).toBeVisible()
+  const { programs, sessions } = await exported(page)
+  expect(programs).toHaveLength(2)
+  expect(sessions[0].programRef.programId).toBe('preset-program-gym-machines-ppl-own')
+})
+
+test('a preset brought up to the app keeps its date, so a deletion on another device wins', async ({ page }) => {
+  const old = {
+    ...programOf({ exerciseId: 'squat', reps: 5 }),
+    id: 'preset-program-gym-machines-ppl',
+    source: 'template',
+    templateId: 'gym-machines-ppl',
+  }
+  await startWith(page, { exercises: [squat], programs: [old] })
+  await page.reload()
+  const { programs } = await exported(page)
+  expect([programs.length, programs[0].name, programs[0].updatedAt]).toEqual([1, 'Push Pull Legs — machines', AT])
+})

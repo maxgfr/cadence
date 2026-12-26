@@ -5,6 +5,7 @@ import { useData } from '../../app/data.tsx'
 import { useLocale, useT } from '../../app/i18n.tsx'
 import { LOCALE_TAGS, type Locale } from '../../core/i18n/locale.ts'
 import { formatDay, fromIsoDate } from '../../core/model/dates.ts'
+import { isIsoDate } from '../../core/model/schemas.ts'
 import { recordHistory } from '../../core/stats/records.ts'
 import { sessionsCsv } from '../../core/storage/backup.ts'
 import { Button } from '../../ui/components/Button.tsx'
@@ -129,7 +130,7 @@ function NewSessionForm() {
       className={styles.form}
       onSubmit={(e) => {
         e.preventDefault()
-        start.free(sport || undefined, /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : data.today)
+        start.free(sport || undefined, isIsoDate(date) ? date : data.today)
       }}
     >
       <Field label={t.common.date} type="date" value={date} onChange={(e) => setDate(e.target.value)} />

@@ -89,6 +89,8 @@ export function completed(sessions: readonly Session[]): Session[] {
 export interface LastPerformance {
   date: string
   sets: SetLog[]
+  /** The same sets, by the time the exercise came up in the session: a day can plan it in several blocks. */
+  turns?: SetLog[][]
 }
 
 /**
@@ -101,14 +103,14 @@ export function lastPerformance(
   before: Pick<Session, 'date' | 'startedAt'>,
 ): LastPerformance | undefined {
   const at = (s: Pick<Session, 'date' | 'startedAt'>) => `${s.date} ${s.startedAt ?? ''}`
-  let latest: { session: Session; sets: SetLog[] } | undefined
+  let latest: { session: Session; turns: SetLog[][] } | undefined
   for (const s of sessions) {
     if (s.status !== 'done' || at(s) >= at(before)) continue
     if (latest && at(s) <= at(latest.session)) continue
-    const sets = s.entries.filter((e) => e.exerciseId === exerciseId).flatMap(doneSets)
-    if (sets.length > 0) latest = { session: s, sets }
+    const turns = s.entries.filter((e) => e.exerciseId === exerciseId).map(doneSets)
+    if (turns.some((sets) => sets.length > 0)) latest = { session: s, turns }
   }
-  return latest && { date: latest.session.date, sets: latest.sets }
+  return latest && { date: latest.session.date, sets: latest.turns.flat(), turns: latest.turns }
 }
 
 /** The exercise's best per session, oldest first. */

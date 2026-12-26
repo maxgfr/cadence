@@ -1,5 +1,5 @@
 import { useLocation } from 'wouter'
-import { addOfferedBlock, freeSession, restartSession, sessionFromDay } from '../core/model/program.ts'
+import { addOfferedBlock, freeSession, restartSession, runningSession, sessionFromDay } from '../core/model/program.ts'
 import type { Block, Program, ProgramRef, Session } from '../core/model/schemas.ts'
 import { currentE1rm, lastPerformance } from '../core/stats/metrics.ts'
 import { useData } from './data.tsx'
@@ -31,7 +31,13 @@ export function useStartSession() {
         lastPerformance(data.sessions, exerciseId, session),
       )
     },
+    /** Opens the session of this day: the one in progress if there is one, else a new one. */
     async fromDay(program: Program, ref: ProgramRef) {
+      const running = runningSession(data.sessions, data.programs, ref)
+      if (running) {
+        navigate(`/log/${running.id}`)
+        return
+      }
       const now = new Date()
       const before = { date: data.today, startedAt: now.toISOString() }
       const s = sessionFromDay(program, ref, data.index, e1rmOf, data.today, now, (exerciseId) =>

@@ -211,6 +211,12 @@ describe('goals', () => {
     const p = goalProgress(goal, sessions, IDX, '2026-10-14', 1)
     expect(p.current).toBe(2)
     expect(p.achieved).toBe(false)
+    // Each session logged brings it closer, from none, whatever the week it was set in counted.
+    expect(p.fraction).toBeCloseTo(2 / 3)
+    const later = { ...goal, createdAt: '2026-10-08T10:00:00Z' }
+    expect(goalProgress(later, sessions, IDX, '2026-10-14', 1).fraction).toBeCloseTo(2 / 3)
+    const one = goalProgress(later, sessions.slice(1), IDX, '2026-10-14', 1)
+    expect(one.fraction).toBeCloseTo(1 / 3)
   })
 
   test('a new goal starts from what is logged, with a reachable target suggested', () => {
