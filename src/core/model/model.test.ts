@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { instantiate, TEMPLATES } from '../demo/programs.ts'
-import { entry, IDX, LIB, must, session, set } from '../testkit.test.ts'
+import { entry, IDX, LIB, must, program as preset, session, set } from '../testkit.test.ts'
 import { addDays, daysBetween, startOfWeek } from './dates.ts'
 import {
   choosableDays,
@@ -22,29 +21,10 @@ const metric = { weightUnit: 'kg', distanceUnit: 'm' } as const
 /** Formatted values join numbers and units with no-break spaces; compare them as plain text. */
 const plain = (s: string) => s.replaceAll('\u00a0', ' ')
 
-const ALL = new Set(['gym', 'swim', 'track'] as const)
-
-describe('demo library and programs', () => {
+describe('the library of the first demo', () => {
   test('every demo exercise is valid and ids are unique', () => {
     for (const e of LIB) expect(Exercise.safeParse(e).success).toBe(true)
     expect(new Set(LIB.map((e) => e.id)).size).toBe(LIB.length)
-  })
-
-  test('every template builds a valid program that only uses library exercises', () => {
-    for (const t of TEMPLATES) {
-      const p = instantiate(t, ALL, new Date('2026-10-16T08:00:00Z'))
-      expect(Program.safeParse(p).success).toBe(true)
-      for (const w of p.weeks)
-        for (const d of w.days) for (const b of d.blocks) expect(IDX.has(b.exerciseId)).toBe(true)
-    }
-  })
-
-  test('a demo program keeps a stable id; its weeks, days and blocks get fresh ones', () => {
-    const t = must(TEMPLATES[0])
-    const a = instantiate(t, ALL)
-    const b = instantiate(t, ALL)
-    expect(a.id).toBe('demo-program-beginner-full-body')
-    expect(a.weeks[0]?.days[0]?.blocks[0]?.id).not.toBe(b.weeks[0]?.days[0]?.blocks[0]?.id)
   })
 })
 
@@ -100,7 +80,7 @@ describe('describeBlock', () => {
 })
 
 describe('schedule', () => {
-  const program = instantiate(must(TEMPLATES[0]), ALL)
+  const program = preset('beginner-full-body')
 
   test('the next day follows the furthest day done, across weeks', () => {
     expect(nextDay(program, [])).toMatchObject({ week: 0, day: 0 })

@@ -13,11 +13,11 @@ import {
   toDisplayDistance,
   toDisplayWeight,
 } from '../../core/model/units.ts'
+import picker from '../../ui/ChoiceCards.module.css'
 import { Button } from '../../ui/components/Button.tsx'
 import { Field } from '../../ui/components/Field.tsx'
 import { SelectField } from '../../ui/components/SelectField.tsx'
 import { Sheet } from '../../ui/components/Sheet.tsx'
-import picker from '../../ui/DemoPicker.module.css'
 import { ExercisePicker } from '../../ui/ExercisePicker.tsx'
 import { useUnits } from '../../ui/units.ts'
 import styles from './Programs.module.css'

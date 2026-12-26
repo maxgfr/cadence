@@ -1,38 +1,86 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
-test('starting with the demo brings the whole library of the sport and its programs, once each', async ({ page }) => {
+const today = (page: Page) => expect(page.getByRole('heading', { name: 'New session' })).toBeVisible()
+
+test('starting with a sport brings its whole library and its programs, once each', async ({ page }) => {
   await page.goto('./')
-  const gym = page.getByRole('checkbox', { name: /^Gym/ })
-  await expect(page.getByText(/bodyweight: 29\d exercises\. Programs: Push Pull Legs — machines/)).toBeVisible()
-  await gym.check()
-  await page.getByRole('button', { name: 'Start with the demo' }).click()
-
-  await expect(page.getByRole('heading', { name: 'New session' })).toBeVisible()
+  await expect(page.getByText('288 exercises · 6 programs')).toBeVisible()
+  await page.getByRole('checkbox', { name: /^Gym/ }).check()
+  await page.getByRole('button', { name: 'Add and start' }).click()
+  await today(page)
   await page.waitForTimeout(300)
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
-  // The complete programs come first, the shorter examples after.
-  await expect(
-    page.getByRole('region', { name: 'New session' }).getByRole('heading', { level: 2 }).nth(1),
-  ).toContainText('— machines')
+  await expect(page.getByRole('region', { name: 'New session' }).getByRole('heading', { level: 2 }).nth(1)).toHaveText(
+    'Push Pull Legs — machines',
+  )
+  // Still first once the app is opened again.
+  await page.reload()
+  await expect(page.getByRole('region', { name: 'New session' }).getByRole('heading', { level: 2 }).nth(1)).toHaveText(
+    'Push Pull Legs — machines',
+  )
 
   await page.goto('./#/exercises')
-  await expect(page.getByRole('button', { name: /Machine lateral raise/ })).toBeVisible()
+  await expect(page.getByText('288 exercises · 1 discipline')).toBeVisible()
   await expect(page.getByText('Back squat', { exact: true })).toHaveCount(1)
-  await page.goto('./#/programs')
-  await expect(page.getByRole('link', { name: /^Push Pull Legs — machines/ })).toHaveCount(1)
-  await expect(page.getByRole('link', { name: /^5\/3\/1-style strength/ })).toHaveCount(1)
-  await expect(page.getByRole('link', { name: /^Push, pull, legs/ })).toHaveCount(0)
 
-  // Taking the demo away leaves the library whole.
+  // No example data came with it, and the presets page says what is there already.
+  await page.goto('./#/progress?view=history')
+  await expect(page.getByRole('heading', { name: 'No session logged yet' })).toBeVisible()
+  await page.goto('./#/settings/presets')
+  await expect(page.getByRole('checkbox', { name: /^Gym Already added/ })).toBeDisabled()
+  await expect(page.getByRole('checkbox', { name: /^Swimming/ })).toBeEnabled()
+})
+
+test('only what is picked is added: one program brings its exercises, not the library', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('checkbox', { name: /^Gym/ }).check()
+  const gym = page.getByRole('group', { name: 'Gym' })
+  await gym.getByRole('checkbox', { name: /^All the exercises/ }).uncheck()
+  for (const name of [
+    /^Full body — machines \(3/,
+    /^Upper Lower/,
+    /^Full body — machines \(2/,
+    /^Beginner/,
+    /^5\/3\/1/,
+  ])
+    await gym.getByRole('checkbox', { name }).uncheck()
+  await page.getByRole('button', { name: 'Add and start' }).click()
+  await today(page)
+  await page.goto('./#/programs')
+  await expect(page.getByRole('link', { name: /^Push Pull Legs — machines/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /machines|Beginner|5\/3\/1/ })).toHaveCount(1)
+  await page.goto('./#/exercises')
+  await expect(page.getByText('22 exercises · 1 discipline')).toBeVisible()
+
+  // The rest can be added later: what is there is shown as such.
+  await page.goto('./#/settings/presets')
+  await page.getByRole('checkbox', { name: /^Gym/ }).check()
+  await expect(gym.getByRole('checkbox', { name: /^Push Pull Legs — machines Already added/ })).toBeDisabled()
+  await page.getByRole('button', { name: 'Add to my library' }).click()
+  await expect(page.getByText('266 exercises and 5 programs added')).toBeVisible()
+})
+
+test('the demo is example data only, and goes without a trace', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Look around with example data' }).click()
+  await today(page)
+  await page.goto('./#/programs')
+  await expect(page.getByRole('link', { name: /machines|Beginner/ })).toHaveCount(0)
+  await page.goto('./#/progress?view=history')
+  await expect(page.getByRole('link', { name: /^Full body A/ }).first()).toBeVisible()
+
   await page.goto('./#/settings/demo')
+  await expect(page.getByText(/^25 example sessions, 3 goals, 7 exercises, 3 disciplines\./)).toBeVisible()
   await page.getByRole('button', { name: 'Remove the demo…' }).click()
   await page.getByRole('button', { name: 'Remove the demo', exact: true }).click()
   await expect(page.getByText('Demo removed')).toBeVisible()
   await page.goto('./#/exercises')
-  await expect(page.getByText('Back squat', { exact: true })).toHaveCount(1)
+  await expect(page.getByText('0 exercises · 0 disciplines')).toBeVisible()
+  await page.goto('./#/progress?view=history')
+  await expect(page.getByRole('heading', { name: 'No session logged yet' })).toBeVisible()
 })
 
-test('with the storage of the browser full, the demo still loads and says once that it is not saved', async ({
+test('with the storage of the browser full, presets still load and it is said once that they are not saved', async ({
   page,
 }) => {
   const errors: Error[] = []
@@ -44,9 +92,9 @@ test('with the storage of the browser full, the demo still loads and says once t
       throw new DOMException('The quota has been exceeded.', 'QuotaExceededError')
     }
   })
-  for (const sport of [/^Gym/, /^Swimming/, /^Track/]) await page.getByRole('checkbox', { name: sport }).check()
-  await page.getByRole('button', { name: 'Start with the demo' }).click()
-  await expect(page.getByRole('heading', { name: 'New session' })).toBeVisible()
+  for (const sport of [/^Gym/, /^Swimming/, /^Running/]) await page.getByRole('checkbox', { name: sport }).check()
+  await page.getByRole('button', { name: 'Add and start' }).click()
+  await today(page)
   await expect(page.getByText(/^Storage for this site is full/)).toBeVisible()
   expect(errors).toEqual([])
 })

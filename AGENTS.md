@@ -31,13 +31,14 @@ test is fixed in the code. A release step rejected by GitHub with no change on o
 - Data shapes live in `src/core/model/schemas.ts` (zod). A change to a stored shape needs a new `BACKUP_VERSION` and a
   migration; never change what an existing backup means.
 - Normal and Advanced modes only show or hide fields: the data model is the same, and switching never drops data.
-- Disciplines are user data: nothing in the app may assume a sport. Demo content lives in `src/core/demo` (stable
-  `demo-*` ids so it can be removed), never in defaults. Stored data of an older shape is migrated in
+- Disciplines are user data: nothing in the app may assume a sport. No content is ever a default: the
+  athlete adds it, from the presets or the demo. Stored data of an older shape is migrated in
   `core/storage/migrate.ts`, both on load and on backup import.
-- Loading a demo sport loads its preset first (`PRESET_OF` in `core/demo/catalog.ts`): the whole library, never a sample.
-  The demo's records then use the library's exercises of the same name (`buildDemo`'s `library`).
-- Presets (`src/core/presets`) are real exercise libraries and programs the athlete adds on purpose, apart from the demo's
-  example data: stable `preset-*` ids, written through `app/data.tsx`, and an exercise or discipline they already have
+- The demo (`core/demo/demo.ts`) is example sessions and goals only, under `demo-*` ids, with the few preset exercises
+  they need; nothing to train with goes there, and nothing fake goes in the presets. `core/demo/catalog.ts` holds what an
+  older demo brought, still stored by some: never drop it, and list an exercise in both in `PRESET_TWINS`.
+- Presets (`src/core/presets`) are real exercise libraries and programs the athlete picks, whole sports or one by one
+  (`PresetChoice`): stable `preset-*` ids, written through `app/data.tsx`, and an exercise or discipline they already have
   (under any language's name) is reused, not duplicated. New exercise and machine names follow
   `settings.exerciseLanguage` (English by default), for presets and AI alike; a preset's other text follows the interface.
   Preset and demo exercises are shown in that language whatever they were added in (`core/library/names.ts`, applied in

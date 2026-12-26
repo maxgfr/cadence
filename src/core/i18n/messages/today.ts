@@ -12,8 +12,8 @@ export const today = namespace(
     resume: 'Resume session',
     emptyTitle: 'Start your training log',
     emptyBody:
-      'Create the disciplines and exercises you train, or start from a demo sport: Gym, Swimming, Track and field, with their programs.',
-    loadDemo: 'Load a demo sport',
+      'Create the disciplines and exercises you train, or pick ready-made exercises and programs: gym, swimming, running.',
+    addPresets: 'Add presets',
     createExercises: 'Create exercises',
     weekNudge: 'Start a session of a program below: what is left of its week shows here, ticked off as you go.',
     newSession: 'New session',
@@ -54,8 +54,8 @@ export const today = namespace(
     resume: 'Reprendre la séance',
     emptyTitle: 'Commencez votre carnet d’entraînement',
     emptyBody:
-      'Créez les disciplines et les exercices que vous pratiquez, ou partez d’un sport de démo : musculation, natation, athlétisme, avec leurs programmes.',
-    loadDemo: 'Charger un sport de démo',
+      'Créez les disciplines et les exercices que vous pratiquez, ou choisissez des exercices et des programmes tout prêts : musculation, natation, course.',
+    addPresets: 'Ajouter des presets',
     createExercises: 'Créer des exercices',
     weekNudge:
       'Lancez une séance d’un programme ci-dessous : le reste de sa semaine s’affiche ici, coché au fur et à mesure.',
@@ -96,8 +96,8 @@ export const today = namespace(
     resume: 'Einheit fortsetzen',
     emptyTitle: 'Starte dein Trainingstagebuch',
     emptyBody:
-      'Lege die Disziplinen und Übungen an, die du trainierst, oder starte mit einer Demo-Sportart: Krafttraining, Schwimmen, Leichtathletik, samt Programmen.',
-    loadDemo: 'Demo-Sportart laden',
+      'Lege die Disziplinen und Übungen an, die du trainierst, oder wähle fertige Übungen und Programme: Krafttraining, Schwimmen, Laufen.',
+    addPresets: 'Vorlagen hinzufügen',
     createExercises: 'Übungen anlegen',
     weekNudge:
       'Starte unten eine Einheit eines Programms: Was von seiner Woche noch offen ist, erscheint hier und wird nach und nach abgehakt.',

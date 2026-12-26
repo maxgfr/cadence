@@ -1,5 +1,4 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { type DemoSport, PRESET_OF } from '../core/demo/catalog.ts'
 import { buildDemo, demoRemoval } from '../core/demo/demo.ts'
 import { setDisplayLocale } from '../core/i18n/index.ts'
 import { type ExerciseIndex, indexExercises, sortedExercises } from '../core/library/exercises.ts'
@@ -20,8 +19,8 @@ import {
   type Session,
   Settings,
 } from '../core/model/schemas.ts'
-import { PRESET_EXERCISES, type PresetSlug, type PresetSport } from '../core/presets/catalog.ts'
-import { buildPreset } from '../core/presets/presets.ts'
+import type { PresetSlug, PresetSport } from '../core/presets/catalog.ts'
+import { buildPreset, type PresetChoice } from '../core/presets/presets.ts'
 import { refreshPresets } from '../core/presets/refresh.ts'
 import {
   applyImport,
@@ -87,10 +86,10 @@ export interface Data {
   ): Promise<{ plan: ImportPlan; undo: Undo } | undefined>
   /** Erases the training data, not the settings. Returns how to undo it. */
   erase(): Promise<Undo>
-  /** Adds the demo for these sports over their whole exercise library and its programs; what already exists (edited demo records included) is left as it is. */
-  loadDemo(sports: readonly DemoSport[], withSessions: boolean): Promise<void>
-  /** Adds these sports' presets, dated so a sync carries them; returns how many records were new. */
-  loadPreset(sports: readonly PresetSport[], withPrograms: boolean): Promise<{ exercises: number; programs: number }>
+  /** Adds example sessions and goals for these sports, on the exercises they have or the few that are missing. */
+  loadDemo(sports: readonly PresetSport[]): Promise<void>
+  /** Adds the presets picked, dated so a sync carries them; returns how many records were new. */
+  loadPreset(choice: PresetChoice): Promise<{ exercises: number; programs: number }>
   /**
    * Adds one preset exercise picked from a search (with its sport's discipline when missing) and returns it; an
    * exercise they already have under its name is returned instead.
@@ -504,70 +503,68 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
     return change(here, { ...here, ...nothing })
   }, [change, snapshot])
 
-  const writePreset = useCallback(
-    async (sports: readonly PresetSport[], withPrograms: boolean, only?: readonly PresetSlug[]) => {
+  /** Adds what the library lacks of these records, as it is written on this device and shown. */
+  const addFresh = useCallback(
+    async (records: Partial<Record<ListKey, readonly { id: string; updatedAt?: string | undefined }[]>>) => {
       const loaded = current.current
       if (!loaded) return undefined
-      const preset = buildPreset({
-        sports,
-        withPrograms,
-        library: loaded,
-        exerciseLanguage: loaded.settings.exerciseLanguage,
-        ...(only ? { only } : {}),
-      })
       const updatedAt = new Date().toISOString()
       const next = { ...loaded }
-      const added = { exercises: 0, programs: 0 }
-      for (const key of ['disciplines', 'exercises', 'programs'] as const) {
-        const have = new Set(loaded[key].map((x) => x.id))
-        const fresh = (preset[key] as { id: string }[]).filter((x) => !have.has(x.id)).map((x) => ({ ...x, updatedAt }))
+      const added: Partial<Record<ListKey, number>> = {}
+      for (const key of Object.keys(records) as ListKey[]) {
+        const have = new Set((loaded[key] as { id: string }[]).map((x) => x.id))
+        const fresh = (records[key] ?? []).filter((x) => !have.has(x.id)).map((x) => ({ updatedAt, ...x }))
         await writeAll(loaded.store, key, fresh)
         ;(next as Record<ListKey, unknown[]>)[key] = [...loaded[key], ...fresh]
-        if (key !== 'disciplines') added[key] = fresh.length
+        added[key] = fresh.length
       }
-      setLoaded({ ...next })
+      setLoaded(next)
       return { added, exercises: next.exercises }
     },
     [setLoaded, writeAll],
   )
 
-  const loadDemo = useCallback(
-    async (sports: readonly DemoSport[], withSessions: boolean) => {
-      // The whole library of each sport first: the demo is written with its exercises, and dated before it, so that the
-      // library's programs come first in the lists.
-      const before = new Date(Date.now() - 1)
-      await writePreset(
-        sports.map((s) => PRESET_OF[s]),
-        true,
-      )
+  const writePreset = useCallback(
+    async (choice: PresetChoice & { only?: readonly PresetSlug[] }) => {
       const loaded = current.current
-      if (!loaded) return
-      const demo = buildDemo({ sports, withSessions, today: todayIso(), library: loaded, now: before })
-      const next = { ...loaded }
-      for (const key of ['disciplines', 'exercises', 'programs', 'sessions', 'goals'] as const) {
-        const have = new Set((loaded[key] as { id: string }[]).map((x) => x.id))
-        const fresh = (demo[key] as { id: string }[]).filter((x) => !have.has(x.id))
-        await writeAll(loaded.store, key, fresh)
-        ;(next as Record<ListKey, unknown[]>)[key] = [...loaded[key], ...fresh]
-      }
-      const settings = Settings.parse({ ...loaded.settings, onboarded: true })
-      await write(() => loaded.store.putSettings(settings))
-      setLoaded({ ...next, settings })
+      if (!loaded) return undefined
+      const { disciplines, exercises, programs } = buildPreset({
+        ...choice,
+        library: loaded,
+        exerciseLanguage: loaded.settings.exerciseLanguage,
+      })
+      return addFresh({ disciplines, exercises, programs })
     },
-    [setLoaded, write, writeAll, writePreset],
+    [addFresh],
   )
 
   const loadPreset = useCallback(
-    async (sports: readonly PresetSport[], withPrograms: boolean) =>
-      (await writePreset(sports, withPrograms))?.added ?? { exercises: 0, programs: 0 },
+    async (choice: PresetChoice) => {
+      const added = (await writePreset(choice))?.added
+      return { exercises: added?.exercises ?? 0, programs: added?.programs ?? 0 }
+    },
     [writePreset],
+  )
+
+  const loadDemo = useCallback(
+    async (sports: readonly PresetSport[]) => {
+      const loaded = current.current
+      if (!loaded) return
+      const { exerciseLanguage } = loaded.settings
+      const { disciplines, exercises, sessions, goals } = buildDemo({
+        sports,
+        today: todayIso(),
+        library: loaded,
+        exerciseLanguage,
+      })
+      await addFresh({ disciplines, exercises, sessions, goals })
+    },
+    [addFresh],
   )
 
   const addPresetExercise = useCallback(
     async (slug: PresetSlug) => {
-      const sport = PRESET_EXERCISES.find((e) => e.slug === slug)?.sport
-      if (!sport) return undefined
-      const done = await writePreset([sport], false, [slug])
+      const done = await writePreset({ sports: [], programs: [], only: [slug] })
       return done?.exercises.find((e) => e.id === `preset-${slug}` || presetSlugOf(e) === slug)
     },
     [writePreset],

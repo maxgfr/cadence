@@ -3,8 +3,8 @@ import type { Messages } from '../../core/i18n/index.ts'
 import type { BackupPart } from '../../core/model/schemas.ts'
 import { BACKUP_PARTS } from '../../core/storage/backup.ts'
 import type { Collections } from '../../core/storage/store.ts'
+import picker from '../../ui/ChoiceCards.module.css'
 import { cx } from '../../ui/cx.ts'
-import picker from '../../ui/DemoPicker.module.css'
 import styles from './Settings.module.css'
 
 type Lists = { [C in keyof Collections]: readonly Collections[C][] }

@@ -1,5 +1,9 @@
 import { namespace, plural, pluralFr } from '../define.ts'
 
+/** What there is of each, those there are none of left out. */
+const listed = (all: readonly (readonly [number, string])[]) =>
+  all.flatMap(([n, name]) => (n > 0 ? [`${n} ${name}`] : [])).join(', ')
+
 /** The Settings screen and its Demo page. */
 export const settings = namespace(
   {
@@ -25,7 +29,7 @@ export const settings = namespace(
     aiOn: 'On',
     aiOff: 'Off · optional, uses your own key',
     demo: 'Demo',
-    demoRow: 'Gym, Swimming, Track and field: exercises and programs to start from',
+    demoRow: 'Example data to see the records and charts at work',
     yourData: 'Your data',
     yourDataFooter:
       'Everything stays in this browser on this device. Export a backup now and then: clearing site data or losing the device loses what is not exported. AI keys are never exported.',
@@ -95,14 +99,22 @@ export const settings = namespace(
     sourceCode: 'Source code and issues on GitHub',
     footnote: 'No account, no server, no tracking. MIT licence.',
     demoPage: {
-      subtitle: 'Ready-made disciplines, exercises and programs to start from. Everything stays editable.',
-      loaded: 'Demo loaded: find it in Exercises and Programs',
+      subtitle: 'Example data to see the records and charts at work. None of it is yours, and it goes in one tap.',
+      legend: 'Example data for',
+      sport: '10 weeks of example sessions and a goal',
+      real: 'For real exercises and programs, see',
+      loaded: 'Example data loaded: see Progress',
       pickSport: 'Pick at least one sport',
       load: 'Load the demo',
-      loadAgain: 'Loading again never overwrites what you changed: only what is missing is added.',
       remove: 'Remove the demo',
       contents: (programs: number, sessions: number, goals: number, exercises: number, disciplines: number) =>
-        `${programs} programs, ${sessions} example sessions, ${goals} goals, ${exercises} exercises and ${disciplines} disciplines. The exercise library and its programs stay, and so does what your own sessions or programs use.`,
+        `${listed([
+          [programs, plural(programs, 'program', 'programs')],
+          [sessions, plural(sessions, 'example session', 'example sessions')],
+          [goals, plural(goals, 'goal', 'goals')],
+          [exercises, plural(exercises, 'exercise', 'exercises')],
+          [disciplines, plural(disciplines, 'discipline', 'disciplines')],
+        ])}. Your own sessions, exercises and programs stay.`,
       removeConfirm: 'Remove all of it?',
       removed: 'Demo removed',
       keep: 'Keep it',
@@ -132,7 +144,7 @@ export const settings = namespace(
     aiOn: 'Activée',
     aiOff: 'Désactivée · facultative, avec votre propre clé',
     demo: 'Démo',
-    demoRow: 'Musculation, Natation, Athlétisme : exercices et programmes pour démarrer',
+    demoRow: 'De fausses données pour voir les records et graphiques en action',
     yourData: 'Vos données',
     yourDataFooter:
       'Tout reste dans ce navigateur, sur cet appareil. Exportez une sauvegarde de temps en temps : effacer les données du site ou perdre l’appareil fait perdre ce qui n’est pas exporté. Les clés d’IA ne sont jamais exportées.',
@@ -202,14 +214,23 @@ export const settings = namespace(
     sourceCode: 'Code source et tickets sur GitHub',
     footnote: 'Aucun compte, aucun serveur, aucun pistage. Licence MIT.',
     demoPage: {
-      subtitle: 'Disciplines, exercices et programmes tout prêts pour démarrer. Tout reste modifiable.',
-      loaded: 'Démo chargée : retrouvez-la dans Exercices et Programmes',
+      subtitle:
+        'De fausses données pour voir les records et graphiques en action. Rien n’est à vous, et tout se retire en un geste.',
+      legend: 'Données d’exemple pour',
+      sport: '10 semaines de séances d’exemple et un objectif',
+      real: 'Pour de vrais exercices et programmes, voir',
+      loaded: 'Données d’exemple chargées : voir Progrès',
       pickSport: 'Choisissez au moins un sport',
       load: 'Charger la démo',
-      loadAgain: 'Recharger n’écrase jamais vos modifications : seul ce qui manque est ajouté.',
       remove: 'Retirer la démo',
       contents: (programs: number, sessions: number, goals: number, exercises: number, disciplines: number) =>
-        `${pluralFr(programs, `${programs} programme`, `${programs} programmes`)}, ${pluralFr(sessions, `${sessions} séance d’exemple`, `${sessions} séances d’exemple`)}, ${pluralFr(goals, `${goals} objectif`, `${goals} objectifs`)}, ${pluralFr(exercises, `${exercises} exercice`, `${exercises} exercices`)} et ${pluralFr(disciplines, `${disciplines} discipline`, `${disciplines} disciplines`)}. La bibliothèque d’exercices et ses programmes restent, ainsi que ce qu’utilisent vos propres séances ou programmes.`,
+        `${listed([
+          [programs, pluralFr(programs, 'programme', 'programmes')],
+          [sessions, pluralFr(sessions, 'séance d’exemple', 'séances d’exemple')],
+          [goals, pluralFr(goals, 'objectif', 'objectifs')],
+          [exercises, pluralFr(exercises, 'exercice', 'exercices')],
+          [disciplines, pluralFr(disciplines, 'discipline', 'disciplines')],
+        ])}. Vos propres séances, exercices et programmes restent.`,
       removeConfirm: 'Tout retirer ?',
       removed: 'Démo retirée',
       keep: 'La garder',
@@ -239,7 +260,7 @@ export const settings = namespace(
     aiOn: 'An',
     aiOff: 'Aus · optional, mit deinem eigenen Schlüssel',
     demo: 'Demo',
-    demoRow: 'Krafttraining, Schwimmen, Leichtathletik: Übungen und Programme zum Start',
+    demoRow: 'Beispieldaten, um Rekorde und Diagramme in Aktion zu sehen',
     yourData: 'Deine Daten',
     yourDataFooter:
       'Alles bleibt in diesem Browser auf diesem Gerät. Exportiere ab und zu eine Sicherung: Wer Websitedaten löscht oder das Gerät verliert, verliert alles, was nicht exportiert ist. KI-Schlüssel werden nie exportiert.',
@@ -309,14 +330,23 @@ export const settings = namespace(
     sourceCode: 'Quellcode und Issues auf GitHub',
     footnote: 'Kein Konto, kein Server, kein Tracking. MIT-Lizenz.',
     demoPage: {
-      subtitle: 'Fertige Disziplinen, Übungen und Programme zum Start. Alles bleibt bearbeitbar.',
-      loaded: 'Demo geladen: Du findest sie unter Übungen und Programme',
+      subtitle:
+        'Beispieldaten, um Rekorde und Diagramme in Aktion zu sehen. Nichts davon gehört dir, und alles lässt sich auf einmal entfernen.',
+      legend: 'Beispieldaten für',
+      sport: '10 Wochen Beispieleinheiten und ein Ziel',
+      real: 'Echte Übungen und Programme findest du unter',
+      loaded: 'Beispieldaten geladen: siehe Fortschritt',
       pickSport: 'Wähle mindestens eine Sportart',
       load: 'Demo laden',
-      loadAgain: 'Erneutes Laden überschreibt nie deine Änderungen: Nur Fehlendes wird ergänzt.',
       remove: 'Demo entfernen',
       contents: (programs: number, sessions: number, goals: number, exercises: number, disciplines: number) =>
-        `${plural(programs, `${programs} Programm`, `${programs} Programme`)}, ${plural(sessions, `${sessions} Beispieleinheit`, `${sessions} Beispieleinheiten`)}, ${plural(goals, `${goals} Ziel`, `${goals} Ziele`)}, ${plural(exercises, `${exercises} Übung`, `${exercises} Übungen`)} und ${plural(disciplines, `${disciplines} Disziplin`, `${disciplines} Disziplinen`)}. Die Übungsbibliothek und ihre Programme bleiben, ebenso alles, was deine eigenen Einheiten oder Programme nutzen.`,
+        `${listed([
+          [programs, plural(programs, 'Programm', 'Programme')],
+          [sessions, plural(sessions, 'Beispieleinheit', 'Beispieleinheiten')],
+          [goals, plural(goals, 'Ziel', 'Ziele')],
+          [exercises, plural(exercises, 'Übung', 'Übungen')],
+          [disciplines, plural(disciplines, 'Disziplin', 'Disziplinen')],
+        ])}. Deine eigenen Einheiten, Übungen und Programme bleiben.`,
       removeConfirm: 'Alles entfernen?',
       removed: 'Demo entfernt',
       keep: 'Behalten',

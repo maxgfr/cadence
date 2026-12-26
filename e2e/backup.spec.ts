@@ -4,9 +4,12 @@ import { expect, type Page, test } from '@playwright/test'
 async function startWithGymHistory(page: Page) {
   await page.goto('./')
   await page.getByRole('checkbox', { name: /^Gym/ }).check()
-  await page.getByRole('checkbox', { name: /example sessions/ }).check()
-  await page.getByRole('button', { name: 'Start with the demo' }).click()
+  await page.getByRole('button', { name: 'Add and start' }).click()
   await expect(page.getByRole('heading', { name: 'New session' })).toBeVisible()
+  await page.goto('./#/settings/demo')
+  await page.getByRole('checkbox', { name: /^Gym/ }).check()
+  await page.getByRole('button', { name: 'Load the demo' }).click()
+  await expect(page.getByText('Example data loaded: see Progress')).toBeVisible()
 }
 
 test('history alone comes back from a backup, without the programs', async ({ page }) => {

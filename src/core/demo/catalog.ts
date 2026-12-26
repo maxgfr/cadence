@@ -1,18 +1,15 @@
 import { currentMessages, type Messages } from '../i18n/index.ts'
 import type { Discipline, Exercise } from '../model/schemas.ts'
-import type { PresetSlug, PresetSport } from '../presets/catalog.ts'
+import type { PresetSlug } from '../presets/catalog.ts'
 
 /**
- * Demo content: three sports a new user can load as a starting point. Ids are stable (`demo-*` for disciplines,
- * readable slugs for exercises) so loading twice changes nothing and the demo can be removed again. Names are read in
- * the displayed language each time they are used, so the demo is written in the language it is loaded in.
+ * The disciplines and exercises the demo brought before it was made of example data only, still stored under these ids
+ * by those who loaded it, and those older data is moved to (`storage/migrate.ts`). Nothing new is added from here: the
+ * exercises and programs to train with are the presets.
  */
 
 export const DEMO_SPORTS = ['gym', 'swim', 'track'] as const
 export type DemoSport = (typeof DEMO_SPORTS)[number]
-
-/** The preset sport each demo sport comes with: its whole exercise library and its programs. */
-export const PRESET_OF: Readonly<Record<DemoSport, PresetSport>> = { gym: 'gym', swim: 'swim', track: 'running' }
 
 /** The demo's texts in the displayed language. */
 export const demoText = (): Messages['demo'] => currentMessages().demo

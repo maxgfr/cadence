@@ -85,8 +85,8 @@ export function Exercises() {
           title={x.emptyTitle}
           body={x.emptyBody}
           action={
-            <Link href="/settings/demo" className={buttonClass({ variant: 'secondary' })}>
-              {x.loadDemo}
+            <Link href="/settings/presets" className={buttonClass({ variant: 'secondary' })}>
+              {x.addPresets}
             </Link>
           }
         />

@@ -14,7 +14,7 @@ test('presets add real libraries, named in English even in French, and a block c
   await page.getByRole('checkbox', { name: /^Musculation/ }).check()
   await page.getByRole('checkbox', { name: /^Course à pied/ }).check()
   await page.getByRole('button', { name: 'Ajouter à ma bibliothèque' }).click()
-  await expect(page.getByText(/exercices ajoutés et 5 programmes/)).toBeVisible()
+  await expect(page.getByText(/exercices ajoutés et 8 programmes/)).toBeVisible()
 
   await page.goto('./#/exercises')
   await expect(page.getByRole('button', { name: /^Leg press/ })).toBeVisible()

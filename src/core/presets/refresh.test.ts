@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { setDisplayLocale } from '../i18n/index.ts'
 import { cloneWeek, locate, restartProgram } from '../model/program.ts'
 import type { Exercise, Program, Session } from '../model/schemas.ts'
-import { buildPreset } from './presets.ts'
+import { buildPreset, programsOf } from './presets.ts'
 import { customizeProgram, isPresetProgram, programToChange, refreshPresetPrograms, refreshPresets } from './refresh.ts'
 
 afterEach(() => setDisplayLocale('en'))
@@ -10,7 +10,7 @@ afterEach(() => setDisplayLocale('en'))
 const PPL = 'preset-program-gym-machines-ppl'
 const added = new Date('2026-01-01T00:00:00Z')
 const gym = (library: { exercises: Exercise[]; disciplines: [] } = { exercises: [], disciplines: [] }) =>
-  buildPreset({ sports: ['gym'], withPrograms: true, library, exerciseLanguage: 'en', now: added })
+  buildPreset({ sports: ['gym'], programs: programsOf(['gym']), library, exerciseLanguage: 'en', now: added })
 const must = <T>(x: T | undefined): T => {
   if (x === undefined) throw new Error('missing')
   return x

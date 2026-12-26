@@ -71,3 +71,28 @@
   font-size: var(--text-footnote);
   cursor: pointer;
 }
+
+.card:has(input:disabled) {
+  background: var(--surface);
+  cursor: default;
+}
+
+/* The parts of a sport picked, under its card. */
+.parts {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+}
+
+.part {
+  composes: toggle;
+  color: var(--ink);
+}
+
+.part:has(input:disabled) {
+  color: var(--ink-2);
+  cursor: default;
+}

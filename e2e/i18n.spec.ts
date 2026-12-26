@@ -56,8 +56,8 @@ for (const locale of ['fr', 'de'] as const satisfies readonly Locale[]) {
       await page.getByRole('radio', { name: LANGUAGE_NAMES[locale] }).check()
       await expect(page.locator('html')).toHaveAttribute('lang', locale)
       await check(page, 'welcome')
-      await page.getByRole('checkbox', { name: new RegExp(`^${t.demo.disciplines.gym}`) }).check()
-      await page.getByRole('button', { name: t.welcome.startDemo }).click()
+      await page.getByRole('checkbox', { name: new RegExp(`^${t.presets.sport.gym}`) }).check()
+      await page.getByRole('button', { name: t.welcome.start }).click()
 
       await expect(page.getByRole('heading', { name: t.today.newSession })).toBeVisible()
       await check(page, 'today')
@@ -69,8 +69,8 @@ for (const locale of ['fr', 'de'] as const satisfies readonly Locale[]) {
       // Logging: decimals with a comma, and exercise names in English until another language is chosen for them.
       await page.goto('./')
       await page
-        .getByRole('region', { name: t.demo.templates['beginner-full-body'].name })
-        .getByRole('button', { name: new RegExp(`^${t.demo.days.fullBodyA}`) })
+        .getByRole('region', { name: t.presets.programs['beginner-full-body'].name })
+        .getByRole('button', { name: new RegExp(`^${t.presets.plans.days.fullBodyA}`) })
         .first()
         .click()
       const squat = messagesFor('en').presets.exercises['back-squat']

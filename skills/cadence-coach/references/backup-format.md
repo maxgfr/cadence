@@ -12,7 +12,8 @@ writes.
   8601 strings.
 - Ids are strings. Records the athlete makes get a ULID (26 characters, Crockford base 32, time first). Presets have
   stable ids: `preset-<slug>` for exercises, `preset-gym`, `preset-swim`, `preset-running` for disciplines,
-  `preset-program-<id>` for programs. The demo uses `demo-*` ids and readable exercise ids (`back-squat`).
+  `preset-program-<id>` for programs. The demo's example sessions and goals have `demo-*` ids; an older demo also
+  left programs under them, and exercises under readable ids (`back-squat`).
 - `updatedAt` dates each record's last change; a sync between two devices keeps the newer record.
 
 ## Top level

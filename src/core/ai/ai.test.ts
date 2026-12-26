@@ -1,8 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { MockLanguageModelV4 } from 'ai/test'
-import { instantiate, TEMPLATES } from '../demo/programs.ts'
 import { Exercise, Program } from '../model/schemas.ts'
-import { ATHLETE, DISCIPLINES, entry, IDX, must, session, set } from '../testkit.test.ts'
+import { ATHLETE, DISCIPLINES, entry, IDX, must, program as preset, session, set } from '../testkit.test.ts'
 import catalogJson from './catalog.json'
 import { Catalog, findProvider, nativeModelId, sortedModels, sortedProviders, toCatalogModels } from './catalog.ts'
 import { createModel, describeAiError, generateStructured } from './client.ts'
@@ -178,7 +177,7 @@ describe('program drafts', () => {
   })
 
   test('adjusting a week replaces only that week', async () => {
-    const program = instantiate(must(TEMPLATES[0]), new Set(['gym'] as const))
+    const program = preset('beginner-full-body')
     const d = await adjustWeekDraft(jsonModel(answer.weeks[0]), { system: '', prompt: '' }, program, 1, ATHLETE)
     expect(d.program.id).toBe(program.id)
     expect(d.program.weeks[0]).toEqual(must(program.weeks[0]))
@@ -189,7 +188,7 @@ describe('program drafts', () => {
 
 describe('context', () => {
   test('the summary carries sessions, records, goals and the current program', () => {
-    const program = instantiate(must(TEMPLATES[0]), new Set(['gym'] as const))
+    const program = preset('beginner-full-body')
     const sessions = [
       session('2026-10-10', [entry('back-squat', [set({ weight: 100, reps: 5, rpe: 8 })])], {
         title: 'Full body A',

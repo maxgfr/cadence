@@ -109,8 +109,8 @@ export function Today() {
           body={t.today.emptyBody}
           action={
             <div className={styles.actions}>
-              <Link href="/settings/demo" className={buttonClass({ variant: 'primary' })}>
-                {t.today.loadDemo}
+              <Link href="/settings/presets" className={buttonClass({ variant: 'primary' })}>
+                {t.today.addPresets}
               </Link>
               {ai.ready ? (
                 <Button variant="secondary" onClick={() => coach.show({ text: t.coach.starters.setUp })}>

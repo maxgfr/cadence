@@ -1,128 +1,121 @@
 import { describe, expect, test } from 'bun:test'
-import { Program } from '../model/schemas.ts'
-import { PRESET_EXERCISES } from '../presets/catalog.ts'
-import { buildPreset } from '../presets/presets.ts'
-import { DEMO_DISCIPLINES, DEMO_EXERCISES, PRESET_TWINS } from './catalog.ts'
-import { buildDemo, demoContents, demoRemoval } from './demo.ts'
+import { Goal, Session } from '../model/schemas.ts'
+import { PRESET_EXERCISES, PRESET_SPORTS } from '../presets/catalog.ts'
+import { buildPreset, programsOf } from '../presets/presets.ts'
+import { ATHLETE, program } from '../testkit.test.ts'
+import { DEMO_EXERCISES, PRESET_TWINS } from './catalog.ts'
+import { buildDemo, type DemoData, demoRemoval, demoSports } from './demo.ts'
 
 const today = '2026-10-16'
 const now = new Date('2026-10-16T08:00:00Z')
+const empty = { exercises: [], disciplines: [] }
+const demo = (over: Partial<Parameters<typeof buildDemo>[0]> = {}) =>
+  buildDemo({ sports: PRESET_SPORTS, today, library: empty, exerciseLanguage: 'en', now, ...over })
+const both = (a: Partial<DemoData>, b: Partial<DemoData>): DemoData => {
+  const of = <K extends keyof DemoData>(k: K) => [...(a[k] ?? []), ...(b[k] ?? [])] as DemoData[K]
+  return {
+    disciplines: of('disciplines'),
+    exercises: of('exercises'),
+    programs: of('programs'),
+    sessions: of('sessions'),
+    goals: of('goals'),
+  }
+}
 
 describe('demo', () => {
-  test('one sport brings its discipline, exercises and programs, nothing else', () => {
-    const d = buildDemo({ sports: ['swim'], withSessions: false, today, now })
-    expect(d.disciplines).toEqual([DEMO_DISCIPLINES.swim])
-    expect(d.programs.map((p) => p.name)).toEqual(['1500 m swim build'])
-    expect(d.exercises.every((e) => e.disciplineId === 'demo-swim')).toBe(true)
-    expect(d.sessions).toEqual([])
-    expect(d.goals).toEqual([])
-  })
-
-  test("a program's exercises from a sport not chosen come along, in the program's discipline", () => {
-    const d = buildDemo({ sports: ['track'], withSessions: false, today, now })
-    const squat = d.exercises.find((e) => e.id === 'back-squat')
-    expect(squat?.disciplineId).toBe('demo-track')
-    const sprint = d.programs[0]
-    for (const w of sprint?.weeks ?? []) for (const day of w.days) expect(day.disciplineId).toBe('demo-track')
-    const ids = new Set(d.exercises.map((e) => e.id))
-    for (const w of sprint?.weeks ?? [])
-      for (const day of w.days) for (const b of day.blocks) expect(ids.has(b.exerciseId)).toBe(true)
-  })
-
-  test('all three sports: every program is valid and keeps its own disciplines; sessions and goals on request', () => {
-    const d = buildDemo({ sports: ['gym', 'swim', 'track'], withSessions: true, today, now })
-    expect(d.disciplines).toHaveLength(3)
-    expect(d.programs).toHaveLength(4)
-    for (const p of d.programs) expect(Program.safeParse(p).success).toBe(true)
-    const strengthDay = d.programs.find((p) => p.templateId === 'sprinter-100')?.weeks[0]?.days[1]
-    expect(strengthDay?.disciplineId).toBe('demo-gym')
-    expect(d.sessions.length).toBe(25)
-    expect(d.sessions.every((s) => s.date < today && s.status === 'done')).toBe(true)
+  test('is example sessions and goals, no program, with only the exercises they need', () => {
+    const d = demo()
+    expect(d.programs).toEqual([])
+    expect(d.sessions).toHaveLength(25)
     expect(d.goals.map((g) => g.id)).toEqual(['demo-goal-gym', 'demo-goal-swim', 'demo-goal-track'])
+    for (const s of d.sessions) {
+      expect(Session.safeParse(s).success).toBe(true)
+      expect(s.id).toStartWith('demo-session-')
+      expect(s.date < today && s.status === 'done').toBe(true)
+    }
+    for (const g of d.goals) expect(Goal.safeParse(g).success).toBe(true)
+    const used = new Set(d.sessions.flatMap((s) => s.entries.map((e) => e.exerciseId)))
+    expect(new Set(d.exercises.map((e) => e.id))).toEqual(used)
+    expect(d.disciplines.map((x) => x.id)).toEqual(['preset-gym', 'preset-swim', 'preset-running'])
     // Same input, same demo.
-    expect(buildDemo({ sports: ['gym', 'swim', 'track'], withSessions: true, today, now }).sessions).toEqual(d.sessions)
+    expect(demo().sessions).toEqual(d.sessions)
   })
 
-  test('removal takes the demo away but keeps what the user built on it', () => {
-    const d = buildDemo({ sports: ['gym', 'swim'], withSessions: true, today, now })
-    const own = {
+  test('one sport brings its own only, and is known as loaded', () => {
+    const d = demo({ sports: ['running'] })
+    expect(d.disciplines.map((x) => x.id)).toEqual(['preset-running'])
+    expect(d.sessions).toHaveLength(5)
+    expect(demoSports(d)).toEqual(['running'])
+  })
+
+  test("is written on the athlete's own exercises when they have them", () => {
+    const d = demo({ library: ATHLETE })
+    expect(d.exercises).toEqual([])
+    const ids = new Set(ATHLETE.exercises.map((e) => e.id))
+    for (const s of d.sessions) for (const e of s.entries) expect(ids.has(e.exerciseId)).toBe(true)
+  })
+
+  test('removed from an empty app, it leaves nothing', () => {
+    const d = demo()
+    const gone = demoRemoval(d)
+    for (const k of ['disciplines', 'exercises', 'programs', 'sessions', 'goals'] as const)
+      expect(gone[k]).toHaveLength(d[k].length)
+  })
+
+  test('removed, it leaves presets added before or after it whole', () => {
+    const preset = (library: typeof ATHLETE | typeof empty) =>
+      buildPreset({ sports: ['gym'], programs: programsOf(['gym']), library, exerciseLanguage: 'en' })
+    const before = preset(empty)
+    const first = both(before, demo({ sports: ['gym'], library: before }))
+    const loaded = demo({ sports: ['gym'] })
+    const second = both(loaded, preset(loaded))
+    for (const all of [first, second]) {
+      expect(all.exercises.filter((e) => e.id === 'preset-back-squat')).toHaveLength(1)
+      const gone = demoRemoval(all)
+      expect(gone.exercises).toEqual([])
+      expect(gone.disciplines).toEqual([])
+      expect(gone.programs).toEqual([])
+      expect(gone.sessions).toHaveLength(10)
+      expect(gone.goals).toHaveLength(1)
+    }
+  })
+
+  test("removed, it keeps what the athlete's own sessions use, and the program of an older demo they trained on", () => {
+    const mine = {
       id: 'mine',
       date: today,
-      title: 'My swim',
-      disciplineId: 'demo-swim',
-      entries: [{ id: 'x', exerciseId: 'swim-free', sets: [{ done: true, distance: 100, time: 95 }] }],
+      title: 'Mine',
+      programRef: { programId: 'demo-program-beginner-full-body', week: 0, day: 0 },
+      entries: [{ id: 'x', exerciseId: 'preset-run-60', sets: [{ done: true, time: 8 }] }],
       status: 'done' as const,
     }
-    const r = demoRemoval({ ...d, sessions: [...d.sessions, own] })
-    expect(r.sessions).toHaveLength(d.sessions.length)
-    expect(r.programs).toHaveLength(d.programs.length)
-    expect(r.goals).toHaveLength(2)
-    expect(r.exercises).not.toContain('swim-free')
-    expect(r.exercises).toContain('back-squat')
-    expect(r.disciplines).toEqual(['demo-gym'])
+    const old = (['beginner-full-body', 'swim-1500'] as const).map((id) => ({
+      ...program(id),
+      id: `demo-program-${id}`,
+    }))
+    const gone = demoRemoval(both(demo(), { sessions: [mine], programs: old, exercises: ATHLETE.exercises }))
+    expect(gone.sessions).not.toContain('mine')
+    expect(gone.programs).toEqual(['demo-program-swim-1500'])
+    expect(gone.exercises).not.toContain('preset-run-60')
+    expect(gone.exercises).not.toContain('back-squat')
+    expect(gone.exercises).toContain('leg-curl')
+    expect(gone.disciplines).not.toContain('preset-running')
   })
+})
 
-  test('over the library of its sport, it uses the exercises there and removal leaves them all', () => {
-    const library = buildPreset({
-      sports: ['gym'],
-      withPrograms: true,
-      library: { exercises: [], disciplines: [] },
-      exerciseLanguage: 'fr',
-    })
-    const d = buildDemo({ sports: ['gym'], withSessions: true, today, now, library })
-    expect(d.disciplines).toEqual([])
-    const ids = new Set([...library.exercises, ...d.exercises].map((e) => e.id))
-    expect(ids.size).toBe(library.exercises.length + d.exercises.length)
-    expect(d.exercises.map((e) => e.id)).not.toContain('back-squat')
-    const used = [
-      ...d.programs.flatMap((p) => p.weeks.flatMap((w) => w.days.flatMap((day) => day.blocks))),
-      ...d.sessions.flatMap((s) => s.entries),
-      ...d.goals,
-    ].map((x) => x.exerciseId)
-    expect(used).toContain('preset-back-squat')
-    for (const id of used) expect(ids.has(id ?? '')).toBe(true)
-    const days = d.programs.flatMap((p) => p.weeks.flatMap((w) => w.days))
-    for (const x of [...days, ...d.sessions, ...d.exercises]) expect(x.disciplineId).toBe('preset-gym')
-    const all = {
-      disciplines: library.disciplines,
-      exercises: [...library.exercises, ...d.exercises],
-      programs: [...library.programs, ...d.programs],
-      sessions: d.sessions,
-      goals: d.goals,
-    }
-    const r = demoRemoval(all)
-    expect(r.exercises).toEqual(d.exercises.map((e) => e.id))
-    expect(r.programs).toEqual(d.programs.map((p) => p.id))
-    expect(r.disciplines).toEqual([])
-  })
-
-  test('a demo loaded before keeps its own records when it is loaded again', () => {
-    const old = buildDemo({ sports: ['gym'], withSessions: false, today, now })
-    const again = buildDemo({ sports: ['gym'], withSessions: false, today, now, library: old })
-    expect(again.exercises.map((e) => e.id)).toEqual(old.exercises.map((e) => e.id))
-  })
-
-  test('each sport brings its whole library, not a sample', () => {
-    expect(demoContents('gym').exercises).toBeGreaterThan(280)
-    expect(demoContents('gym').programs.some((n) => n.startsWith('Push Pull Legs'))).toBe(true)
-    expect(demoContents('swim').exercises).toBeGreaterThan(60)
-    expect(demoContents('track').exercises).toBeGreaterThan(60)
-  })
-
-  test('a demo loaded in another language is completed by the library without a second copy of its exercises', () => {
-    const demo = buildDemo({ sports: ['gym', 'swim', 'track'], withSessions: false, today, now })
-    const exercises = demo.exercises.map((e) => ({ ...e, name: `Autre nom ${e.id}` }))
+describe('the exercises of the first demo', () => {
+  test('are completed by the presets without a second copy, whatever they are called', () => {
+    const exercises = ATHLETE.exercises.map((e) => ({ ...e, name: `Autre nom ${e.id}` }))
     const added = buildPreset({
-      sports: ['gym', 'swim', 'running'],
-      withPrograms: true,
-      library: { exercises, disciplines: demo.disciplines },
+      sports: PRESET_SPORTS,
+      library: { exercises, disciplines: ATHLETE.disciplines },
       exerciseLanguage: 'en',
     })
     const ids = new Set(added.exercises.map((e) => e.id))
     for (const slug of Object.values(PRESET_TWINS)) expect(ids.has(`preset-${slug}`)).toBe(false)
   })
 
-  test('an exercise and its twin in the presets are measured the same way', () => {
+  test('are measured as their twins in the presets are', () => {
     for (const [id, slug] of Object.entries(PRESET_TWINS)) {
       const demo = DEMO_EXERCISES.find((e) => e.id === id)
       const preset = PRESET_EXERCISES.find((e) => e.slug === slug)

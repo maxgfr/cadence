@@ -5,7 +5,7 @@ import { PRESET_EXERCISES } from '../src/core/presets/catalog.ts'
 test('adding an exercise finds related ones; only the results scroll', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('checkbox', { name: /^Gym/ }).check()
-  await page.getByRole('button', { name: 'Start with the demo' }).click()
+  await page.getByRole('button', { name: 'Add and start' }).click()
   await page.getByRole('button', { name: /^Gym/ }).click()
   await page.getByRole('button', { name: 'Add exercise' }).click()
   const sheet = page.getByRole('dialog', { name: 'Add exercise' })
@@ -57,7 +57,7 @@ test('an exercise not in the library yet is found in the presets, with its illus
 test('while the picker is open, the page behind it does not scroll', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('checkbox', { name: /^Gym/ }).check()
-  await page.getByRole('button', { name: 'Start with the demo' }).click()
+  await page.getByRole('button', { name: 'Add and start' }).click()
   await page.getByRole('button', { name: /^Gym/ }).click()
   await page.getByRole('heading', { name: 'Add your first exercise' }).waitFor()
   // A page long enough to scroll, and the wheel scrolls it before the sheet opens.

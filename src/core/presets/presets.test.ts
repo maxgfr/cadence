@@ -4,13 +4,19 @@ import { normalizeName } from '../library/exercises.ts'
 import { isOptional, requiredBlocks } from '../model/program.ts'
 import { Discipline, Exercise, Program } from '../model/schemas.ts'
 import { PRESET_EXERCISES, PRESET_SPORTS } from './catalog.ts'
-import { buildPreset, PRESET_PROGRAMS } from './presets.ts'
+import { buildPreset, PRESET_PROGRAMS, presetsHad, programsOf } from './presets.ts'
 
 afterEach(() => setDisplayLocale('en'))
 
 const empty = { exercises: [], disciplines: [] }
 const all = (over: Partial<Parameters<typeof buildPreset>[0]> = {}) =>
-  buildPreset({ sports: PRESET_SPORTS, withPrograms: true, library: empty, exerciseLanguage: 'en', ...over })
+  buildPreset({
+    sports: PRESET_SPORTS,
+    programs: programsOf(over.sports ?? PRESET_SPORTS),
+    library: empty,
+    exerciseLanguage: 'en',
+    ...over,
+  })
 
 describe('presets', () => {
   test('every record is valid, with a stable id', () => {
@@ -43,7 +49,7 @@ describe('presets', () => {
 
   test('names are English by default and follow the language chosen, without losing a sport', () => {
     const name = (language: 'en' | 'fr' | 'de') =>
-      buildPreset({ sports: ['gym'], withPrograms: false, library: empty, exerciseLanguage: language }).exercises.find(
+      buildPreset({ sports: ['gym'], library: empty, exerciseLanguage: language }).exercises.find(
         (e) => e.id === 'preset-barbell-bench-press',
       )?.name
     expect(name('en')).toBe('Barbell bench press')
@@ -181,9 +187,10 @@ describe('presets', () => {
     ])
   })
 
-  test('every gym program uses gym exercises only, with few blocks and sets a day, in every language', () => {
+  test('every machine program uses gym exercises only, with few blocks and sets a day, in every language', () => {
     const gym = new Set(PRESET_EXERCISES.filter((e) => e.sport === 'gym').map((e) => `preset-${e.slug}`))
-    const gymPrograms = PRESET_PROGRAMS.filter((p) => p.sport === 'gym').map((p) => `preset-program-${p.id}`)
+    const machines = PRESET_PROGRAMS.filter((p) => p.id.startsWith('gym-machines-')).map((p) => p.id)
+    const gymPrograms = machines.map((id) => `preset-program-${id}`)
     expect(gymPrograms[0]).toBe('preset-program-gym-machines-ppl')
     const dayCounts = {
       'preset-program-gym-machines-ppl': 3,
@@ -194,7 +201,7 @@ describe('presets', () => {
     expect(gymPrograms).toEqual(Object.keys(dayCounts))
     for (const l of LOCALES) {
       setDisplayLocale(l)
-      const { exercises, programs } = all({ sports: ['gym'] })
+      const { exercises, programs } = all({ sports: ['gym'], programs: machines })
       const ids = new Set(exercises.map((e) => e.id))
       expect(programs.map((p) => p.id)).toEqual(gymPrograms)
       for (const program of programs) {
@@ -222,10 +229,10 @@ describe('presets', () => {
   })
 
   test('one exercise can be added on its own, with its sport only when it is missing', () => {
-    const alone = all({ sports: ['gym'], withPrograms: false, only: ['machine-high-row'] })
+    const alone = all({ sports: [], only: ['machine-high-row'] })
     expect(alone.exercises.map((e) => e.id)).toEqual(['preset-machine-high-row'])
     expect(alone.disciplines.map((d) => d.id)).toEqual(['preset-gym'])
-    const again = all({ sports: ['gym'], withPrograms: false, only: ['machine-high-row'], library: alone })
+    const again = all({ sports: [], only: ['machine-high-row'], library: alone })
     expect(again.exercises).toEqual([])
     expect(again.disciplines).toEqual([])
   })
@@ -246,6 +253,49 @@ describe('presets', () => {
   })
 
   test('programs can be left out', () => {
-    expect(all({ withPrograms: false }).programs).toEqual([])
+    expect(all({ programs: [] }).programs).toEqual([])
+  })
+
+  test('a program alone brings the exercises it uses and their sports, not the library', () => {
+    const { programs, exercises, disciplines } = all({ sports: [], programs: ['gym-machines-ppl'] })
+    expect(programs.map((p) => p.id)).toEqual(['preset-program-gym-machines-ppl'])
+    const used = new Set(programs[0]?.weeks[0]?.days.flatMap((d) => d.blocks.map((b) => b.exerciseId)))
+    expect(new Set(exercises.map((e) => e.id))).toEqual(used as Set<string>)
+    expect(disciplines.map((d) => d.id)).toEqual(['preset-gym'])
+    // The sprinter lifts too: the gym days are the gym's.
+    const sprinter = all({ sports: [], programs: ['sprinter-100'] })
+    expect(sprinter.disciplines.map((d) => d.id)).toEqual(['preset-gym', 'preset-running'])
+    expect(sprinter.programs[0]?.weeks[0]?.days.map((d) => d.disciplineId)).toEqual([
+      'preset-running',
+      'preset-gym',
+      'preset-running',
+      'preset-running',
+    ])
+  })
+
+  test('a week-by-week program has its weeks named, a set of sessions has none', () => {
+    const { programs } = all()
+    const shape = (id: string) => {
+      const p = programs.find((x) => x.templateId === id)
+      return [p?.layout, p?.weeks.map((w) => w.name)]
+    }
+    expect(shape('gym-machines-ppl')).toEqual(['sessions', [undefined]])
+    expect(shape('five-three-one')).toEqual([
+      undefined,
+      ['Week 1 · 5s', 'Week 2 · 3s', 'Week 3 · 5/3/1', 'Week 4 · Deload'],
+    ])
+  })
+
+  test('the programs keep the order of the catalog in lists that go by last change', () => {
+    const { programs } = all()
+    const byChange = [...programs].reverse().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+    expect(byChange.map((p) => p.id)).toEqual(programs.map((p) => p.id))
+  })
+
+  test('what the library already has is known, whole sports only, the programs of the first demo included', () => {
+    const swim = all({ sports: ['swim'] })
+    expect(presetsHad(swim)).toEqual({ sports: new Set(['swim']), programs: new Set(['swim-endurance', 'swim-1500']) })
+    const partly = { exercises: swim.exercises.slice(1), programs: [{ id: 'demo-program-five-three-one' }] }
+    expect(presetsHad(partly)).toEqual({ sports: new Set(), programs: new Set(['five-three-one']) })
   })
 })

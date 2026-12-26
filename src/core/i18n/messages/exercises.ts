@@ -11,8 +11,8 @@ export const exercises = namespace(
     editDiscipline: 'Edit discipline',
     emptyTitle: 'Your library is empty',
     emptyBody:
-      'Create the disciplines you train (Gym, Swimming, Climbing…) and their exercises, have them proposed with AI, or load a demo sport as a starting point.',
-    loadDemo: 'Load a demo sport',
+      'Create the disciplines you train (Gym, Swimming, Climbing…) and their exercises, have them proposed with AI, or add presets.',
+    addPresets: 'Add presets',
     disciplines: 'Disciplines',
     inDiscipline: (n: number) => `${n} exercises`,
     search: 'Search exercises',
@@ -44,8 +44,8 @@ export const exercises = namespace(
     editDiscipline: 'Modifier la discipline',
     emptyTitle: 'Votre bibliothèque est vide',
     emptyBody:
-      'Créez les disciplines que vous pratiquez (musculation, natation, escalade…) et leurs exercices, faites-les proposer par l’IA, ou chargez un sport de démo pour démarrer.',
-    loadDemo: 'Charger un sport de démo',
+      'Créez les disciplines que vous pratiquez (musculation, natation, escalade…) et leurs exercices, faites-les proposer par l’IA, ou ajoutez des presets.',
+    addPresets: 'Ajouter des presets',
     disciplines: 'Disciplines',
     inDiscipline: (n: number) => `${n} ${pluralFr(n, 'exercice', 'exercices')}`,
     search: 'Rechercher un exercice',
@@ -77,8 +77,8 @@ export const exercises = namespace(
     editDiscipline: 'Disziplin bearbeiten',
     emptyTitle: 'Deine Bibliothek ist leer',
     emptyBody:
-      'Lege die Disziplinen an, die du trainierst (Krafttraining, Schwimmen, Klettern…), und ihre Übungen, lass sie dir von der KI vorschlagen oder lade eine Demo-Sportart als Start.',
-    loadDemo: 'Demo-Sportart laden',
+      'Lege die Disziplinen an, die du trainierst (Krafttraining, Schwimmen, Klettern…), und ihre Übungen, lass sie dir von der KI vorschlagen oder füge Vorlagen hinzu.',
+    addPresets: 'Vorlagen hinzufügen',
     disciplines: 'Disziplinen',
     inDiscipline: (n: number) => `${n} ${plural(n, 'Übung', 'Übungen')}`,
     search: 'Übungen suchen',

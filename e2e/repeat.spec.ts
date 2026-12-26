@@ -1,9 +1,10 @@
 import { expect, type Page, test } from '@playwright/test'
+import { customize } from './customize.ts'
 
 async function startWithGym(page: Page) {
   await page.goto('./')
   await page.getByRole('checkbox', { name: /^Gym/ }).check()
-  await page.getByRole('button', { name: 'Start with the demo' }).click()
+  await page.getByRole('button', { name: 'Add and start' }).click()
   await expect(page.getByRole('heading', { name: 'New session' })).toBeVisible()
 }
 
@@ -125,8 +126,10 @@ test('a week is reset and a program restarted, the history staying whole', async
 
 test('an exercise is replaced in the session, undone, or carried into the program', async ({ page }) => {
   await startWithGym(page)
+  const own = await customize(page, 'Beginner full body')
+  await page.goto('./')
   await page
-    .getByRole('region', { name: 'Beginner full body' })
+    .getByRole('region', { name: own })
     .getByRole('button', { name: /^Full body A/ })
     .first()
     .click()
@@ -146,10 +149,7 @@ test('an exercise is replaced in the session, undone, or carried into the progra
   const session = page.url()
   await pick()
   await page.goto('./#/programs')
-  await page
-    .getByRole('link', { name: /^Beginner full body/ })
-    .first()
-    .click()
+  await page.getByRole('link', { name: own }).first().click()
   await expect(page.getByRole('button', { name: /^Back squat/ }).first()).toBeVisible()
 
   await page.goto(session)
@@ -161,20 +161,13 @@ test('an exercise is replaced in the session, undone, or carried into the progra
   await expect(page.getByText('Program updated')).toBeVisible()
 
   await page.goto('./#/programs')
-  await page
-    .getByRole('link', { name: /^Beginner full body/ })
-    .first()
-    .click()
+  await page.getByRole('link', { name: own }).first().click()
   await expect(page.getByRole('button', { name: /^Front squat/ }).first()).toBeVisible()
 })
 
 test('a planned exercise is changed for another, the block staying open until Done', async ({ page }) => {
   await startWithGym(page)
-  await page.goto('./#/programs')
-  await page
-    .getByRole('link', { name: /^Beginner full body/ })
-    .first()
-    .click()
+  await customize(page, 'Beginner full body')
   await page
     .getByRole('button', { name: /^Back squat/ })
     .first()
@@ -188,11 +181,7 @@ test('a planned exercise is changed for another, the block staying open until Do
 
 test('an exercise created while changing a planned one becomes the new choice', async ({ page }) => {
   await startWithGym(page)
-  await page.goto('./#/programs')
-  await page
-    .getByRole('link', { name: /^Beginner full body/ })
-    .first()
-    .click()
+  await customize(page, 'Beginner full body')
   await page
     .getByRole('button', { name: /^Back squat/ })
     .first()

@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test'
 import { openDB } from 'idb'
-import { instantiate, TEMPLATES } from '../demo/programs.ts'
 import { sessionFromDay } from '../model/program.ts'
 import {
   BACKUP_VERSION,
@@ -10,7 +9,7 @@ import {
   EXERCISE_PHOTO_MAX,
   Exercise,
 } from '../model/schemas.ts'
-import { entry, IDX, must, session, set } from '../testkit.test.ts'
+import { entry, IDX, must, program as preset, session, set } from '../testkit.test.ts'
 import {
   applyImport,
   BACKUP_PARTS,
@@ -37,7 +36,7 @@ for (const [name, make] of stores) {
   describe(`${name} store`, () => {
     test('put, list, remove', async () => {
       const s = await make()
-      const p = instantiate(must(TEMPLATES[0]), new Set(['gym'] as const))
+      const p = preset('beginner-full-body')
       await s.put('programs', p)
       expect((await s.all('programs')).map((x) => x.id)).toEqual([p.id])
       await s.put('programs', { ...p, name: 'Renamed' })
@@ -71,7 +70,7 @@ for (const [name, make] of stores) {
 
     test('export → import round trip leaves secrets out and on the device', async () => {
       const a = await make()
-      const program = instantiate(must(TEMPLATES[2]), new Set(['track'] as const))
+      const program = preset('sprinter-100')
       const sess = session('2026-10-10', [entry('back-squat', [set({ weight: 100, reps: 5 })])])
       await a.put('programs', program)
       await a.put('sessions', sess)
@@ -144,7 +143,7 @@ describe('parseBackup', () => {
 
   test('a version 2 backup reads as it is, its programs laid out in weeks', async () => {
     const store = memoryStore()
-    await store.put('programs', instantiate(must(TEMPLATES[0]), new Set(['gym'] as const)))
+    await store.put('programs', preset('beginner-full-body'))
     const b = parseBackup(JSON.stringify({ ...(await exportBackup(store)), version: 2 }))
     expect(b.programs).toHaveLength(1)
     expect(b.version).toBe(BACKUP_VERSION)
@@ -191,7 +190,7 @@ describe('a program saved with a session left without a name', () => {
 
 test('what the app lets an athlete save is read back from its backup, whatever its size', async () => {
   const s = memoryStore()
-  const p = instantiate(must(TEMPLATES[0]), new Set(['gym'] as const))
+  const p = preset('beginner-full-body')
   const [week, ...weeks] = p.weeks
   const [day, ...days] = must(week).days
   // Names as long as their fields take, and a skipping rope's reps, planned and logged.

@@ -14,7 +14,8 @@ References:
 - `references/backup-format.md`: the backup's shape (version 13; version 12 reads the same) and how to restore a
   backup in the app.
 - `references/presets.json`: every preset exercise (slug, id, sport, metric, muscles, names in English, French and
-  German), the preset disciplines and the app's preset programs. Generated from the app's source.
+  German), the preset disciplines and the app's preset programs (`days` for a set of
+  sessions, `weeks` for a program that progresses to an end). Generated from the app's source.
 - `references/programming.md`: an evidence summary for designing hypertrophy programs (volume, per-session ceiling,
   proximity to failure, rest, exercise selection, progression) and how to read a Cadence history against it.
 - `references/examples/`: a worked example, a Push Pull Legs on machines done once a week (a spec for `program`), with

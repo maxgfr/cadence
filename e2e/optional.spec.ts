@@ -26,7 +26,7 @@ test('optional exercises are offered beside the session, and one added becomes a
   await page.goto('./#/settings/presets')
   await page.getByRole('checkbox', { name: /^Gym/ }).check()
   await page.getByRole('button', { name: 'Add to my library' }).click()
-  await expect(page.getByText(/exercises and 4 programs added/)).toBeVisible()
+  await expect(page.getByText(/exercises and 6 programs added/)).toBeVisible()
 
   // The program marks its optional exercises, in their place at the end of the day.
   await page.goto('./#/programs')
@@ -106,7 +106,7 @@ test('a planned exercise can be made optional in the editor', async ({ page }) =
   await page.goto('./#/settings/presets')
   await page.getByRole('checkbox', { name: /^Gym/ }).check()
   await page.getByRole('button', { name: 'Add to my library' }).click()
-  await expect(page.getByText(/exercises and 4 programs added/)).toBeVisible()
+  await expect(page.getByText(/exercises and 6 programs added/)).toBeVisible()
 
   await page.goto('./#/programs')
   await page.getByRole('link', { name: /^Push Pull Legs/ }).click()
@@ -145,7 +145,7 @@ test('a preset program stored by an older version of the app is rebuilt from the
   await page.goto('./#/settings/presets')
   await page.getByRole('checkbox', { name: /^Gym/ }).check()
   await page.getByRole('button', { name: 'Add to my library' }).click()
-  await expect(page.getByText(/exercises and 4 programs added/)).toBeVisible()
+  await expect(page.getByText(/exercises and 6 programs added/)).toBeVisible()
 
   // As an older version stored it: another name, fewer exercises a day, random ids.
   await page.evaluate(

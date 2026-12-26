@@ -3,8 +3,8 @@
 Cadence is a training tracker that runs entirely in the browser, for whatever you train: you create your own
 disciplines (Gym, Swimming, Climbing…) and exercises, write programs, start today's session pre-filled from them, log
 sets, and follow records, goals and progress charts. It works offline, keeps its data on the device,
-and needs no account. The app starts empty; a demo (Gym, Swimming, Track and field, any combination) gives a solid
-starting point. AI, to design programs and propose exercises, is optional and uses your own model and key.
+and needs no account. The app starts empty; presets (gym, swimming, running) give real exercises and
+programs to start from. AI, to design programs and propose exercises, is optional and uses your own model and key.
 
 [![Demo: a gym session is started from a program, a heavier squat is logged, the session ends with a new record and the progress chart](docs/demo.webp)](https://cadence.maxgfr.fr/)
 
@@ -18,15 +18,15 @@ starting point. AI, to design programs and propose exercises, is optional and us
   load × reps, bodyweight reps, time held, or distance and time (with a fixed distance for events such as a 60 m
   sprint, and pace per 100 m or per km). Nothing is chosen for you: an exercise, a day or a session has a discipline
   only if you pick one. Exercises can be created from the picker, in the middle of a session, or proposed by AI.
-- **Demo**: on the welcome screen or in *Settings › Demo*, pick Gym, Swimming, Track and field, or several: each brings
-  its whole exercise library and programs (those of *Settings › Presets*: about 290 exercises for the gym, 60 for
-  swimming, 70 for running and track), and a few more programs (beginner full body, 5/3/1-style strength, 1500 m swim
-  build, 100 m sprinter block). Ten weeks of example
-  sessions and a goal per sport can be added to see the charts. Everything stays editable, and *Remove the demo* takes
-  it away again, keeping the exercise library and what your own records use.
-- **Presets**: in *Settings › Presets*, add real exercise libraries (machines included) and programs for gym, swimming
-  and running. Exercises you already have are reused. New exercise and machine names are in English unless changed in
-  *Settings › Language*; the coach can also list every exercise of a sport, checked on the web when the model can search.
+- **Presets**: real content to train with, on the welcome screen or in *Settings › Presets*, picked as you like: every
+  exercise of a sport (gym 288, swimming 64, running and sprinting 61), or only a program, which brings the exercises
+  it uses. Ten programs: push pull legs, full body and upper lower on machines, beginner full body, 5/3/1-style
+  strength, swim endurance, a 1500 m swim build, a running base and a 100 m sprinter block. Exercises you already have
+  are reused. A preset program is read-only and follows the app: customize a copy to change it. New exercise and
+  machine names are in English unless changed in *Settings › Language*; the coach can also list every exercise of a
+  sport, checked on the web when the model can search.
+- **Demo**: example data and nothing else, on the welcome screen or in *Settings › Demo*: ten weeks of sessions and a
+  goal per sport, to see the records and charts at work. *Remove the demo* takes all of it away.
 - **Today**: *Resume session* when one is in progress; *This week* (Monday to Sunday by default): the sessions
   logged each day, then, for each program under way, its todo for the week (the days of its week under way, or each
   session of a set once), ticked off as they are done, with what is left to finish the program; *New session*: every
@@ -41,7 +41,7 @@ starting point. AI, to design programs and propose exercises, is optional and us
 - **Programs**: every program you have, and two ways to write one: *a set of sessions* done in any order, again and
   again (Leg day, Upper body, Bodyweight…), or *a week-by-week plan* that progresses to an end. A full editor
   (sessions or weeks and days, their discipline, exercises, sets, reps, distances, intensity, rest, send-off interval,
-  tempo), and optional AI design. The demo's programs are loaded from *Settings › Demo*.
+  tempo), and optional AI design. Ready-made programs are in *Settings › Presets*.
 - **Progress**: two views. *Overview*: goals, a training calendar, the best value per session of any exercise
   (estimated 1RM, best time, best pace, most reps, longest hold) with its records, and weekly volume per discipline
   (kilograms lifted, distance covered). *History*: every finished session by month, with what was planned next to

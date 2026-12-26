@@ -7322,6 +7322,1592 @@
       ]
     },
     {
+      "id": "preset-program-beginner-full-body",
+      "templateId": "beginner-full-body",
+      "sport": "gym",
+      "names": {
+        "en": "Beginner full body",
+        "fr": "Full body débutant",
+        "de": "Ganzkörper für Einsteiger"
+      },
+      "goals": {
+        "en": "Learn the main lifts and build general strength.",
+        "fr": "Apprendre les mouvements de base et développer une force générale.",
+        "de": "Die Grundübungen lernen und allgemeine Kraft aufbauen."
+      },
+      "weeks": [
+        {
+          "names": {
+            "en": "Week 1",
+            "fr": "Semaine 1",
+            "de": "Woche 1"
+          },
+          "days": [
+            {
+              "names": {
+                "en": "Full body A",
+                "fr": "Full body A",
+                "de": "Ganzkörper A"
+              },
+              "blocks": [
+                {
+                  "slug": "back-squat",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-row",
+                  "sets": 3,
+                  "reps": 8,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7
+                  },
+                  "rest": 120
+                },
+                {
+                  "slug": "plank",
+                  "sets": 3,
+                  "duration": 30,
+                  "rest": 60
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Full body B",
+                "fr": "Full body B",
+                "de": "Ganzkörper B"
+              },
+              "blocks": [
+                {
+                  "slug": "deadlift",
+                  "sets": 2,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "overhead-press",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7
+                  },
+                  "rest": 150
+                },
+                {
+                  "slug": "lat-pulldown",
+                  "sets": 3,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "walking-lunge",
+                  "sets": 3,
+                  "reps": 10,
+                  "rest": 90
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Full body A",
+                "fr": "Full body A",
+                "de": "Ganzkörper A"
+              },
+              "blocks": [
+                {
+                  "slug": "back-squat",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "dumbbell-row",
+                  "sets": 3,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "hanging-leg-raise",
+                  "sets": 3,
+                  "reps": 10,
+                  "rest": 60
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "names": {
+            "en": "Week 2",
+            "fr": "Semaine 2",
+            "de": "Woche 2"
+          },
+          "days": [
+            {
+              "names": {
+                "en": "Full body A",
+                "fr": "Full body A",
+                "de": "Ganzkörper A"
+              },
+              "blocks": [
+                {
+                  "slug": "back-squat",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7.5
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7.5
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-row",
+                  "sets": 3,
+                  "reps": 8,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7.5
+                  },
+                  "rest": 120
+                },
+                {
+                  "slug": "plank",
+                  "sets": 3,
+                  "duration": 40,
+                  "rest": 60
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Full body B",
+                "fr": "Full body B",
+                "de": "Ganzkörper B"
+              },
+              "blocks": [
+                {
+                  "slug": "deadlift",
+                  "sets": 2,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7.5
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "overhead-press",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7.5
+                  },
+                  "rest": 150
+                },
+                {
+                  "slug": "lat-pulldown",
+                  "sets": 3,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7.5
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "walking-lunge",
+                  "sets": 3,
+                  "reps": 10,
+                  "rest": 90
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Full body A",
+                "fr": "Full body A",
+                "de": "Ganzkörper A"
+              },
+              "blocks": [
+                {
+                  "slug": "back-squat",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7.5
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7.5
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "dumbbell-row",
+                  "sets": 3,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7.5
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "hanging-leg-raise",
+                  "sets": 3,
+                  "reps": 10,
+                  "rest": 60
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "names": {
+            "en": "Week 3",
+            "fr": "Semaine 3",
+            "de": "Woche 3"
+          },
+          "days": [
+            {
+              "names": {
+                "en": "Full body A",
+                "fr": "Full body A",
+                "de": "Ganzkörper A"
+              },
+              "blocks": [
+                {
+                  "slug": "back-squat",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 8
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 8
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-row",
+                  "sets": 3,
+                  "reps": 8,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 8
+                  },
+                  "rest": 120
+                },
+                {
+                  "slug": "plank",
+                  "sets": 3,
+                  "duration": 50,
+                  "rest": 60
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Full body B",
+                "fr": "Full body B",
+                "de": "Ganzkörper B"
+              },
+              "blocks": [
+                {
+                  "slug": "deadlift",
+                  "sets": 2,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 8
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "overhead-press",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 8
+                  },
+                  "rest": 150
+                },
+                {
+                  "slug": "lat-pulldown",
+                  "sets": 3,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 8
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "walking-lunge",
+                  "sets": 3,
+                  "reps": 10,
+                  "rest": 90
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Full body A",
+                "fr": "Full body A",
+                "de": "Ganzkörper A"
+              },
+              "blocks": [
+                {
+                  "slug": "back-squat",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 8
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 8
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "dumbbell-row",
+                  "sets": 3,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 8
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "hanging-leg-raise",
+                  "sets": 3,
+                  "reps": 10,
+                  "rest": 60
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "names": {
+            "en": "Week 4",
+            "fr": "Semaine 4",
+            "de": "Woche 4"
+          },
+          "days": [
+            {
+              "names": {
+                "en": "Full body A",
+                "fr": "Full body A",
+                "de": "Ganzkörper A"
+              },
+              "blocks": [
+                {
+                  "slug": "back-squat",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 8.5
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 8.5
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-row",
+                  "sets": 3,
+                  "reps": 8,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 8.5
+                  },
+                  "rest": 120
+                },
+                {
+                  "slug": "plank",
+                  "sets": 3,
+                  "duration": 60,
+                  "rest": 60
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Full body B",
+                "fr": "Full body B",
+                "de": "Ganzkörper B"
+              },
+              "blocks": [
+                {
+                  "slug": "deadlift",
+                  "sets": 2,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 8.5
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "overhead-press",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 8.5
+                  },
+                  "rest": 150
+                },
+                {
+                  "slug": "lat-pulldown",
+                  "sets": 3,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 8.5
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "walking-lunge",
+                  "sets": 3,
+                  "reps": 10,
+                  "rest": 90
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Full body A",
+                "fr": "Full body A",
+                "de": "Ganzkörper A"
+              },
+              "blocks": [
+                {
+                  "slug": "back-squat",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 8.5
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 3,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 8.5
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "dumbbell-row",
+                  "sets": 3,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 8.5
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "hanging-leg-raise",
+                  "sets": 3,
+                  "reps": 10,
+                  "rest": 60
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "preset-program-five-three-one",
+      "templateId": "five-three-one",
+      "sport": "gym",
+      "names": {
+        "en": "5/3/1-style strength",
+        "fr": "Force façon 5/3/1",
+        "de": "Kraft nach 5/3/1"
+      },
+      "goals": {
+        "en": "Raise the one-rep max on squat, bench, deadlift and press.",
+        "fr": "Augmenter son 1RM au squat, au développé couché, au soulevé de terre et au développé militaire.",
+        "de": "Das Maximum in Kniebeuge, Bankdrücken, Kreuzheben und Schulterdrücken steigern."
+      },
+      "weeks": [
+        {
+          "names": {
+            "en": "Week 1 · 5s",
+            "fr": "Semaine 1 · 5 rép.",
+            "de": "Woche 1 · 5er"
+          },
+          "days": [
+            {
+              "names": {
+                "en": "Press",
+                "fr": "Développé militaire",
+                "de": "Schulterdrücken"
+              },
+              "blocks": [
+                {
+                  "slug": "overhead-press",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 59
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "overhead-press",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 68
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "overhead-press",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 77
+                  },
+                  "rest": 180,
+                  "notes": {
+                    "en": "Last set: as many reps as possible",
+                    "fr": "Dernière série : le maximum de répétitions",
+                    "de": "Letzter Satz: so viele Wdh. wie möglich"
+                  }
+                },
+                {
+                  "slug": "overhead-press",
+                  "sets": 5,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "pull-up",
+                  "sets": 5,
+                  "reps": 8,
+                  "rest": 90
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Deadlift",
+                "fr": "Soulevé de terre",
+                "de": "Kreuzheben"
+              },
+              "blocks": [
+                {
+                  "slug": "deadlift",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 59
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "deadlift",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 68
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "deadlift",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 77
+                  },
+                  "rest": 180,
+                  "notes": {
+                    "en": "Last set: as many reps as possible",
+                    "fr": "Dernière série : le maximum de répétitions",
+                    "de": "Letzter Satz: so viele Wdh. wie möglich"
+                  }
+                },
+                {
+                  "slug": "deadlift",
+                  "sets": 5,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "hanging-leg-raise",
+                  "sets": 4,
+                  "reps": 12,
+                  "rest": 60
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Bench",
+                "fr": "Développé couché",
+                "de": "Bankdrücken"
+              },
+              "blocks": [
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 59
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 68
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 77
+                  },
+                  "rest": 180,
+                  "notes": {
+                    "en": "Last set: as many reps as possible",
+                    "fr": "Dernière série : le maximum de répétitions",
+                    "de": "Letzter Satz: so viele Wdh. wie möglich"
+                  }
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 5,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "dumbbell-row",
+                  "sets": 5,
+                  "reps": 10,
+                  "rest": 90
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Squat",
+                "fr": "Squat",
+                "de": "Kniebeuge"
+              },
+              "blocks": [
+                {
+                  "slug": "back-squat",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 59
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "back-squat",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 68
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "back-squat",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 77
+                  },
+                  "rest": 180,
+                  "notes": {
+                    "en": "Last set: as many reps as possible",
+                    "fr": "Dernière série : le maximum de répétitions",
+                    "de": "Letzter Satz: so viele Wdh. wie möglich"
+                  }
+                },
+                {
+                  "slug": "back-squat",
+                  "sets": 5,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "lying-leg-curl",
+                  "sets": 4,
+                  "reps": 12,
+                  "rest": 60
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "names": {
+            "en": "Week 2 · 3s",
+            "fr": "Semaine 2 · 3 rép.",
+            "de": "Woche 2 · 3er"
+          },
+          "days": [
+            {
+              "names": {
+                "en": "Press",
+                "fr": "Développé militaire",
+                "de": "Schulterdrücken"
+              },
+              "blocks": [
+                {
+                  "slug": "overhead-press",
+                  "sets": 1,
+                  "reps": 3,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 63
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "overhead-press",
+                  "sets": 1,
+                  "reps": 3,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 72
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "overhead-press",
+                  "sets": 1,
+                  "reps": 3,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 81
+                  },
+                  "rest": 180,
+                  "notes": {
+                    "en": "Last set: as many reps as possible",
+                    "fr": "Dernière série : le maximum de répétitions",
+                    "de": "Letzter Satz: so viele Wdh. wie möglich"
+                  }
+                },
+                {
+                  "slug": "overhead-press",
+                  "sets": 5,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "pull-up",
+                  "sets": 5,
+                  "reps": 8,
+                  "rest": 90
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Deadlift",
+                "fr": "Soulevé de terre",
+                "de": "Kreuzheben"
+              },
+              "blocks": [
+                {
+                  "slug": "deadlift",
+                  "sets": 1,
+                  "reps": 3,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 63
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "deadlift",
+                  "sets": 1,
+                  "reps": 3,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 72
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "deadlift",
+                  "sets": 1,
+                  "reps": 3,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 81
+                  },
+                  "rest": 180,
+                  "notes": {
+                    "en": "Last set: as many reps as possible",
+                    "fr": "Dernière série : le maximum de répétitions",
+                    "de": "Letzter Satz: so viele Wdh. wie möglich"
+                  }
+                },
+                {
+                  "slug": "deadlift",
+                  "sets": 5,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "hanging-leg-raise",
+                  "sets": 4,
+                  "reps": 12,
+                  "rest": 60
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Bench",
+                "fr": "Développé couché",
+                "de": "Bankdrücken"
+              },
+              "blocks": [
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 1,
+                  "reps": 3,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 63
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 1,
+                  "reps": 3,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 72
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 1,
+                  "reps": 3,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 81
+                  },
+                  "rest": 180,
+                  "notes": {
+                    "en": "Last set: as many reps as possible",
+                    "fr": "Dernière série : le maximum de répétitions",
+                    "de": "Letzter Satz: so viele Wdh. wie möglich"
+                  }
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 5,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "dumbbell-row",
+                  "sets": 5,
+                  "reps": 10,
+                  "rest": 90
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Squat",
+                "fr": "Squat",
+                "de": "Kniebeuge"
+              },
+              "blocks": [
+                {
+                  "slug": "back-squat",
+                  "sets": 1,
+                  "reps": 3,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 63
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "back-squat",
+                  "sets": 1,
+                  "reps": 3,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 72
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "back-squat",
+                  "sets": 1,
+                  "reps": 3,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 81
+                  },
+                  "rest": 180,
+                  "notes": {
+                    "en": "Last set: as many reps as possible",
+                    "fr": "Dernière série : le maximum de répétitions",
+                    "de": "Letzter Satz: so viele Wdh. wie möglich"
+                  }
+                },
+                {
+                  "slug": "back-squat",
+                  "sets": 5,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "lying-leg-curl",
+                  "sets": 4,
+                  "reps": 12,
+                  "rest": 60
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "names": {
+            "en": "Week 3 · 5/3/1",
+            "fr": "Semaine 3 · 5/3/1",
+            "de": "Woche 3 · 5/3/1"
+          },
+          "days": [
+            {
+              "names": {
+                "en": "Press",
+                "fr": "Développé militaire",
+                "de": "Schulterdrücken"
+              },
+              "blocks": [
+                {
+                  "slug": "overhead-press",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 68
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "overhead-press",
+                  "sets": 1,
+                  "reps": 3,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 77
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "overhead-press",
+                  "sets": 1,
+                  "reps": 1,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 86
+                  },
+                  "rest": 180,
+                  "notes": {
+                    "en": "Last set: as many reps as possible",
+                    "fr": "Dernière série : le maximum de répétitions",
+                    "de": "Letzter Satz: so viele Wdh. wie möglich"
+                  }
+                },
+                {
+                  "slug": "overhead-press",
+                  "sets": 5,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "pull-up",
+                  "sets": 5,
+                  "reps": 8,
+                  "rest": 90
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Deadlift",
+                "fr": "Soulevé de terre",
+                "de": "Kreuzheben"
+              },
+              "blocks": [
+                {
+                  "slug": "deadlift",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 68
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "deadlift",
+                  "sets": 1,
+                  "reps": 3,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 77
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "deadlift",
+                  "sets": 1,
+                  "reps": 1,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 86
+                  },
+                  "rest": 180,
+                  "notes": {
+                    "en": "Last set: as many reps as possible",
+                    "fr": "Dernière série : le maximum de répétitions",
+                    "de": "Letzter Satz: so viele Wdh. wie möglich"
+                  }
+                },
+                {
+                  "slug": "deadlift",
+                  "sets": 5,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "hanging-leg-raise",
+                  "sets": 4,
+                  "reps": 12,
+                  "rest": 60
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Bench",
+                "fr": "Développé couché",
+                "de": "Bankdrücken"
+              },
+              "blocks": [
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 68
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 1,
+                  "reps": 3,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 77
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 1,
+                  "reps": 1,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 86
+                  },
+                  "rest": 180,
+                  "notes": {
+                    "en": "Last set: as many reps as possible",
+                    "fr": "Dernière série : le maximum de répétitions",
+                    "de": "Letzter Satz: so viele Wdh. wie möglich"
+                  }
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 5,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "dumbbell-row",
+                  "sets": 5,
+                  "reps": 10,
+                  "rest": 90
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Squat",
+                "fr": "Squat",
+                "de": "Kniebeuge"
+              },
+              "blocks": [
+                {
+                  "slug": "back-squat",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 68
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "back-squat",
+                  "sets": 1,
+                  "reps": 3,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 77
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "back-squat",
+                  "sets": 1,
+                  "reps": 1,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 86
+                  },
+                  "rest": 180,
+                  "notes": {
+                    "en": "Last set: as many reps as possible",
+                    "fr": "Dernière série : le maximum de répétitions",
+                    "de": "Letzter Satz: so viele Wdh. wie möglich"
+                  }
+                },
+                {
+                  "slug": "back-squat",
+                  "sets": 5,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "lying-leg-curl",
+                  "sets": 4,
+                  "reps": 12,
+                  "rest": 60
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "names": {
+            "en": "Week 4 · Deload",
+            "fr": "Semaine 4 · Décharge",
+            "de": "Woche 4 · Entlastung"
+          },
+          "days": [
+            {
+              "names": {
+                "en": "Press",
+                "fr": "Développé militaire",
+                "de": "Schulterdrücken"
+              },
+              "blocks": [
+                {
+                  "slug": "overhead-press",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 36
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "overhead-press",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "overhead-press",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 54
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "overhead-press",
+                  "sets": 5,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "pull-up",
+                  "sets": 5,
+                  "reps": 8,
+                  "rest": 90
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Deadlift",
+                "fr": "Soulevé de terre",
+                "de": "Kreuzheben"
+              },
+              "blocks": [
+                {
+                  "slug": "deadlift",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 36
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "deadlift",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "deadlift",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 54
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "deadlift",
+                  "sets": 5,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "hanging-leg-raise",
+                  "sets": 4,
+                  "reps": 12,
+                  "rest": 60
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Bench",
+                "fr": "Développé couché",
+                "de": "Bankdrücken"
+              },
+              "blocks": [
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 36
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 54
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "barbell-bench-press",
+                  "sets": 5,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "dumbbell-row",
+                  "sets": 5,
+                  "reps": 10,
+                  "rest": 90
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Squat",
+                "fr": "Squat",
+                "de": "Kniebeuge"
+              },
+              "blocks": [
+                {
+                  "slug": "back-squat",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 36
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "back-squat",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "back-squat",
+                  "sets": 1,
+                  "reps": 5,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 54
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "back-squat",
+                  "sets": 5,
+                  "reps": 10,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 45
+                  },
+                  "rest": 90
+                },
+                {
+                  "slug": "lying-leg-curl",
+                  "sets": 4,
+                  "reps": 12,
+                  "rest": 60
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "preset-program-swim-endurance",
       "templateId": "swim-endurance",
       "sport": "swim",
@@ -7475,6 +9061,627 @@
       ]
     },
     {
+      "id": "preset-program-swim-1500",
+      "templateId": "swim-1500",
+      "sport": "swim",
+      "names": {
+        "en": "1500 m swim build",
+        "fr": "Objectif 1500 m nage",
+        "de": "1500-m-Schwimmaufbau"
+      },
+      "goals": {
+        "en": "Swim 1500 m continuously, then faster.",
+        "fr": "Nager 1500 m sans s’arrêter, puis plus vite.",
+        "de": "1500 m am Stück schwimmen, dann schneller."
+      },
+      "weeks": [
+        {
+          "names": {
+            "en": "Week 1",
+            "fr": "Semaine 1",
+            "de": "Woche 1"
+          },
+          "days": [
+            {
+              "names": {
+                "en": "Aerobic base",
+                "fr": "Foncier aérobie",
+                "de": "Grundlagenausdauer"
+              },
+              "blocks": [
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 400,
+                  "notes": {
+                    "en": "Warm-up, easy",
+                    "fr": "Échauffement, facile",
+                    "de": "Einschwimmen, locker"
+                  }
+                },
+                {
+                  "slug": "drill-catch-up",
+                  "sets": 4,
+                  "distance": 50,
+                  "rest": 20
+                },
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 8,
+                  "distance": 100,
+                  "interval": 110,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 6
+                  }
+                },
+                {
+                  "slug": "swim-kick",
+                  "sets": 4,
+                  "distance": 50,
+                  "rest": 20
+                },
+                {
+                  "slug": "swim-backstroke",
+                  "sets": 1,
+                  "distance": 200,
+                  "notes": {
+                    "en": "Cool-down",
+                    "fr": "Retour au calme",
+                    "de": "Ausschwimmen"
+                  }
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Threshold",
+                "fr": "Seuil",
+                "de": "Schwelle"
+              },
+              "blocks": [
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 300,
+                  "notes": {
+                    "en": "Warm-up",
+                    "fr": "Échauffement",
+                    "de": "Einschwimmen"
+                  }
+                },
+                {
+                  "slug": "drill-single-arm",
+                  "sets": 4,
+                  "distance": 50,
+                  "rest": 20
+                },
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 6,
+                  "distance": 200,
+                  "interval": 210,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7.5
+                  }
+                },
+                {
+                  "slug": "swim-pull",
+                  "sets": 4,
+                  "distance": 100,
+                  "rest": 20
+                },
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 200,
+                  "notes": {
+                    "en": "Cool-down",
+                    "fr": "Retour au calme",
+                    "de": "Ausschwimmen"
+                  }
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Long swim",
+                "fr": "Nage longue",
+                "de": "Langes Schwimmen"
+              },
+              "blocks": [
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 300,
+                  "notes": {
+                    "en": "Warm-up",
+                    "fr": "Échauffement",
+                    "de": "Einschwimmen"
+                  }
+                },
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 800,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 6.5
+                  },
+                  "notes": {
+                    "en": "Continuous, steady",
+                    "fr": "En continu, allure régulière",
+                    "de": "Am Stück, gleichmäßig"
+                  }
+                },
+                {
+                  "slug": "swim-medley",
+                  "sets": 4,
+                  "distance": 50,
+                  "rest": 30
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "names": {
+            "en": "Week 2",
+            "fr": "Semaine 2",
+            "de": "Woche 2"
+          },
+          "days": [
+            {
+              "names": {
+                "en": "Aerobic base",
+                "fr": "Foncier aérobie",
+                "de": "Grundlagenausdauer"
+              },
+              "blocks": [
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 400,
+                  "notes": {
+                    "en": "Warm-up, easy",
+                    "fr": "Échauffement, facile",
+                    "de": "Einschwimmen, locker"
+                  }
+                },
+                {
+                  "slug": "drill-catch-up",
+                  "sets": 4,
+                  "distance": 50,
+                  "rest": 20
+                },
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 10,
+                  "distance": 100,
+                  "interval": 110,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 6
+                  }
+                },
+                {
+                  "slug": "swim-kick",
+                  "sets": 4,
+                  "distance": 50,
+                  "rest": 20
+                },
+                {
+                  "slug": "swim-backstroke",
+                  "sets": 1,
+                  "distance": 200,
+                  "notes": {
+                    "en": "Cool-down",
+                    "fr": "Retour au calme",
+                    "de": "Ausschwimmen"
+                  }
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Threshold",
+                "fr": "Seuil",
+                "de": "Schwelle"
+              },
+              "blocks": [
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 300,
+                  "notes": {
+                    "en": "Warm-up",
+                    "fr": "Échauffement",
+                    "de": "Einschwimmen"
+                  }
+                },
+                {
+                  "slug": "drill-single-arm",
+                  "sets": 4,
+                  "distance": 50,
+                  "rest": 20
+                },
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 8,
+                  "distance": 200,
+                  "interval": 210,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7.5
+                  }
+                },
+                {
+                  "slug": "swim-pull",
+                  "sets": 4,
+                  "distance": 100,
+                  "rest": 20
+                },
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 200,
+                  "notes": {
+                    "en": "Cool-down",
+                    "fr": "Retour au calme",
+                    "de": "Ausschwimmen"
+                  }
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Long swim",
+                "fr": "Nage longue",
+                "de": "Langes Schwimmen"
+              },
+              "blocks": [
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 300,
+                  "notes": {
+                    "en": "Warm-up",
+                    "fr": "Échauffement",
+                    "de": "Einschwimmen"
+                  }
+                },
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 1000,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 6.5
+                  },
+                  "notes": {
+                    "en": "Continuous, steady",
+                    "fr": "En continu, allure régulière",
+                    "de": "Am Stück, gleichmäßig"
+                  }
+                },
+                {
+                  "slug": "swim-medley",
+                  "sets": 4,
+                  "distance": 50,
+                  "rest": 30
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "names": {
+            "en": "Week 3",
+            "fr": "Semaine 3",
+            "de": "Woche 3"
+          },
+          "days": [
+            {
+              "names": {
+                "en": "Aerobic base",
+                "fr": "Foncier aérobie",
+                "de": "Grundlagenausdauer"
+              },
+              "blocks": [
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 400,
+                  "notes": {
+                    "en": "Warm-up, easy",
+                    "fr": "Échauffement, facile",
+                    "de": "Einschwimmen, locker"
+                  }
+                },
+                {
+                  "slug": "drill-catch-up",
+                  "sets": 4,
+                  "distance": 50,
+                  "rest": 20
+                },
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 12,
+                  "distance": 100,
+                  "interval": 110,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 6
+                  }
+                },
+                {
+                  "slug": "swim-kick",
+                  "sets": 4,
+                  "distance": 50,
+                  "rest": 20
+                },
+                {
+                  "slug": "swim-backstroke",
+                  "sets": 1,
+                  "distance": 200,
+                  "notes": {
+                    "en": "Cool-down",
+                    "fr": "Retour au calme",
+                    "de": "Ausschwimmen"
+                  }
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Threshold",
+                "fr": "Seuil",
+                "de": "Schwelle"
+              },
+              "blocks": [
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 300,
+                  "notes": {
+                    "en": "Warm-up",
+                    "fr": "Échauffement",
+                    "de": "Einschwimmen"
+                  }
+                },
+                {
+                  "slug": "drill-single-arm",
+                  "sets": 4,
+                  "distance": 50,
+                  "rest": 20
+                },
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 10,
+                  "distance": 200,
+                  "interval": 210,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7.5
+                  }
+                },
+                {
+                  "slug": "swim-pull",
+                  "sets": 4,
+                  "distance": 100,
+                  "rest": 20
+                },
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 200,
+                  "notes": {
+                    "en": "Cool-down",
+                    "fr": "Retour au calme",
+                    "de": "Ausschwimmen"
+                  }
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Long swim",
+                "fr": "Nage longue",
+                "de": "Langes Schwimmen"
+              },
+              "blocks": [
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 300,
+                  "notes": {
+                    "en": "Warm-up",
+                    "fr": "Échauffement",
+                    "de": "Einschwimmen"
+                  }
+                },
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 1200,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 6.5
+                  },
+                  "notes": {
+                    "en": "Continuous, steady",
+                    "fr": "En continu, allure régulière",
+                    "de": "Am Stück, gleichmäßig"
+                  }
+                },
+                {
+                  "slug": "swim-medley",
+                  "sets": 4,
+                  "distance": 50,
+                  "rest": 30
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "names": {
+            "en": "Week 4 · Test",
+            "fr": "Semaine 4 · Test",
+            "de": "Woche 4 · Test"
+          },
+          "days": [
+            {
+              "names": {
+                "en": "Aerobic base",
+                "fr": "Foncier aérobie",
+                "de": "Grundlagenausdauer"
+              },
+              "blocks": [
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 400,
+                  "notes": {
+                    "en": "Warm-up, easy",
+                    "fr": "Échauffement, facile",
+                    "de": "Einschwimmen, locker"
+                  }
+                },
+                {
+                  "slug": "drill-catch-up",
+                  "sets": 4,
+                  "distance": 50,
+                  "rest": 20
+                },
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 6,
+                  "distance": 100,
+                  "interval": 110,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 6
+                  }
+                },
+                {
+                  "slug": "swim-kick",
+                  "sets": 4,
+                  "distance": 50,
+                  "rest": 20
+                },
+                {
+                  "slug": "swim-backstroke",
+                  "sets": 1,
+                  "distance": 200,
+                  "notes": {
+                    "en": "Cool-down",
+                    "fr": "Retour au calme",
+                    "de": "Ausschwimmen"
+                  }
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Threshold",
+                "fr": "Seuil",
+                "de": "Schwelle"
+              },
+              "blocks": [
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 300,
+                  "notes": {
+                    "en": "Warm-up",
+                    "fr": "Échauffement",
+                    "de": "Einschwimmen"
+                  }
+                },
+                {
+                  "slug": "drill-single-arm",
+                  "sets": 4,
+                  "distance": 50,
+                  "rest": 20
+                },
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 4,
+                  "distance": 200,
+                  "interval": 210,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 7.5
+                  }
+                },
+                {
+                  "slug": "swim-pull",
+                  "sets": 4,
+                  "distance": 100,
+                  "rest": 20
+                },
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 200,
+                  "notes": {
+                    "en": "Cool-down",
+                    "fr": "Retour au calme",
+                    "de": "Ausschwimmen"
+                  }
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "1500 m time trial",
+                "fr": "1500 m chronométré",
+                "de": "1500 m auf Zeit"
+              },
+              "blocks": [
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 400,
+                  "notes": {
+                    "en": "Warm-up",
+                    "fr": "Échauffement",
+                    "de": "Einschwimmen"
+                  }
+                },
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 1500,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 9
+                  },
+                  "notes": {
+                    "en": "Timed, even splits",
+                    "fr": "Chronométré, allure régulière",
+                    "de": "Auf Zeit, gleichmäßiges Tempo"
+                  }
+                },
+                {
+                  "slug": "swim-freestyle",
+                  "sets": 1,
+                  "distance": 200,
+                  "notes": {
+                    "en": "Cool-down",
+                    "fr": "Retour au calme",
+                    "de": "Ausschwimmen"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "preset-program-running-10k",
       "templateId": "running-10k",
       "sport": "running",
@@ -7606,6 +9813,664 @@
                 "fr": "À une allure où tu peux parler",
                 "de": "In einem Tempo, bei dem du noch reden kannst"
               }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "preset-program-sprinter-100",
+      "templateId": "sprinter-100",
+      "sport": "running",
+      "names": {
+        "en": "100 m sprinter block",
+        "fr": "Bloc sprint 100 m",
+        "de": "100-m-Sprintblock"
+      },
+      "goals": {
+        "en": "Run a faster 100 m.",
+        "fr": "Courir le 100 m plus vite.",
+        "de": "Die 100 m schneller laufen."
+      },
+      "weeks": [
+        {
+          "names": {
+            "en": "Week 1",
+            "fr": "Semaine 1",
+            "de": "Woche 1"
+          },
+          "days": [
+            {
+              "names": {
+                "en": "Acceleration",
+                "fr": "Accélération",
+                "de": "Beschleunigung"
+              },
+              "blocks": [
+                {
+                  "slug": "drill-a-skip",
+                  "sets": 4,
+                  "distance": 20,
+                  "rest": 60
+                },
+                {
+                  "slug": "sprint-block-start",
+                  "sets": 4,
+                  "reps": 1,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 9
+                  },
+                  "rest": 120
+                },
+                {
+                  "slug": "sprint-acceleration",
+                  "sets": 4,
+                  "distance": 30,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 95
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "box-jump",
+                  "sets": 4,
+                  "reps": 3,
+                  "rest": 90
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Strength",
+                "fr": "Force",
+                "de": "Kraft"
+              },
+              "sport": "gym",
+              "blocks": [
+                {
+                  "slug": "back-squat",
+                  "sets": 4,
+                  "reps": 4,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 80
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "hip-thrust",
+                  "sets": 3,
+                  "reps": 6,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 75
+                  },
+                  "rest": 120
+                },
+                {
+                  "slug": "nordic-curl",
+                  "sets": 3,
+                  "reps": 5,
+                  "rest": 120
+                },
+                {
+                  "slug": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": 12,
+                  "rest": 60
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Max velocity",
+                "fr": "Vitesse max",
+                "de": "Maximalgeschwindigkeit"
+              },
+              "blocks": [
+                {
+                  "slug": "drill-a-skip",
+                  "sets": 4,
+                  "distance": 20,
+                  "rest": 60
+                },
+                {
+                  "slug": "sprint-flying-30",
+                  "sets": 3,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 98
+                  },
+                  "rest": 240
+                },
+                {
+                  "slug": "run-60",
+                  "sets": 2,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 95
+                  },
+                  "rest": 300
+                },
+                {
+                  "slug": "drill-bounding",
+                  "sets": 3,
+                  "distance": 30,
+                  "rest": 120
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Speed endurance",
+                "fr": "Endurance de vitesse",
+                "de": "Schnelligkeitsausdauer"
+              },
+              "blocks": [
+                {
+                  "slug": "run-200",
+                  "sets": 2,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 90
+                  },
+                  "rest": 480
+                },
+                {
+                  "slug": "run-100",
+                  "sets": 2,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 92
+                  },
+                  "rest": 360
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "names": {
+            "en": "Week 2",
+            "fr": "Semaine 2",
+            "de": "Woche 2"
+          },
+          "days": [
+            {
+              "names": {
+                "en": "Acceleration",
+                "fr": "Accélération",
+                "de": "Beschleunigung"
+              },
+              "blocks": [
+                {
+                  "slug": "drill-a-skip",
+                  "sets": 4,
+                  "distance": 20,
+                  "rest": 60
+                },
+                {
+                  "slug": "sprint-block-start",
+                  "sets": 5,
+                  "reps": 1,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 9
+                  },
+                  "rest": 120
+                },
+                {
+                  "slug": "sprint-acceleration",
+                  "sets": 5,
+                  "distance": 30,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 95
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "box-jump",
+                  "sets": 4,
+                  "reps": 3,
+                  "rest": 90
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Strength",
+                "fr": "Force",
+                "de": "Kraft"
+              },
+              "sport": "gym",
+              "blocks": [
+                {
+                  "slug": "back-squat",
+                  "sets": 4,
+                  "reps": 4,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 80
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "hip-thrust",
+                  "sets": 3,
+                  "reps": 6,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 75
+                  },
+                  "rest": 120
+                },
+                {
+                  "slug": "nordic-curl",
+                  "sets": 3,
+                  "reps": 5,
+                  "rest": 120
+                },
+                {
+                  "slug": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": 12,
+                  "rest": 60
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Max velocity",
+                "fr": "Vitesse max",
+                "de": "Maximalgeschwindigkeit"
+              },
+              "blocks": [
+                {
+                  "slug": "drill-a-skip",
+                  "sets": 4,
+                  "distance": 20,
+                  "rest": 60
+                },
+                {
+                  "slug": "sprint-flying-30",
+                  "sets": 4,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 98
+                  },
+                  "rest": 240
+                },
+                {
+                  "slug": "run-60",
+                  "sets": 3,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 95
+                  },
+                  "rest": 300
+                },
+                {
+                  "slug": "drill-bounding",
+                  "sets": 3,
+                  "distance": 30,
+                  "rest": 120
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Speed endurance",
+                "fr": "Endurance de vitesse",
+                "de": "Schnelligkeitsausdauer"
+              },
+              "blocks": [
+                {
+                  "slug": "run-200",
+                  "sets": 3,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 90
+                  },
+                  "rest": 480
+                },
+                {
+                  "slug": "run-100",
+                  "sets": 3,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 92
+                  },
+                  "rest": 360
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "names": {
+            "en": "Week 3",
+            "fr": "Semaine 3",
+            "de": "Woche 3"
+          },
+          "days": [
+            {
+              "names": {
+                "en": "Acceleration",
+                "fr": "Accélération",
+                "de": "Beschleunigung"
+              },
+              "blocks": [
+                {
+                  "slug": "drill-a-skip",
+                  "sets": 4,
+                  "distance": 20,
+                  "rest": 60
+                },
+                {
+                  "slug": "sprint-block-start",
+                  "sets": 6,
+                  "reps": 1,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 9
+                  },
+                  "rest": 120
+                },
+                {
+                  "slug": "sprint-acceleration",
+                  "sets": 6,
+                  "distance": 30,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 95
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "box-jump",
+                  "sets": 4,
+                  "reps": 3,
+                  "rest": 90
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Strength",
+                "fr": "Force",
+                "de": "Kraft"
+              },
+              "sport": "gym",
+              "blocks": [
+                {
+                  "slug": "back-squat",
+                  "sets": 4,
+                  "reps": 4,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 80
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "hip-thrust",
+                  "sets": 3,
+                  "reps": 6,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 75
+                  },
+                  "rest": 120
+                },
+                {
+                  "slug": "nordic-curl",
+                  "sets": 3,
+                  "reps": 5,
+                  "rest": 120
+                },
+                {
+                  "slug": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": 12,
+                  "rest": 60
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Max velocity",
+                "fr": "Vitesse max",
+                "de": "Maximalgeschwindigkeit"
+              },
+              "blocks": [
+                {
+                  "slug": "drill-a-skip",
+                  "sets": 4,
+                  "distance": 20,
+                  "rest": 60
+                },
+                {
+                  "slug": "sprint-flying-30",
+                  "sets": 5,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 98
+                  },
+                  "rest": 240
+                },
+                {
+                  "slug": "run-60",
+                  "sets": 3,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 95
+                  },
+                  "rest": 300
+                },
+                {
+                  "slug": "drill-bounding",
+                  "sets": 3,
+                  "distance": 30,
+                  "rest": 120
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Speed endurance",
+                "fr": "Endurance de vitesse",
+                "de": "Schnelligkeitsausdauer"
+              },
+              "blocks": [
+                {
+                  "slug": "run-200",
+                  "sets": 3,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 90
+                  },
+                  "rest": 480
+                },
+                {
+                  "slug": "run-100",
+                  "sets": 3,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 92
+                  },
+                  "rest": 360
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "names": {
+            "en": "Week 4 · Test",
+            "fr": "Semaine 4 · Test",
+            "de": "Woche 4 · Test"
+          },
+          "days": [
+            {
+              "names": {
+                "en": "Acceleration",
+                "fr": "Accélération",
+                "de": "Beschleunigung"
+              },
+              "blocks": [
+                {
+                  "slug": "drill-a-skip",
+                  "sets": 4,
+                  "distance": 20,
+                  "rest": 60
+                },
+                {
+                  "slug": "sprint-block-start",
+                  "sets": 3,
+                  "reps": 1,
+                  "intensity": {
+                    "kind": "rpe",
+                    "value": 9
+                  },
+                  "rest": 120
+                },
+                {
+                  "slug": "sprint-acceleration",
+                  "sets": 3,
+                  "distance": 30,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 95
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "box-jump",
+                  "sets": 4,
+                  "reps": 3,
+                  "rest": 90
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Strength",
+                "fr": "Force",
+                "de": "Kraft"
+              },
+              "sport": "gym",
+              "blocks": [
+                {
+                  "slug": "back-squat",
+                  "sets": 4,
+                  "reps": 4,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 80
+                  },
+                  "rest": 180
+                },
+                {
+                  "slug": "hip-thrust",
+                  "sets": 3,
+                  "reps": 6,
+                  "intensity": {
+                    "kind": "pct1rm",
+                    "value": 75
+                  },
+                  "rest": 120
+                },
+                {
+                  "slug": "nordic-curl",
+                  "sets": 3,
+                  "reps": 5,
+                  "rest": 120
+                },
+                {
+                  "slug": "standing-calf-raise",
+                  "sets": 3,
+                  "reps": 12,
+                  "rest": 60
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Max velocity",
+                "fr": "Vitesse max",
+                "de": "Maximalgeschwindigkeit"
+              },
+              "blocks": [
+                {
+                  "slug": "drill-a-skip",
+                  "sets": 4,
+                  "distance": 20,
+                  "rest": 60
+                },
+                {
+                  "slug": "sprint-flying-30",
+                  "sets": 2,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 98
+                  },
+                  "rest": 240
+                },
+                {
+                  "slug": "run-60",
+                  "sets": 2,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 95
+                  },
+                  "rest": 300
+                },
+                {
+                  "slug": "drill-bounding",
+                  "sets": 3,
+                  "distance": 30,
+                  "rest": 120
+                }
+              ]
+            },
+            {
+              "names": {
+                "en": "Time trial",
+                "fr": "Test chronométré",
+                "de": "Zeitlauf"
+              },
+              "blocks": [
+                {
+                  "slug": "run-60",
+                  "sets": 2,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 90
+                  },
+                  "rest": 300,
+                  "notes": {
+                    "en": "Build-ups",
+                    "fr": "Accélérations progressives",
+                    "de": "Steigerungsläufe"
+                  }
+                },
+                {
+                  "slug": "run-100",
+                  "sets": 1,
+                  "intensity": {
+                    "kind": "pctmax",
+                    "value": 100
+                  },
+                  "notes": {
+                    "en": "Timed 100 m from blocks",
+                    "fr": "100 m chronométré, départ en blocs",
+                    "de": "100 m auf Zeit aus dem Block"
+                  }
+                }
+              ]
             }
           ]
         }

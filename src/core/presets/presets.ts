@@ -10,19 +10,32 @@ import {
   type PresetSlug,
   type PresetSport,
 } from './catalog.ts'
+import {
+  type AddBlock,
+  type BlockSpec,
+  beginnerFullBody,
+  fiveThreeOne,
+  type Plan,
+  sprinter100,
+  swim1500,
+} from './plans.ts'
 
-type PresetId = keyof Messages['presets']['programs']
-type BlockSpec = Omit<Block, 'id' | 'exerciseId' | 'sets'>
-type Build = (
-  b: (slug: PresetSlug, sets: number, spec?: BlockSpec) => Block,
-  d: (name: string, blocks: Block[]) => Day,
-) => Day[]
+export type PresetId = keyof Messages['presets']['programs']
+type Build = (b: AddBlock, d: (name: string, blocks: Block[]) => Day) => Day[]
 
-interface PresetProgram {
+interface PresetSessions {
   id: PresetId
   sport: PresetSport
+  /** A set of sessions done in any order, again and again. */
   build: Build
 }
+interface PresetPlan {
+  id: PresetId
+  sport: PresetSport
+  /** Weeks that progress to an end. */
+  plan: Plan
+}
+export type PresetProgram = PresetSessions | PresetPlan
 
 const rpe = (value: number) => ({ kind: 'rpe' as const, value })
 
@@ -199,6 +212,8 @@ export const PRESET_PROGRAMS: readonly PresetProgram[] = [
       ]
     },
   },
+  { id: 'beginner-full-body', sport: 'gym', plan: beginnerFullBody },
+  { id: 'five-three-one', sport: 'gym', plan: fiveThreeOne },
   {
     id: 'swim-endurance',
     sport: 'swim',
@@ -227,6 +242,7 @@ export const PRESET_PROGRAMS: readonly PresetProgram[] = [
       ]
     },
   },
+  { id: 'swim-1500', sport: 'swim', plan: swim1500 },
   {
     id: 'running-10k',
     sport: 'running',
@@ -251,18 +267,38 @@ export const PRESET_PROGRAMS: readonly PresetProgram[] = [
       ]
     },
   },
+  { id: 'sprinter-100', sport: 'running', plan: sprinter100 },
 ]
+
+/** The weeks of a preset program: the one of a set of sessions has no name. */
+export function presetWeeks(
+  p: PresetProgram,
+  b: AddBlock,
+  d: (name: string, sport: PresetSport, blocks: Block[]) => Day,
+): { name?: string; days: Day[] }[] {
+  return 'plan' in p ? p.plan(b, d) : [{ days: p.build(b, (name, blocks) => d(name, p.sport, blocks)) }]
+}
 
 /** The id of a preset program once added: what stays the same when its definition changes in the code. */
 export const presetProgramId = (templateId: string): string => `preset-program-${templateId}`
 
-export interface PresetOptions {
+/** Every program of these sports. */
+export const programsOf = (sports: readonly PresetSport[]): PresetId[] =>
+  PRESET_PROGRAMS.filter((p) => sports.includes(p.sport)).map((p) => p.id)
+
+/** What the athlete picks from the presets. */
+export interface PresetChoice {
+  /** The sports to add every exercise of. */
   sports: readonly PresetSport[]
-  withPrograms: boolean
+  /** The programs to add, each with the exercises it uses. */
+  programs: readonly PresetId[]
+}
+
+export interface PresetOptions extends Partial<PresetChoice> {
+  /** Exercises to add one by one. */
+  only?: readonly PresetSlug[]
   library: { exercises: readonly Exercise[]; disciplines: readonly Discipline[] }
   exerciseLanguage: ExerciseLanguage
-  /** Only these exercises (one picked from a search), with their sport's discipline when it is missing. */
-  only?: readonly PresetSlug[]
   now?: Date
 }
 
@@ -270,99 +306,133 @@ export interface PresetData {
   disciplines: Discipline[]
   exercises: Exercise[]
   programs: Program[]
+  /** The id of each exercise asked for, and of each sport's discipline: the athlete's own, or the one added. */
+  exerciseIds: ReadonlyMap<PresetSlug, string>
+  disciplineIds: Readonly<Record<PresetSport, string>>
 }
 
 const DEMO_TWINS: ReadonlyMap<string, string> = new Map(Object.entries(PRESET_TWINS))
 
 const namesOf = (read: (m: Messages) => string) => new Set(LOCALES.map((l) => normalizeName(read(messagesFor(l)))))
 
-/**
- * What adding these sports brings. An exercise or discipline the athlete already has under any language's name (or from
- * the demo) is used as it is, by the preset's programs too, and nothing is added twice.
- */
-export function buildPreset({
-  sports,
-  withPrograms,
-  library,
-  exerciseLanguage,
-  only,
-  now = new Date(),
-}: PresetOptions): PresetData {
-  const chosen = PRESET_SPORTS.filter((s) => sports.includes(s))
-  const disciplines: Discipline[] = []
-  const disciplineOf = new Map<PresetSport, string>()
-  for (const sport of chosen) {
-    const id = `preset-${sport}`
-    const names = namesOf((m) => m.presets.disciplines[sport])
-    const mine = library.disciplines.find((d) => d.id === id || names.has(normalizeName(d.name)))
-    disciplineOf.set(sport, mine?.id ?? id)
-    if (!mine) disciplines.push({ id, name: currentMessages().presets.disciplines[sport], color: PRESET_COLORS[sport] })
-  }
-
-  const exercises: Exercise[] = []
-  const exerciseOf = new Map<PresetSlug, string>()
-  for (const e of PRESET_EXERCISES) {
-    if (!chosen.includes(e.sport) || (only && !only.includes(e.slug))) continue
-    const id = `preset-${e.slug}`
-    const names = namesOf((m) => m.presets.exercises[e.slug])
-    const mine = library.exercises.find(
-      (x) => x.id === id || DEMO_TWINS.get(x.id) === e.slug || names.has(normalizeName(x.name)),
-    )
-    exerciseOf.set(e.slug, mine?.id ?? id)
-    if (!mine) exercises.push(toExercise(e, id, disciplineOf.get(e.sport), exerciseLanguage))
-  }
-
-  const at = now.toISOString()
-  const programs = !withPrograms
-    ? []
-    : PRESET_PROGRAMS.filter((p) => chosen.includes(p.sport)).map((p): Program => {
-        const disciplineId = disciplineOf.get(p.sport)
-        const id = presetProgramId(p.id)
-        // Ids follow the position in the program, so building it again (from newer code) gives the same ids and a
-        // stored copy can be refreshed in place.
-        const weekId = `${id}-w0`
-        const days = p
-          .build(
-            (slug, sets, spec = {}) => ({
-              id: '',
-              exerciseId: exerciseOf.get(slug) ?? `preset-${slug}`,
-              sets,
-              ...spec,
-            }),
-            (name, blocks) => ({ id: '', name, ...(disciplineId ? { disciplineId } : {}), blocks }),
-          )
-          .map((day, j) => {
-            const dayId = `${weekId}-d${j}`
-            return { ...day, id: dayId, blocks: day.blocks.map((b, k) => ({ ...b, id: `${dayId}-b${k}` })) }
-          })
-        const week: Week = { id: weekId, days }
-        const { name, goal } = currentMessages().presets.programs[p.id]
-        return {
-          id,
-          name,
-          goal,
-          layout: 'sessions',
-          weeks: [week],
-          source: 'template',
-          templateId: p.id,
-          createdAt: at,
-          updatedAt: at,
-        }
-      })
-  return { disciplines, exercises, programs }
+/** The exercise of the library that is this preset: added from the presets or the demo, or of its name. */
+function ownExercise(slug: PresetSlug, library: readonly Exercise[]): Exercise | undefined {
+  const id = `preset-${slug}`
+  const names = namesOf((m) => m.presets.exercises[slug])
+  return library.find((x) => x.id === id || DEMO_TWINS.get(x.id) === slug || names.has(normalizeName(x.name)))
 }
 
-function toExercise(
-  e: PresetExercise,
-  id: string,
-  disciplineId: string | undefined,
-  language: ExerciseLanguage,
-): Exercise {
-  const { slug: _slug, sport: _sport, ...spec } = e
-  return {
-    id,
-    name: messagesFor(language).presets.exercises[e.slug],
-    ...(disciplineId ? { disciplineId } : {}),
-    ...spec,
+/**
+ * What adding these presets brings: nothing but what was picked, the exercises the programs use and the sports of all
+ * that. An exercise or discipline the athlete already has under any language's name (or from the demo) is used as it
+ * is, by the programs too, and nothing is added twice.
+ */
+export function buildPreset({
+  sports = [],
+  programs: picked = [],
+  only = [],
+  library,
+  exerciseLanguage,
+  now = new Date(),
+}: PresetOptions): PresetData {
+  const mine = {} as Record<PresetSport, Discipline | undefined>
+  const disciplineOf = {} as Record<PresetSport, string>
+  for (const sport of PRESET_SPORTS) {
+    const id = `preset-${sport}`
+    const names = namesOf((m) => m.presets.disciplines[sport])
+    mine[sport] =
+      library.disciplines.find((d) => d.id === id) ?? library.disciplines.find((d) => names.has(normalizeName(d.name)))
+    disciplineOf[sport] = mine[sport]?.id ?? id
   }
+  const usedSports = new Set<PresetSport>(sports)
+
+  // Each exercise as it is asked for, whatever asks for it: the library, a program or a pick.
+  const idOf = new Map<PresetSlug, string>()
+  const added = new Map<PresetSlug, Exercise>()
+  const use = (slug: PresetSlug): string => {
+    const known = idOf.get(slug)
+    if (known) return known
+    const own = ownExercise(slug, library.exercises)
+    const id = own?.id ?? `preset-${slug}`
+    idOf.set(slug, id)
+    const preset = own ? undefined : PRESET_EXERCISES.find((e) => e.slug === slug)
+    if (preset) {
+      usedSports.add(preset.sport)
+      added.set(slug, toExercise(preset, id, disciplineOf[preset.sport], exerciseLanguage))
+    }
+    return id
+  }
+  for (const e of PRESET_EXERCISES) if (sports.includes(e.sport)) use(e.slug)
+  for (const slug of only) use(slug)
+
+  const programs = PRESET_PROGRAMS.filter((p) => picked.includes(p.id)).map((p, position): Program => {
+    // A millisecond apart: the lists go by last change, so they keep this order.
+    const at = new Date(now.getTime() - position).toISOString()
+    const id = presetProgramId(p.id)
+    const built = presetWeeks(
+      p,
+      (slug, sets, spec = {}) => ({ id: '', exerciseId: use(slug), sets, ...spec }),
+      (name, sport, blocks) => {
+        usedSports.add(sport)
+        return { id: '', name, disciplineId: disciplineOf[sport], blocks }
+      },
+    )
+    // Ids follow the position in the program, so building it again (from newer code) gives the same ids and a
+    // stored copy can be refreshed in place.
+    const weeks = built.map((week, i): Week => {
+      const weekId = `${id}-w${i}`
+      return {
+        id: weekId,
+        ...(week.name === undefined ? {} : { name: week.name }),
+        days: week.days.map((day, j) => {
+          const dayId = `${weekId}-d${j}`
+          return { ...day, id: dayId, blocks: day.blocks.map((b, k) => ({ ...b, id: `${dayId}-b${k}` })) }
+        }),
+      }
+    })
+    const { name, goal } = currentMessages().presets.programs[p.id]
+    return {
+      id,
+      name,
+      goal,
+      ...('plan' in p ? {} : { layout: 'sessions' as const }),
+      weeks,
+      source: 'template',
+      templateId: p.id,
+      createdAt: at,
+      updatedAt: at,
+    }
+  })
+  return {
+    disciplines: PRESET_SPORTS.filter((s) => usedSports.has(s) && !mine[s]).map((s) => ({
+      id: disciplineOf[s],
+      name: currentMessages().presets.disciplines[s],
+      color: PRESET_COLORS[s],
+    })),
+    // In the order of the catalog, whatever asked for them.
+    exercises: PRESET_EXERCISES.flatMap((e) => added.get(e.slug) ?? []),
+    programs,
+    exerciseIds: idOf,
+    disciplineIds: disciplineOf,
+  }
+}
+
+/** What of the presets the library already has: whole sports, and programs (the demo's of the same name count). */
+export function presetsHad(library: { exercises: readonly Exercise[]; programs: readonly Pick<Program, 'id'>[] }): {
+  sports: Set<PresetSport>
+  programs: Set<PresetId>
+} {
+  const missing = new Set(PRESET_EXERCISES.filter((e) => !ownExercise(e.slug, library.exercises)).map((e) => e.sport))
+  const ids = new Set(library.programs.map((p) => p.id))
+  return {
+    sports: new Set(PRESET_SPORTS.filter((s) => !missing.has(s))),
+    programs: new Set(
+      PRESET_PROGRAMS.filter((p) => ids.has(presetProgramId(p.id)) || ids.has(`demo-program-${p.id}`)).map((p) => p.id),
+    ),
+  }
+}
+
+function toExercise(e: PresetExercise, id: string, disciplineId: string, language: ExerciseLanguage): Exercise {
+  const { slug: _slug, sport: _sport, ...spec } = e
+  return { id, name: messagesFor(language).presets.exercises[e.slug], disciplineId, ...spec }
 }

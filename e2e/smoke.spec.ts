@@ -23,16 +23,16 @@ async function accessible(page: Page, screen: string) {
   ).toEqual([])
 }
 
-test('demo sport → logged session → record and chart → backup round trip', async ({ page, isMobile }) => {
+test('presets → logged session → record and chart → backup round trip', async ({ page, isMobile }) => {
   await page.goto('./')
 
-  // First run: mode, units, and a demo sport to start from.
+  // First run: mode, units, and presets to start from.
   await expect(page.getByRole('heading', { name: 'Cadence' })).toBeVisible()
   await accessible(page, 'welcome')
   await page.getByRole('checkbox', { name: /^Gym/ }).check()
-  await page.getByRole('button', { name: 'Start with the demo' }).click()
+  await page.getByRole('button', { name: 'Add and start' }).click()
 
-  // The demo's first program is current: Today shows its next session, pre-filled.
+  // Today shows its next session, pre-filled.
   await expect(page.getByRole('heading', { name: 'New session' })).toBeVisible()
   await accessible(page, 'today')
   await page
@@ -143,7 +143,7 @@ test('demo sport → logged session → record and chart → backup round trip',
 test('another screen opens at its top, and going back finds the place left', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('checkbox', { name: /^Gym/ }).check()
-  await page.getByRole('button', { name: 'Start with the demo' }).click()
+  await page.getByRole('button', { name: 'Add and start' }).click()
   await expect(page.getByRole('heading', { name: 'New session' })).toBeVisible()
   const nav = page.getByRole('navigation', { name: 'Main' })
   await nav.getByRole('link', { name: 'Exercises' }).click()
@@ -164,7 +164,7 @@ test('a title longer than the screen in one word is cut, not the page widened', 
   await page.setViewportSize({ width: 360, height: 780 })
   await page.goto('./')
   await page.getByRole('checkbox', { name: /^Gym/ }).check()
-  await page.getByRole('button', { name: 'Start with the demo' }).click()
+  await page.getByRole('button', { name: 'Add and start' }).click()
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Programs', exact: true }).click()
   await page.getByRole('button', { name: /A set of sessions/ }).click()
   const name = 'Ganzkörperkrafttrainingsprogrammübersicht'
@@ -177,13 +177,13 @@ test('starting empty: create a discipline and an exercise from the picker, mid-s
   await page.goto('./')
   await page.getByRole('button', { name: 'Start empty' }).click()
   await expect(page.getByRole('heading', { name: 'Start your training log' })).toBeVisible()
-  // Opened from Today, the demo screen of Settings offers no way back into another tab.
-  await page.getByRole('link', { name: 'Load a demo sport' }).click()
-  await expect(page.getByRole('heading', { name: 'Demo', level: 1 })).toBeVisible()
+  // Opened from Today, the presets screen of Settings offers no way back into another tab.
+  await page.getByRole('link', { name: 'Add presets' }).click()
+  await expect(page.getByRole('heading', { name: 'Presets', level: 1 })).toBeVisible()
   await expect(page.locator('main').getByRole('link', { name: 'Settings' })).toHaveCount(0)
   // Opened from Settings, it goes back there.
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Settings' }).click()
-  await page.getByRole('link', { name: /^Demo/ }).click()
+  await page.getByRole('link', { name: /^Presets/ }).click()
   await page.locator('main').getByRole('link', { name: 'Settings' }).click()
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Today' }).click()
@@ -211,7 +211,7 @@ test('advanced mode shows per-set effort; AI stays out of the way until set up',
   await page.goto('./')
   await page.getByText('Advanced', { exact: true }).click()
   await page.getByRole('checkbox', { name: /^Gym/ }).check()
-  await page.getByRole('button', { name: 'Start with the demo' }).click()
+  await page.getByRole('button', { name: 'Add and start' }).click()
   await page.getByRole('button', { name: /^Gym/ }).click()
   await page.getByRole('button', { name: 'Add exercise' }).click()
   await page.getByRole('searchbox', { name: 'Search exercises' }).fill('bench')
@@ -232,7 +232,7 @@ test('advanced mode shows per-set effort; AI stays out of the way until set up',
 test('a set of sessions: written once, then Today runs the next one or any other', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('checkbox', { name: /^Gym/ }).check()
-  await page.getByRole('button', { name: 'Start with the demo' }).click()
+  await page.getByRole('button', { name: 'Add and start' }).click()
   await expect(page.getByRole('heading', { name: 'New session' })).toBeVisible()
   await page.goto('./#/programs')
   await page.getByRole('button', { name: /A set of sessions/ }).click()
@@ -299,7 +299,7 @@ test('the week todo ticks what is finished, by tabs or by going back', async ({ 
   }
   await page.goto('./')
   await page.getByRole('checkbox', { name: /^Gym/ }).check()
-  await page.getByRole('button', { name: 'Start with the demo' }).click()
+  await page.getByRole('button', { name: 'Add and start' }).click()
 
   // Full body A, finished, then Today through the tab.
   await page
@@ -435,7 +435,7 @@ test('a change the browser refuses to store is reported, and the app keeps worki
     }
   })
   await page.getByRole('checkbox', { name: /^Gym/ }).check()
-  await page.getByRole('button', { name: 'Start with the demo' }).click()
+  await page.getByRole('button', { name: 'Add and start' }).click()
   await expect(page.getByRole('heading', { name: 'New session' })).toBeVisible()
   await expect(page.getByText(/^Storage for this site is full/)).toBeVisible()
 })

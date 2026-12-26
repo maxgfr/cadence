@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { customize } from './customize.ts'
 import { answerWith, closeCoach, coachAnswer, connectMockModel, docked, isCoach, openCoach, said } from './mockModel.ts'
 
 // The model is mocked with page.route, which does not see a request a service worker takes. The app's worker takes over
@@ -8,7 +9,7 @@ test.use({ serviceWorkers: 'block' })
 async function setUp(page: Page) {
   await page.goto('./')
   await page.getByRole('checkbox', { name: /^Gym/ }).check()
-  await page.getByRole('button', { name: 'Start with the demo' }).click()
+  await page.getByRole('button', { name: 'Add and start' }).click()
   await expect(page.getByRole('heading', { name: 'New session' })).toBeVisible()
   await connectMockModel(page)
 }
@@ -98,19 +99,15 @@ test('asked from a program, the coach reads the week on show and answers over th
     asked = body
     return coachAnswer({ reply: 'Adjust it: Monday already has two squat patterns.' })
   })
-  await page.goto('./#/programs')
-  await page
-    .getByRole('link', { name: /^Beginner full body/ })
-    .first()
-    .click()
-  const editor = page.getByRole('heading', { name: 'Beginner full body', level: 1 })
+  const own = await customize(page, 'Beginner full body')
+  const editor = page.getByRole('heading', { name: own, level: 1 })
   await expect(editor).toBeVisible()
   const coach = await openCoach(page)
   await coach.getByRole('button', { name: 'Is this week balanced?' }).click()
   await expect(coach.getByLabel('Message the coach…')).toHaveValue('Is this week balanced?')
   await coach.getByRole('button', { name: 'Send' }).click()
   await expect(coach.getByText('Adjust it: Monday already has two squat patterns.')).toBeVisible()
-  expect(asked).toContain('editing their program \\"Beginner full body\\"')
+  expect(asked).toContain('editing their program \\"Beginner full body (copy)\\"')
   expect(asked).toContain('Back squat')
   await closeCoach(page)
   await expect(editor).toBeVisible()

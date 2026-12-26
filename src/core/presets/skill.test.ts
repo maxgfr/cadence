@@ -9,6 +9,7 @@ import { messagesFor } from '../i18n/index.ts'
 import { newId } from '../model/ids.ts'
 import { BACKUP_VERSION, Backup, DEFAULT_SETTINGS, MUSCLES } from '../model/schemas.ts'
 import { parseBackup } from '../storage/backup.ts'
+import { DISCIPLINES, LIB, program, TRACK } from '../testkit.test.ts'
 
 /** The cadence-coach skill: its preset reference and its backup script, run as an athlete's agent would. */
 
@@ -77,12 +78,21 @@ const SQUAT = newId()
 const BENCH = newId()
 
 /**
- * The demo's gym and swim data as an athlete's own: its exercises are not presets, the squat is named in French as
+ * The gym and swim data of the first demo as an athlete's own: its exercises are not presets, the squat is named in French as
  * the preset is, and the bench press has a name of its own.
  */
 function fixture(): Backup {
   const now = new Date('2026-10-16T08:00:00Z')
-  const demo = buildDemo({ sports: ['gym', 'swim'], withSessions: true, today: '2026-10-16', now })
+  const library = {
+    disciplines: DISCIPLINES.filter((d) => d.id !== TRACK),
+    exercises: LIB.filter((e) => e.disciplineId !== TRACK),
+  }
+  const examples = buildDemo({ sports: ['gym', 'swim'], today: '2026-10-16', library, exerciseLanguage: 'en', now })
+  const programs = (['beginner-full-body', 'five-three-one', 'swim-1500'] as const).map((id) => ({
+    ...program(id),
+    id: `demo-program-${id}`,
+  }))
+  const demo = { ...examples, ...library, programs }
   const ids = new Map([
     ['back-squat', SQUAT],
     ['bench-press', BENCH],

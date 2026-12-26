@@ -3,7 +3,7 @@ import { expect, type Page, test } from '@playwright/test'
 async function startWithGym(page: Page) {
   await page.goto('./')
   await page.getByRole('checkbox', { name: /^Gym/ }).check()
-  await page.getByRole('button', { name: 'Start with the demo' }).click()
+  await page.getByRole('button', { name: 'Add and start' }).click()
   await expect(page.getByRole('heading', { name: 'New session' })).toBeVisible()
 }
 

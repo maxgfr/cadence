@@ -1,11 +1,11 @@
 import { cloneWeek } from '../model/program.ts'
 import type { Discipline, Exercise, ExerciseLanguage, Program, Session } from '../model/schemas.ts'
-import type { PresetSport } from './catalog.ts'
 import { buildPreset, PRESET_PROGRAMS, presetProgramId } from './presets.ts'
 
 /**
  * A preset program as added from the presets: it follows the code (rebuilt on load) and is read-only; the athlete
- * customizes a copy of it instead. The demo's programs (`demo-*`) are template programs too, but not presets.
+ * customizes a copy of it instead. The programs the demo
+ * once brought (`demo-*`) are template programs too, but not presets.
  */
 export const isPresetProgram = (p: Pick<Program, 'id' | 'source'>): boolean =>
   p.source === 'template' && p.id.startsWith(presetProgramId(''))
@@ -116,25 +116,11 @@ export function refreshPresets(
   exerciseLanguage: ExerciseLanguage,
 ): PresetLibraryRefresh {
   const ids = new Set(stored.programs.filter(isPresetProgram).map((p) => p.id))
-  const sports = [
-    ...new Set(PRESET_PROGRAMS.filter((p) => ids.has(presetProgramId(p.id))).map((p): PresetSport => p.sport)),
-  ]
-  if (sports.length === 0) return { programs: [], sessions: [], exercises: [], disciplines: [] }
-  const preset = buildPreset({ sports, withPrograms: true, library: stored, exerciseLanguage })
-  const fresh = preset.programs.filter((p) => ids.has(p.id))
-  const { programs, sessions } = refreshPresetPrograms(stored, fresh)
-
-  // Only what the preset programs use: the rest of a sport's library is the athlete's to add or leave.
-  const used = new Set(
-    fresh.flatMap((p) => p.weeks.flatMap((w) => w.days.flatMap((d) => d.blocks.map((b) => b.exerciseId)))),
-  )
-  const exercises = preset.exercises.filter((e) => used.has(e.id))
-  const usedDisciplines = new Set([
-    ...fresh.flatMap((p) => p.weeks.flatMap((w) => w.days.flatMap((d) => (d.disciplineId ? [d.disciplineId] : [])))),
-    ...exercises.flatMap((e) => (e.disciplineId ? [e.disciplineId] : [])),
-  ])
-  const disciplines = preset.disciplines.filter((d) => usedDisciplines.has(d.id))
-  return { programs, sessions, exercises, disciplines }
+  const picked = PRESET_PROGRAMS.filter((p) => ids.has(presetProgramId(p.id))).map((p) => p.id)
+  if (picked.length === 0) return { programs: [], sessions: [], exercises: [], disciplines: [] }
+  const fresh = buildPreset({ programs: picked, library: stored, exerciseLanguage })
+  const { programs, sessions } = refreshPresetPrograms(stored, fresh.programs)
+  return { programs, sessions, exercises: fresh.exercises, disciplines: fresh.disciplines }
 }
 
 /**

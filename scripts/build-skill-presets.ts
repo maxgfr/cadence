@@ -5,15 +5,16 @@
 import { writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { displayLocale, LOCALES, type Locale, messagesFor, setDisplayLocale } from '../src/core/i18n/index.ts'
-import { BACKUP_VERSION, type Block, type Day, MUSCLES, type Muscle } from '../src/core/model/schemas.ts'
+import { BACKUP_VERSION, type Block, MUSCLES, type Muscle } from '../src/core/model/schemas.ts'
 import {
   ASSISTED_PRESETS,
   PRESET_COLORS,
   PRESET_EXERCISES,
   PRESET_SPORTS,
   type PresetSlug,
+  type PresetSport,
 } from '../src/core/presets/catalog.ts'
-import { PRESET_PROGRAMS } from '../src/core/presets/presets.ts'
+import { PRESET_PROGRAMS, type PresetProgram, presetWeeks } from '../src/core/presets/presets.ts'
 
 const OUT = new URL('../skills/cadence-coach/references/presets.json', import.meta.url)
 
@@ -24,18 +25,28 @@ const names = (read: (l: Locale) => string): Names => ({ en: read('en'), fr: rea
 /** A preset block as the skill reads it: the exercise's slug, and its notes in every language. */
 type SkillBlock = Omit<Block, 'id' | 'exerciseId' | 'notes'> & { slug: string; notes?: Names }
 
-/** The days of a preset program, built once per language (day names and notes follow the displayed language). */
-function programDays(build: (typeof PRESET_PROGRAMS)[number]['build']) {
+type SkillDay = { names: Names; sport?: PresetSport; blocks: SkillBlock[] }
+
+/**
+ * The weeks of a preset program, built once per language (names and notes follow the displayed language). A day has a
+ * `sport` when it is not the program's.
+ */
+function programWeeks(p: PresetProgram): { names?: Names; days: SkillDay[] }[] {
   const before = displayLocale()
-  const byLocale = new Map<Locale, Day[]>()
+  const byLocale = new Map<Locale, ReturnType<typeof presetWeeks>>()
+  const sports = new Map<string, PresetSport>()
   try {
     for (const l of LOCALES) {
       setDisplayLocale(l)
       byLocale.set(
         l,
-        build(
+        presetWeeks(
+          p,
           (slug, sets, spec = {}) => ({ id: '', exerciseId: slug, sets, ...spec }),
-          (name, blocks) => ({ id: '', name, blocks }),
+          (name, sport, blocks) => {
+            sports.set(name, sport)
+            return { id: '', name, blocks }
+          },
         ),
       )
     }
@@ -43,14 +54,22 @@ function programDays(build: (typeof PRESET_PROGRAMS)[number]['build']) {
     setDisplayLocale(before)
   }
   const read = (l: Locale) => byLocale.get(l) ?? []
-  return read('en').map((day, d) => ({
-    names: names((l) => read(l)[d]?.name ?? day.name),
-    blocks: day.blocks.map((block, i): SkillBlock => {
-      const { id: _id, exerciseId, notes, ...spec } = block
+  return read('en').map((week, w) => ({
+    ...(week.name === undefined ? {} : { names: names((l) => read(l)[w]?.name ?? '') }),
+    days: week.days.map((day, d) => {
+      const sport = sports.get(day.name)
+      const of = (l: Locale) => read(l)[w]?.days[d]
       return {
-        slug: exerciseId,
-        ...spec,
-        ...(notes === undefined ? {} : { notes: names((l) => read(l)[d]?.blocks[i]?.notes ?? notes) }),
+        names: names((l) => of(l)?.name ?? day.name),
+        ...(sport === undefined || sport === p.sport ? {} : { sport }),
+        blocks: day.blocks.map((block, i): SkillBlock => {
+          const { id: _id, exerciseId, notes, ...spec } = block
+          return {
+            slug: exerciseId,
+            ...spec,
+            ...(notes === undefined ? {} : { notes: names((l) => of(l)?.blocks[i]?.notes ?? notes) }),
+          }
+        }),
       }
     }),
   }))
@@ -94,13 +113,14 @@ export function buildSkillPresets() {
         ...(Object.keys(words).length === 0 ? {} : { words }),
       }
     }),
+    // A set of sessions has its `days`; a program that progresses to an end, its `weeks`.
     programs: PRESET_PROGRAMS.map((p) => ({
       id: `preset-program-${p.id}`,
       templateId: p.id,
       sport: p.sport,
       names: names((l) => messagesFor(l).presets.programs[p.id].name),
       goals: names((l) => messagesFor(l).presets.programs[p.id].goal),
-      days: programDays(p.build),
+      ...('plan' in p ? { weeks: programWeeks(p) } : { days: programWeeks(p)[0]?.days ?? [] }),
     })),
   }
 }

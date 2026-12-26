@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, type Page, test } from '@playwright/test'
+import { customize } from './customize.ts'
 
 /**
  * Two devices (two browser contexts: separate storage) synced through the app's own screens. The test runner carries
@@ -63,10 +64,10 @@ function relay(a: Page, b: Page) {
   return Promise.all([wire(a, b), wire(b, a)])
 }
 
-async function startWithDemo(page: Page, sport: RegExp) {
+async function startWithPresets(page: Page, sport: RegExp) {
   await page.goto('./')
   await page.getByRole('checkbox', { name: sport }).check()
-  await page.getByRole('button', { name: 'Start with the demo' }).click()
+  await page.getByRole('button', { name: 'Add and start' }).click()
   await expect(page.getByRole('heading', { name: 'New session' })).toBeVisible()
 }
 
@@ -81,7 +82,7 @@ test('two devices end with the same data, the AI settings included, never into a
   await relay(pc, phone)
 
   // The PC: Gym, and AI set up with a key. The phone: Swimming, no AI.
-  await startWithDemo(pc, /^Gym/)
+  await startWithPresets(pc, /^Gym/)
   await pc.goto('./#/settings/ai')
   await pc.getByLabel('Provider').selectOption({ label: 'Custom endpoint (OpenAI-compatible)' })
   await pc.getByLabel('Endpoint address').fill('http://127.0.0.1:9/v1')
@@ -89,7 +90,7 @@ test('two devices end with the same data, the AI settings included, never into a
   await pc.getByLabel('API key (optional)').fill('sk-sync-secret')
   await pc.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(pc.getByText('Saved.')).toBeVisible()
-  await startWithDemo(phone, /^Swimming/)
+  await startWithPresets(phone, /^Swimming/)
 
   // The PC shows a code; the phone opens its link (as the camera would).
   await pc.goto('./#/settings')
@@ -131,9 +132,10 @@ test('two devices end with the same data, the AI settings included, never into a
   await phoneContext.close()
 })
 
-/** The PC (Gym demo, AI set up) shows a code; its link, as the phone's camera would read it. */
-async function showCode(pc: Page) {
-  await startWithDemo(pc, /^Gym/)
+/** The PC (Gym presets, AI set up) shows a code; its link, as the phone's camera would read it. */
+async function showCode(pc: Page, own?: string) {
+  await startWithPresets(pc, /^Gym/)
+  if (own) await customize(pc, own)
   await pc.goto('./#/settings/ai')
   await pc.getByLabel('Provider').selectOption({ label: 'Custom endpoint (OpenAI-compatible)' })
   await pc.getByLabel('Endpoint address').fill('http://127.0.0.1:9/v1')
@@ -177,7 +179,7 @@ test('a link someone else sent hands nothing over by itself', async ({ page: vic
   const sender = await other.newPage()
   await other.grantPermissions(['clipboard-read', 'clipboard-write'])
   await relay(sender, victim)
-  await startWithDemo(victim, /^Gym/)
+  await startWithPresets(victim, /^Gym/)
   const link = await showCode(sender)
 
   await victim.goto(`./#/sync?${link.split('?')[1]}`)
@@ -200,8 +202,9 @@ test('a session logged on the phone and a day deleted on the computer both hold 
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await relay(pc, phone)
 
-  // The phone starts as a copy of the computer.
-  const first = await showCode(pc)
+  // The phone starts as a copy of the computer, a program of their own included.
+  const first = await showCode(pc, 'Beginner full body')
+  const own = 'Beginner full body (copy)'
   await phone.goto(`./#/sync?${first.split('?')[1]}`)
   for (const device of [pc, phone]) {
     await expect(device.getByText('Up to date')).toBeVisible()
@@ -210,7 +213,7 @@ test('a session logged on the phone and a day deleted on the computer both hold 
 
   // At the gym: the second day of the plan, on the phone.
   await phone
-    .getByRole('region', { name: 'Beginner full body' })
+    .getByRole('region', { name: own })
     .getByRole('button', { name: /^Full body B/ })
     .first()
     .click()
@@ -222,10 +225,7 @@ test('a session logged on the phone and a day deleted on the computer both hold 
 
   // Later, at the desk: the first day goes, which moves the second one up.
   await pc.goto('./#/programs')
-  await pc
-    .getByRole('link', { name: /^Beginner full body/ })
-    .first()
-    .click()
+  await pc.getByRole('link', { name: own }).first().click()
   await pc
     .getByRole('button', { name: /^Delete Full body A/ })
     .first()

@@ -1,6 +1,6 @@
 import { namespace } from '../define.ts'
 
-/** First run: how much detail, which units, a demo or nothing. */
+/** First run: how much detail, which units, presets, example data or nothing. */
 export const welcome = namespace(
   {
     lead: 'Plan and log your training, whatever the sport, and see what it does. Everything stays on this device.',
@@ -13,8 +13,9 @@ export const welcome = namespace(
     metres: 'metres',
     yards: 'yards',
     note: 'Both can be changed any time in Settings. Switching mode never loses data.',
-    startDemo: 'Start with the demo',
+    start: 'Add and start',
     startEmpty: 'Start empty',
+    tryDemo: 'Look around with example data',
     syncInstead: 'Already use Cadence on another device? Sync from it',
   },
   {
@@ -29,8 +30,9 @@ export const welcome = namespace(
     metres: 'mètres',
     yards: 'yards',
     note: 'Les deux se changent à tout moment dans les Réglages. Changer de mode ne perd jamais de données.',
-    startDemo: 'Commencer avec la démo',
+    start: 'Ajouter et commencer',
     startEmpty: 'Commencer à vide',
+    tryDemo: 'Découvrir avec des données d’exemple',
     syncInstead: 'Vous utilisez déjà Cadence sur un autre appareil ? Synchronisez-le',
   },
   {
@@ -45,8 +47,9 @@ export const welcome = namespace(
     metres: 'Meter',
     yards: 'Yards',
     note: 'Beides lässt sich jederzeit in den Einstellungen ändern. Ein Moduswechsel löscht nie Daten.',
-    startDemo: 'Mit der Demo starten',
+    start: 'Hinzufügen und starten',
     startEmpty: 'Leer starten',
+    tryDemo: 'Mit Beispieldaten umsehen',
     syncInstead: 'Nutzt du Cadence schon auf einem anderen Gerät? Synchronisiere von dort',
   },
 )

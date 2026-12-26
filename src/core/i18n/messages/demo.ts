@@ -61,64 +61,6 @@ export const demo = namespace(
       'hurdle-hop': 'Hurdle hops',
       'depth-jump': 'Depth jump',
     },
-    templates: {
-      'beginner-full-body': {
-        name: 'Beginner full body',
-        summary: '3 days a week, 4 weeks. Squat, hinge, press and pull every session, effort rising week to week.',
-        goal: 'Learn the main lifts and build general strength.',
-      },
-      'five-three-one': {
-        name: '5/3/1-style strength',
-        summary: '4 days a week, one 4-week wave on a 90% training max, with 5×10 supplemental work.',
-        goal: 'Raise the one-rep max on squat, bench, deadlift and press.',
-      },
-      'sprinter-100': {
-        name: '100 m sprinter block',
-        summary:
-          '4 days a week, 4 weeks: acceleration, max velocity, speed endurance and gym, ending with a 100 m test.',
-        goal: 'Run a faster 100 m.',
-      },
-      'swim-1500': {
-        name: '1500 m swim build',
-        summary: '3 pool days a week, 4 weeks of rising aerobic and threshold volume, ending with a 1500 m time trial.',
-        goal: 'Swim 1500 m continuously, then faster.',
-      },
-    },
-    weeks: {
-      week: (n: number) => `Week ${n}`,
-      test: (n: number) => `Week ${n} · Test`,
-      fives: 'Week 1 · 5s',
-      threes: 'Week 2 · 3s',
-      fiveThreeOne: 'Week 3 · 5/3/1',
-      deload: 'Week 4 · Deload',
-    },
-    days: {
-      fullBodyA: 'Full body A',
-      fullBodyB: 'Full body B',
-      press: 'Press',
-      deadlift: 'Deadlift',
-      bench: 'Bench',
-      squat: 'Squat',
-      acceleration: 'Acceleration',
-      strength: 'Strength',
-      maxVelocity: 'Max velocity',
-      timeTrial: 'Time trial',
-      speedEndurance: 'Speed endurance',
-      aerobicBase: 'Aerobic base',
-      threshold: 'Threshold',
-      timeTrial1500: '1500 m time trial',
-      longSwim: 'Long swim',
-    },
-    notes: {
-      amrap: 'Last set: as many reps as possible',
-      buildUps: 'Build-ups',
-      timed100: 'Timed 100 m from blocks',
-      warmUpEasy: 'Warm-up, easy',
-      warmUp: 'Warm-up',
-      coolDown: 'Cool-down',
-      timedEven: 'Timed, even splits',
-      continuous: 'Continuous, steady',
-    },
   },
   {
     disciplines: {
@@ -179,67 +121,6 @@ export const demo = namespace(
       'hurdle-hop': 'Sauts de haies',
       'depth-jump': 'Saut en contrebas',
     },
-    templates: {
-      'beginner-full-body': {
-        name: 'Full body débutant',
-        summary:
-          '3 jours par semaine, 4 semaines. Squat, charnière de hanche, poussée et tirage à chaque séance, avec un effort qui monte de semaine en semaine.',
-        goal: 'Apprendre les mouvements de base et développer une force générale.',
-      },
-      'five-three-one': {
-        name: 'Force façon 5/3/1',
-        summary:
-          '4 jours par semaine, un cycle de 4 semaines sur un max d’entraînement à 90 %, avec un travail complémentaire en 5×10.',
-        goal: 'Augmenter son 1RM au squat, au développé couché, au soulevé de terre et au développé militaire.',
-      },
-      'sprinter-100': {
-        name: 'Bloc sprint 100 m',
-        summary:
-          '4 jours par semaine, 4 semaines : accélération, vitesse max, endurance de vitesse et muscu, avec un test sur 100 m pour finir.',
-        goal: 'Courir le 100 m plus vite.',
-      },
-      'swim-1500': {
-        name: 'Objectif 1500 m nage',
-        summary:
-          '3 séances de piscine par semaine, 4 semaines de volume aérobie et au seuil en hausse, avec un 1500 m chronométré pour finir.',
-        goal: 'Nager 1500 m sans s’arrêter, puis plus vite.',
-      },
-    },
-    weeks: {
-      week: (n: number) => `Semaine ${n}`,
-      test: (n: number) => `Semaine ${n} · Test`,
-      fives: 'Semaine 1 · 5 rép.',
-      threes: 'Semaine 2 · 3 rép.',
-      fiveThreeOne: 'Semaine 3 · 5/3/1',
-      deload: 'Semaine 4 · Décharge',
-    },
-    days: {
-      fullBodyA: 'Full body A',
-      fullBodyB: 'Full body B',
-      press: 'Développé militaire',
-      deadlift: 'Soulevé de terre',
-      bench: 'Développé couché',
-      squat: 'Squat',
-      acceleration: 'Accélération',
-      strength: 'Force',
-      maxVelocity: 'Vitesse max',
-      timeTrial: 'Test chronométré',
-      speedEndurance: 'Endurance de vitesse',
-      aerobicBase: 'Foncier aérobie',
-      threshold: 'Seuil',
-      timeTrial1500: '1500 m chronométré',
-      longSwim: 'Nage longue',
-    },
-    notes: {
-      amrap: 'Dernière série : le maximum de répétitions',
-      buildUps: 'Accélérations progressives',
-      timed100: '100 m chronométré, départ en blocs',
-      warmUpEasy: 'Échauffement, facile',
-      warmUp: 'Échauffement',
-      coolDown: 'Retour au calme',
-      timedEven: 'Chronométré, allure régulière',
-      continuous: 'En continu, allure régulière',
-    },
   },
   {
     disciplines: {
@@ -299,66 +180,6 @@ export const demo = namespace(
       'broad-jump': 'Standweitsprung',
       'hurdle-hop': 'Hürdensprünge',
       'depth-jump': 'Tiefsprung',
-    },
-    templates: {
-      'beginner-full-body': {
-        name: 'Ganzkörper für Einsteiger',
-        summary:
-          '3 Tage pro Woche, 4 Wochen. Kniebeuge, Hüftstreckung, Drücken und Ziehen in jeder Einheit, die Belastung steigt von Woche zu Woche.',
-        goal: 'Die Grundübungen lernen und allgemeine Kraft aufbauen.',
-      },
-      'five-three-one': {
-        name: 'Kraft nach 5/3/1',
-        summary: '4 Tage pro Woche, eine 4-wöchige Welle auf 90 % Trainingsmaximum, dazu 5×10 als Zusatzarbeit.',
-        goal: 'Das Maximum in Kniebeuge, Bankdrücken, Kreuzheben und Schulterdrücken steigern.',
-      },
-      'sprinter-100': {
-        name: '100-m-Sprintblock',
-        summary:
-          '4 Tage pro Woche, 4 Wochen: Beschleunigung, Maximalgeschwindigkeit, Schnelligkeitsausdauer und Krafttraining, zum Abschluss ein 100-m-Test.',
-        goal: 'Die 100 m schneller laufen.',
-      },
-      'swim-1500': {
-        name: '1500-m-Schwimmaufbau',
-        summary:
-          '3 Schwimmtage pro Woche, 4 Wochen mit steigendem Grundlagen- und Schwellenumfang, zum Abschluss 1500 m auf Zeit.',
-        goal: '1500 m am Stück schwimmen, dann schneller.',
-      },
-    },
-    weeks: {
-      week: (n: number) => `Woche ${n}`,
-      test: (n: number) => `Woche ${n} · Test`,
-      fives: 'Woche 1 · 5er',
-      threes: 'Woche 2 · 3er',
-      fiveThreeOne: 'Woche 3 · 5/3/1',
-      deload: 'Woche 4 · Entlastung',
-    },
-    days: {
-      fullBodyA: 'Ganzkörper A',
-      fullBodyB: 'Ganzkörper B',
-      press: 'Schulterdrücken',
-      deadlift: 'Kreuzheben',
-      bench: 'Bankdrücken',
-      squat: 'Kniebeuge',
-      acceleration: 'Beschleunigung',
-      strength: 'Kraft',
-      maxVelocity: 'Maximalgeschwindigkeit',
-      timeTrial: 'Zeitlauf',
-      speedEndurance: 'Schnelligkeitsausdauer',
-      aerobicBase: 'Grundlagenausdauer',
-      threshold: 'Schwelle',
-      timeTrial1500: '1500 m auf Zeit',
-      longSwim: 'Langes Schwimmen',
-    },
-    notes: {
-      amrap: 'Letzter Satz: so viele Wdh. wie möglich',
-      buildUps: 'Steigerungsläufe',
-      timed100: '100 m auf Zeit aus dem Block',
-      warmUpEasy: 'Einschwimmen, locker',
-      warmUp: 'Einschwimmen',
-      coolDown: 'Ausschwimmen',
-      timedEven: 'Auf Zeit, gleichmäßiges Tempo',
-      continuous: 'Am Stück, gleichmäßig',
     },
   },
 )

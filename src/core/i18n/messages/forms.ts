@@ -1,6 +1,6 @@
-import { namespace, plural, pluralFr } from '../define.ts'
+import { namespace } from '../define.ts'
 
-/** The shared forms and pickers: exercise, discipline, exercise search, sports, demo sports. */
+/** The shared forms and pickers: exercise, discipline, exercise search, sports. */
 export const forms = namespace(
   {
     undo: 'Undo',
@@ -66,7 +66,7 @@ export const forms = namespace(
       search: 'Search exercises',
       createNamed: (name: string) => `Create “${name}”`,
       create: 'Create an exercise',
-      libraryEmpty: 'Your library is empty: create your first exercise, or load the demo from Settings.',
+      libraryEmpty: 'Your library is empty: create your first exercise, or add presets from Settings.',
       noMatch: (query: string) => `No exercise matches “${query}”.`,
       related: 'Related',
       fromPresets: (count: number) => `From the presets (${count})`,
@@ -77,18 +77,6 @@ export const forms = namespace(
       other: 'Other sports (optional)',
       sports: 'Sports',
       placeholder: 'Climbing, cycling…',
-    },
-    demo: {
-      legend: 'Start with a sport: all its exercises and programs (optional)',
-      sport: {
-        gym: 'Free weights, machines, cables and bodyweight',
-        swim: 'Strokes and drills',
-        track: 'Sprints, runs, drills and plyometrics',
-      },
-      summary: (text: string, exercises: number, programs: number, names: string) =>
-        `${text}: ${exercises} exercises. ${plural(programs, 'Program', 'Programs')}: ${names}.`,
-      withSessions:
-        'Also add 10 weeks of example sessions and a goal, to see records and charts at work. They are not yours: remove them from Settings › Demo.',
     },
   },
   {
@@ -156,7 +144,7 @@ export const forms = namespace(
       createNamed: (name: string) => `Créer « ${name} »`,
       create: 'Créer un exercice',
       libraryEmpty:
-        'Votre bibliothèque est vide : créez votre premier exercice, ou chargez la démo depuis les Réglages.',
+        'Votre bibliothèque est vide : créez votre premier exercice, ou ajoutez des presets depuis les Réglages.',
       noMatch: (query: string) => `Aucun exercice ne correspond à « ${query} ».`,
       related: 'Apparentés',
       fromPresets: (count: number) => `Dans les presets (${count})`,
@@ -167,18 +155,6 @@ export const forms = namespace(
       other: 'Autres sports (facultatif)',
       sports: 'Sports',
       placeholder: 'Escalade, vélo…',
-    },
-    demo: {
-      legend: 'Partir d’un sport : tous ses exercices et programmes (facultatif)',
-      sport: {
-        gym: 'Poids libres, machines, poulies et poids du corps',
-        swim: 'Nages et éducatifs',
-        track: 'Sprints, courses, gammes et pliométrie',
-      },
-      summary: (text: string, exercises: number, programs: number, names: string) =>
-        `${text} : ${pluralFr(exercises, `${exercises} exercice`, `${exercises} exercices`)}. ${pluralFr(programs, 'Programme', 'Programmes')} : ${names}.`,
-      withSessions:
-        'Ajouter aussi 10 semaines de séances d’exemple et un objectif, pour voir records et graphiques en action. Elles ne sont pas à vous : retirez-les dans Réglages › Démo.',
     },
   },
   {
@@ -245,7 +221,8 @@ export const forms = namespace(
       search: 'Übung suchen',
       createNamed: (name: string) => `„${name}“ erstellen`,
       create: 'Übung erstellen',
-      libraryEmpty: 'Deine Bibliothek ist leer: Erstelle deine erste Übung oder lade die Demo in den Einstellungen.',
+      libraryEmpty:
+        'Deine Bibliothek ist leer: Erstelle deine erste Übung oder füge in den Einstellungen Vorlagen hinzu.',
       noMatch: (query: string) => `Keine Übung passt zu „${query}“.`,
       related: 'Ähnliche Übungen',
       fromPresets: (count: number) => `Aus den Presets (${count})`,
@@ -256,18 +233,6 @@ export const forms = namespace(
       other: 'Weitere Sportarten (optional)',
       sports: 'Sportarten',
       placeholder: 'Klettern, Radfahren…',
-    },
-    demo: {
-      legend: 'Mit einer Sportart starten: alle Übungen und Programme (optional)',
-      sport: {
-        gym: 'Freie Gewichte, Maschinen, Kabelzüge und Körpergewicht',
-        swim: 'Lagen und Technikübungen',
-        track: 'Sprints, Läufe, Lauf-ABC und Plyometrie',
-      },
-      summary: (text: string, exercises: number, programs: number, names: string) =>
-        `${text}: ${plural(exercises, `${exercises} Übung`, `${exercises} Übungen`)}. ${plural(programs, 'Programm', 'Programme')}: ${names}.`,
-      withSessions:
-        'Außerdem 10 Wochen Beispiel-Einheiten und ein Ziel hinzufügen, um Rekorde und Diagramme in Aktion zu sehen. Sie gehören nicht dir: Entferne sie unter Einstellungen › Demo.',
     },
   },
 )

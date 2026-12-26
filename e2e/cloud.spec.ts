@@ -30,7 +30,7 @@ function github() {
 async function start(page: Page, sport?: RegExp) {
   await page.goto('./')
   if (sport) await page.getByRole('checkbox', { name: sport }).check()
-  await page.getByRole('button', { name: sport ? 'Start with the demo' : /^Start/ }).click()
+  await page.getByRole('button', { name: sport ? 'Add and start' : /^Start/ }).click()
   await expect(page.getByRole('navigation').first()).toBeVisible()
 }
 

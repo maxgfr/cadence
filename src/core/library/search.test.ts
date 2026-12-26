@@ -5,8 +5,6 @@ import { buildPreset } from '../presets/presets.ts'
 import { fold, presetSlugOf, searchExercises } from './search.ts'
 
 const library: Exercise[] = buildPreset({
-  sports: ['gym', 'swim'],
-  withPrograms: false,
   library: { exercises: [], disciplines: [] },
   exerciseLanguage: 'en',
   only: [
@@ -72,8 +70,6 @@ describe('exercise search', () => {
     expect(slugs('fermer cuisses')).toEqual(thighs)
     expect(slugs('neck press')).toEqual(['neck-press-machine', 'behind-the-neck-press'])
     const mine = buildPreset({
-      sports: ['gym'],
-      withPrograms: false,
       library: { exercises: [], disciplines: [] },
       exerciseLanguage: 'en',
       only: ['hip-adduction-machine'],

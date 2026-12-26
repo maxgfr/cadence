@@ -32,7 +32,7 @@ test('asked for goals, the coach proposes them from the training, ticked one by 
   })
   await page.goto('./')
   await page.getByRole('checkbox', { name: /^Gym/ }).check()
-  await page.getByRole('button', { name: 'Start with the demo' }).click()
+  await page.getByRole('button', { name: 'Add and start' }).click()
   await expect(page.getByRole('heading', { name: 'New session' })).toBeVisible()
   await connectMockModel(page)
 
