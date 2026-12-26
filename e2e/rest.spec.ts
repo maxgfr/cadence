@@ -19,6 +19,7 @@ test('the rest is set per sport and per exercise, no longer in Settings', async 
   // An exercise added mid-session, with no plan, rests as its sport.
   await page.goto('./')
   await page
+    .getByRole('region', { name: 'Beginner full body' })
     .getByRole('button', { name: /^Full body A/ })
     .first()
     .click()

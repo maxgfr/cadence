@@ -79,9 +79,9 @@ export const forms = namespace(
       placeholder: 'Climbing, cycling…',
     },
     demo: {
-      legend: 'Start from a demo sport (optional)',
+      legend: 'Start with a sport: all its exercises and programs (optional)',
       sport: {
-        gym: 'Main lifts and accessories',
+        gym: 'Free weights, machines, cables and bodyweight',
         swim: 'Strokes and drills',
         track: 'Sprints, runs, drills and plyometrics',
       },
@@ -169,9 +169,9 @@ export const forms = namespace(
       placeholder: 'Escalade, vélo…',
     },
     demo: {
-      legend: 'Partir d’un sport de démo (facultatif)',
+      legend: 'Partir d’un sport : tous ses exercices et programmes (facultatif)',
       sport: {
-        gym: 'Mouvements de base et accessoires',
+        gym: 'Poids libres, machines, poulies et poids du corps',
         swim: 'Nages et éducatifs',
         track: 'Sprints, courses, gammes et pliométrie',
       },
@@ -258,9 +258,9 @@ export const forms = namespace(
       placeholder: 'Klettern, Radfahren…',
     },
     demo: {
-      legend: 'Mit einer Demo-Sportart starten (optional)',
+      legend: 'Mit einer Sportart starten: alle Übungen und Programme (optional)',
       sport: {
-        gym: 'Grund- und Zusatzübungen',
+        gym: 'Freie Gewichte, Maschinen, Kabelzüge und Körpergewicht',
         swim: 'Lagen und Technikübungen',
         track: 'Sprints, Läufe, Lauf-ABC und Plyometrie',
       },

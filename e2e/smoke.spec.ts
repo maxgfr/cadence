@@ -36,6 +36,7 @@ test('demo sport → logged session → record and chart → backup round trip',
   await expect(page.getByRole('heading', { name: 'New session' })).toBeVisible()
   await accessible(page, 'today')
   await page
+    .getByRole('region', { name: 'Beginner full body' })
     .getByRole('button', { name: /^Full body A/ })
     .first()
     .click()
@@ -109,7 +110,7 @@ test('demo sport → logged session → record and chart → backup round trip',
   await page.getByLabel('Backup file').setInputFiles(file)
   await accessible(page, 'import backup')
   await page.getByRole('dialog').getByRole('button', { name: 'Import', exact: true }).click()
-  await expect(page.getByText(/^Backup imported: 1 session, .*3 programs/)).toBeVisible()
+  await expect(page.getByText(/^Backup imported: 1 session, .*6 programs/)).toBeVisible()
   // History is a view of Progress; old links still lead there.
   await page.goto('./#/history')
   await expect(page.getByRole('radio', { name: 'History' })).toBeChecked()
@@ -214,8 +215,8 @@ test('advanced mode shows per-set effort; AI stays out of the way until set up',
   await page.getByRole('button', { name: /^Gym/ }).click()
   await page.getByRole('button', { name: 'Add exercise' }).click()
   await page.getByRole('searchbox', { name: 'Search exercises' }).fill('bench')
-  await page.getByRole('button', { name: 'Bench press' }).click()
-  await expect(page.getByLabel('Bench press, set 1, RPE')).toBeVisible()
+  await page.getByRole('button', { name: 'Barbell bench press', exact: true }).click()
+  await expect(page.getByLabel('Barbell bench press, set 1, RPE')).toBeVisible()
   await page.goto('./#/programs')
   await expect(page.getByRole('link', { name: /Design with AI \(optional\)/ })).toBeVisible()
   // The demo is managed from Settings only.
@@ -245,7 +246,7 @@ test('a set of sessions: written once, then Today runs the next one or any other
   await page.getByRole('textbox', { name: 'Session 2', exact: true }).fill('Bodyweight')
   await page.getByRole('button', { name: 'Add exercise' }).last().click()
   await page.getByRole('searchbox', { name: 'Search exercises' }).fill('push')
-  await page.getByRole('button', { name: 'Push-up' }).click()
+  await page.getByRole('button', { name: 'Push-up', exact: true }).click()
   await page.getByRole('button', { name: 'Done' }).click()
   await expect(page.getByRole('radio', { name: 'Week by week' })).not.toBeChecked()
   await accessible(page, 'set of sessions')
@@ -302,6 +303,7 @@ test('the week todo ticks what is finished, by tabs or by going back', async ({ 
 
   // Full body A, finished, then Today through the tab.
   await page
+    .getByRole('region', { name: 'Beginner full body' })
     .getByRole('button', { name: /^Full body A/ })
     .first()
     .click()

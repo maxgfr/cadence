@@ -69,10 +69,11 @@ for (const locale of ['fr', 'de'] as const satisfies readonly Locale[]) {
       // Logging: decimals with a comma, and exercise names in English until another language is chosen for them.
       await page.goto('./')
       await page
+        .getByRole('region', { name: t.demo.templates['beginner-full-body'].name })
         .getByRole('button', { name: new RegExp(`^${t.demo.days.fullBodyA}`) })
         .first()
         .click()
-      const squat = messagesFor('en').demo.exercises['back-squat']
+      const squat = messagesFor('en').presets.exercises['back-squat']
       const weight = page.getByLabel(t.log.setField(squat, 1, 'kg'))
       await weight.fill('82,5')
       await weight.blur()
@@ -84,7 +85,7 @@ for (const locale of ['fr', 'de'] as const satisfies readonly Locale[]) {
         .getByRole('combobox', { name: t.settings.exerciseLanguage })
         .selectOption({ label: LANGUAGE_NAMES[locale] })
       await page.goto('./#/exercises')
-      await expect(page.getByText(t.demo.exercises['back-squat'], { exact: true })).toBeVisible()
+      await expect(page.getByText(t.presets.exercises['back-squat'], { exact: true })).toBeVisible()
       await expect(page.getByText(squat, { exact: true })).toHaveCount(0)
     })
 

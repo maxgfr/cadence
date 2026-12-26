@@ -83,6 +83,8 @@ export function Welcome() {
             setBusy(true)
             if (sports.length > 0) await loadDemo(sports, withSessions)
             await updateSettings({ mode, weightUnit, distanceUnit, onboarded: true })
+            // Today takes this screen's place: it starts at its top, not where the button was.
+            window.scrollTo(0, 0)
           }}
         >
           {sports.length > 0 ? t.welcome.startDemo : t.welcome.startEmpty}

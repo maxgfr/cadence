@@ -1,3 +1,4 @@
+import { PRESET_TWINS } from '../demo/catalog.ts'
 import { currentMessages, LOCALES, type Messages, messagesFor } from '../i18n/index.ts'
 import { normalizeName } from '../library/exercises.ts'
 import type { Block, Day, Discipline, Exercise, ExerciseLanguage, Program, SetTarget, Week } from '../model/schemas.ts'
@@ -271,11 +272,13 @@ export interface PresetData {
   programs: Program[]
 }
 
+const DEMO_TWINS: ReadonlyMap<string, string> = new Map(Object.entries(PRESET_TWINS))
+
 const namesOf = (read: (m: Messages) => string) => new Set(LOCALES.map((l) => normalizeName(read(messagesFor(l)))))
 
 /**
- * What adding these sports brings. An exercise or discipline the athlete already has under any language's name is used
- * as it is, by the preset's programs too, and nothing is added twice.
+ * What adding these sports brings. An exercise or discipline the athlete already has under any language's name (or from
+ * the demo) is used as it is, by the preset's programs too, and nothing is added twice.
  */
 export function buildPreset({
   sports,
@@ -302,7 +305,9 @@ export function buildPreset({
     if (!chosen.includes(e.sport) || (only && !only.includes(e.slug))) continue
     const id = `preset-${e.slug}`
     const names = namesOf((m) => m.presets.exercises[e.slug])
-    const mine = library.exercises.find((x) => x.id === id || names.has(normalizeName(x.name)))
+    const mine = library.exercises.find(
+      (x) => x.id === id || DEMO_TWINS.get(x.id) === e.slug || names.has(normalizeName(x.name)),
+    )
     exerciseOf.set(e.slug, mine?.id ?? id)
     if (!mine) exercises.push(toExercise(e, id, disciplineOf.get(e.sport), exerciseLanguage))
   }

@@ -1,5 +1,5 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import type { DemoSport } from '../core/demo/catalog.ts'
+import { type DemoSport, PRESET_OF } from '../core/demo/catalog.ts'
 import { buildDemo, demoRemoval } from '../core/demo/demo.ts'
 import { setDisplayLocale } from '../core/i18n/index.ts'
 import { type ExerciseIndex, indexExercises, sortedExercises } from '../core/library/exercises.ts'
@@ -87,7 +87,7 @@ export interface Data {
   ): Promise<{ plan: ImportPlan; undo: Undo } | undefined>
   /** Erases the training data, not the settings. Returns how to undo it. */
   erase(): Promise<Undo>
-  /** Adds the demo for these sports; what already exists (edited demo records included) is left as it is. */
+  /** Adds the demo for these sports over their whole exercise library and its programs; what already exists (edited demo records included) is left as it is. */
   loadDemo(sports: readonly DemoSport[], withSessions: boolean): Promise<void>
   /** Adds these sports' presets, dated so a sync carries them; returns how many records were new. */
   loadPreset(sports: readonly PresetSport[], withPrograms: boolean): Promise<{ exercises: number; programs: number }>
@@ -278,6 +278,18 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
       return false
     }
   }, [])
+  /** Adds many records as one change: each is tried, and however many are refused, it is said once. */
+  const writeAll = useCallback(
+    (store: Store, key: ListKey, records: readonly { id: string }[]) =>
+      records.length === 0
+        ? Promise.resolve(true)
+        : write(async () => {
+            const results = await Promise.allSettled(records.map((x) => store.put(key, x as never)))
+            const refused = results.find((r) => r.status === 'rejected')
+            if (refused) throw refused.reason
+          }),
+    [write],
+  )
   /** Keeps a record as deleted, so a sync deletes it on the other device too (unless changed there since). */
   const bury = useCallback(
     async (store: Store, d: Deleted) => {
@@ -492,25 +504,6 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
     return change(here, { ...here, ...nothing })
   }, [change, snapshot])
 
-  const loadDemo = useCallback(
-    async (sports: readonly DemoSport[], withSessions: boolean) => {
-      const loaded = current.current
-      if (!loaded) return
-      const demo = buildDemo({ sports, withSessions, today: todayIso() })
-      const next = { ...loaded }
-      for (const key of ['disciplines', 'exercises', 'programs', 'sessions', 'goals'] as const) {
-        const have = new Set((loaded[key] as { id: string }[]).map((x) => x.id))
-        const fresh = (demo[key] as { id: string }[]).filter((x) => !have.has(x.id))
-        for (const x of fresh) await write(() => loaded.store.put(key, x as never))
-        ;(next as Record<ListKey, unknown[]>)[key] = [...loaded[key], ...fresh]
-      }
-      const settings = Settings.parse({ ...loaded.settings, onboarded: true })
-      await write(() => loaded.store.putSettings(settings))
-      setLoaded({ ...next, settings })
-    },
-    [setLoaded, write],
-  )
-
   const writePreset = useCallback(
     async (sports: readonly PresetSport[], withPrograms: boolean, only?: readonly PresetSlug[]) => {
       const loaded = current.current
@@ -528,14 +521,40 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
       for (const key of ['disciplines', 'exercises', 'programs'] as const) {
         const have = new Set(loaded[key].map((x) => x.id))
         const fresh = (preset[key] as { id: string }[]).filter((x) => !have.has(x.id)).map((x) => ({ ...x, updatedAt }))
-        for (const x of fresh) await write(() => loaded.store.put(key, x as never))
+        await writeAll(loaded.store, key, fresh)
         ;(next as Record<ListKey, unknown[]>)[key] = [...loaded[key], ...fresh]
         if (key !== 'disciplines') added[key] = fresh.length
       }
       setLoaded({ ...next })
       return { added, exercises: next.exercises }
     },
-    [setLoaded, write],
+    [setLoaded, writeAll],
+  )
+
+  const loadDemo = useCallback(
+    async (sports: readonly DemoSport[], withSessions: boolean) => {
+      // The whole library of each sport first: the demo is written with its exercises, and dated before it, so that the
+      // library's programs come first in the lists.
+      const before = new Date(Date.now() - 1)
+      await writePreset(
+        sports.map((s) => PRESET_OF[s]),
+        true,
+      )
+      const loaded = current.current
+      if (!loaded) return
+      const demo = buildDemo({ sports, withSessions, today: todayIso(), library: loaded, now: before })
+      const next = { ...loaded }
+      for (const key of ['disciplines', 'exercises', 'programs', 'sessions', 'goals'] as const) {
+        const have = new Set((loaded[key] as { id: string }[]).map((x) => x.id))
+        const fresh = (demo[key] as { id: string }[]).filter((x) => !have.has(x.id))
+        await writeAll(loaded.store, key, fresh)
+        ;(next as Record<ListKey, unknown[]>)[key] = [...loaded[key], ...fresh]
+      }
+      const settings = Settings.parse({ ...loaded.settings, onboarded: true })
+      await write(() => loaded.store.putSettings(settings))
+      setLoaded({ ...next, settings })
+    },
+    [setLoaded, write, writeAll, writePreset],
   )
 
   const loadPreset = useCallback(

@@ -72,11 +72,6 @@ export const demo = namespace(
         summary: '4 days a week, one 4-week wave on a 90% training max, with 5×10 supplemental work.',
         goal: 'Raise the one-rep max on squat, bench, deadlift and press.',
       },
-      'push-pull-legs': {
-        name: 'Push, pull, legs',
-        summary: 'Three sessions with no weeks: done in any order, as often as you train.',
-        goal: 'Train every muscle group across three sessions.',
-      },
       'sprinter-100': {
         name: '100 m sprinter block',
         summary:
@@ -96,7 +91,6 @@ export const demo = namespace(
       threes: 'Week 2 · 3s',
       fiveThreeOne: 'Week 3 · 5/3/1',
       deload: 'Week 4 · Deload',
-      sessions: 'Sessions',
     },
     days: {
       fullBodyA: 'Full body A',
@@ -114,9 +108,6 @@ export const demo = namespace(
       threshold: 'Threshold',
       timeTrial1500: '1500 m time trial',
       longSwim: 'Long swim',
-      push: 'Push',
-      pull: 'Pull',
-      legs: 'Legs',
     },
     notes: {
       amrap: 'Last set: as many reps as possible',
@@ -201,11 +192,6 @@ export const demo = namespace(
           '4 jours par semaine, un cycle de 4 semaines sur un max d’entraînement à 90 %, avec un travail complémentaire en 5×10.',
         goal: 'Augmenter son 1RM au squat, au développé couché, au soulevé de terre et au développé militaire.',
       },
-      'push-pull-legs': {
-        name: 'Poussée, tirage, jambes',
-        summary: 'Trois séances sans semaines : dans l’ordre de votre choix, aussi souvent que vous vous entraînez.',
-        goal: 'Travailler tous les groupes musculaires en trois séances.',
-      },
       'sprinter-100': {
         name: 'Bloc sprint 100 m',
         summary:
@@ -226,7 +212,6 @@ export const demo = namespace(
       threes: 'Semaine 2 · 3 rép.',
       fiveThreeOne: 'Semaine 3 · 5/3/1',
       deload: 'Semaine 4 · Décharge',
-      sessions: 'Séances',
     },
     days: {
       fullBodyA: 'Full body A',
@@ -244,9 +229,6 @@ export const demo = namespace(
       threshold: 'Seuil',
       timeTrial1500: '1500 m chronométré',
       longSwim: 'Nage longue',
-      push: 'Poussée',
-      pull: 'Tirage',
-      legs: 'Jambes',
     },
     notes: {
       amrap: 'Dernière série : le maximum de répétitions',
@@ -330,11 +312,6 @@ export const demo = namespace(
         summary: '4 Tage pro Woche, eine 4-wöchige Welle auf 90 % Trainingsmaximum, dazu 5×10 als Zusatzarbeit.',
         goal: 'Das Maximum in Kniebeuge, Bankdrücken, Kreuzheben und Schulterdrücken steigern.',
       },
-      'push-pull-legs': {
-        name: 'Push, Pull, Beine',
-        summary: 'Drei Einheiten ohne Wochen: in beliebiger Reihenfolge, so oft du trainierst.',
-        goal: 'Alle Muskelgruppen in drei Einheiten trainieren.',
-      },
       'sprinter-100': {
         name: '100-m-Sprintblock',
         summary:
@@ -355,7 +332,6 @@ export const demo = namespace(
       threes: 'Woche 2 · 3er',
       fiveThreeOne: 'Woche 3 · 5/3/1',
       deload: 'Woche 4 · Entlastung',
-      sessions: 'Einheiten',
     },
     days: {
       fullBodyA: 'Ganzkörper A',
@@ -373,9 +349,6 @@ export const demo = namespace(
       threshold: 'Schwelle',
       timeTrial1500: '1500 m auf Zeit',
       longSwim: 'Langes Schwimmen',
-      push: 'Push',
-      pull: 'Pull',
-      legs: 'Beine',
     },
     notes: {
       amrap: 'Letzter Satz: so viele Wdh. wie möglich',

@@ -106,6 +106,7 @@ test('a change goes by itself, not while a session is being logged', async ({ pa
   // A session is started and stays open: it goes once it is left.
   await page.goto('./#/')
   await page
+    .getByRole('region', { name: 'Beginner full body' })
     .getByRole('button', { name: /^Full body A/ })
     .first()
     .click()

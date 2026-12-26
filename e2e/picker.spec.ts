@@ -2,9 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { PRESET_EXERCISES } from '../src/core/presets/catalog.ts'
 
-test('adding an exercise finds related ones and presets, each with its illustration; only the results scroll', async ({
-  page,
-}) => {
+test('adding an exercise finds related ones; only the results scroll', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('checkbox', { name: /^Gym/ }).check()
   await page.getByRole('button', { name: 'Start with the demo' }).click()
@@ -17,6 +15,26 @@ test('adding an exercise finds related ones and presets, each with its illustrat
   await search.fill('dos')
   const related = sheet.getByRole('region', { name: 'Related' })
   await expect(related.getByRole('button').first()).toBeVisible()
+
+  // The sheet keeps its height as the results narrow, and the search stays in place while they scroll.
+  await search.fill('')
+  await sheet.evaluate((d) => Promise.all(d.getAnimations().map((a) => a.finished)))
+  const box = await sheet.boundingBox()
+  await search.fill('zzz')
+  expect((await sheet.boundingBox())?.height).toBe(box?.height)
+  await search.fill('')
+  const top = (await search.boundingBox())?.y
+  await sheet.locator('[class*="results"]').evaluate((el) => el.scrollTo(0, el.scrollHeight))
+  expect((await search.boundingBox())?.y).toBe(top)
+})
+
+test('an exercise not in the library yet is found in the presets, with its illustration', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Start empty' }).click()
+  await page.getByRole('button', { name: 'Start a session' }).click()
+  await page.getByRole('button', { name: 'Add exercise' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Add exercise' })
+  const search = sheet.getByRole('searchbox', { name: 'Search exercises' })
 
   // Nothing of theirs matches: the presets are open, ready to add with their drawing.
   await search.fill('high row')
@@ -34,17 +52,6 @@ test('adding an exercise finds related ones and presets, each with its illustrat
   await expect(page.getByRole('heading', { name: 'Machine high row' })).toBeVisible()
   await page.getByText('Details', { exact: true }).click()
   await expect(page.getByRole('img', { name: 'Illustration of Machine high row' })).toBeVisible()
-
-  // The sheet keeps its height as the results narrow, and the search stays in place while they scroll.
-  await page.getByRole('button', { name: 'Add exercise' }).first().click()
-  await sheet.evaluate((d) => Promise.all(d.getAnimations().map((a) => a.finished)))
-  const box = await sheet.boundingBox()
-  await search.fill('zzz')
-  expect((await sheet.boundingBox())?.height).toBe(box?.height)
-  await search.fill('')
-  const top = (await search.boundingBox())?.y
-  await sheet.locator('[class*="results"]').evaluate((el) => el.scrollTo(0, el.scrollHeight))
-  expect((await search.boundingBox())?.y).toBe(top)
 })
 
 test('while the picker is open, the page behind it does not scroll', async ({ page }) => {

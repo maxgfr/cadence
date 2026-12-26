@@ -214,35 +214,6 @@ function swim1500(): Week[] {
   })
 }
 
-function pushPullLegs(): Week[] {
-  const { weeks, days } = demoText()
-  return [
-    week(weeks.sessions, [
-      day(days.push, 'gym', [
-        b('bench-press', 4, { reps: 6, intensity: rpe(7.5), rest: 150 }),
-        b('overhead-press', 3, { reps: 8, intensity: rpe(7.5), rest: 120 }),
-        b('dip', 3, { reps: 10, rest: 90 }),
-        b('lateral-raise', 3, { reps: 12, rest: 60 }),
-        b('triceps-extension', 3, { reps: 12, rest: 60 }),
-      ]),
-      day(days.pull, 'gym', [
-        b('barbell-row', 4, { reps: 6, intensity: rpe(7.5), rest: 150 }),
-        b('pull-up', 3, { reps: 8, rest: 120 }),
-        b('lat-pulldown', 3, { reps: 10, intensity: rpe(7.5), rest: 90 }),
-        b('face-pull', 3, { reps: 15, rest: 60 }),
-        b('biceps-curl', 3, { reps: 12, rest: 60 }),
-      ]),
-      day(days.legs, 'gym', [
-        b('back-squat', 4, { reps: 6, intensity: rpe(7.5), rest: 180 }),
-        b('romanian-deadlift', 3, { reps: 8, intensity: rpe(7.5), rest: 150 }),
-        b('bulgarian-split-squat', 3, { reps: 10, rest: 90 }),
-        b('calf-raise', 3, { reps: 15, rest: 60 }),
-        b('plank', 3, { duration: 45, rest: 60 }),
-      ]),
-    ]),
-  ]
-}
-
 type TemplateId = keyof ReturnType<typeof demoText>['templates']
 
 /** A template whose name, summary and goal read in the displayed language. */
@@ -263,7 +234,6 @@ const template = (id: TemplateId, spec: Omit<Template, 'id' | 'name' | 'summary'
 export const TEMPLATES: readonly Template[] = [
   template('beginner-full-body', { level: 'beginner', sport: 'gym', build: beginnerFullBody }),
   template('five-three-one', { level: 'intermediate', sport: 'gym', build: fiveThreeOne }),
-  template('push-pull-legs', { level: 'intermediate', sport: 'gym', layout: 'sessions', build: pushPullLegs }),
   template('sprinter-100', { level: 'intermediate', sport: 'track', build: sprinter100 }),
   template('swim-1500', { level: 'beginner', sport: 'swim', build: swim1500 }),
 ]

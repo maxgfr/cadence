@@ -1,5 +1,8 @@
+import { LOCALES, type Messages, messagesFor } from '../i18n/index.ts'
+import { normalizeName } from '../library/exercises.ts'
 import { addDays } from '../model/dates.ts'
 import type { Discipline, Exercise, Goal, Program, Session, SetLog } from '../model/schemas.ts'
+import { buildPreset } from '../presets/presets.ts'
 import {
   DEMO_DISCIPLINES,
   DEMO_EXERCISE_IDS,
@@ -7,6 +10,8 @@ import {
   type DemoSport,
   demoExercise,
   demoText,
+  PRESET_OF,
+  PRESET_TWINS,
 } from './catalog.ts'
 import { instantiate, TEMPLATES } from './programs.ts'
 
@@ -23,18 +28,90 @@ export interface DemoOptions {
   /** Ten weeks of example sessions and a goal per sport, to see the charts at work. */
   withSessions: boolean
   today: string
+  /** What the athlete already has: the demo uses their exercises and disciplines of the same name, not its own. */
+  library?: DemoLibrary
   now?: Date
+}
+
+interface DemoLibrary {
+  exercises: readonly Exercise[]
+  disciplines: readonly Discipline[]
 }
 
 /** A small deterministic wobble, so example data looks logged by a person without being random between loads. */
 const wobble = (n: number) => Math.sin(n * 12.9898) * 0.5
 
+/** The id a demo record goes by in the library: its own if it is there, else the preset's or that of a record under its name. */
+function idsIn(
+  have: readonly { id: string; name: string }[],
+  read: (m: Messages, id: string) => string | undefined,
+  twin: (id: string) => string | undefined = () => undefined,
+) {
+  const ids = new Set(have.map((x) => x.id))
+  const byName = new Map(have.map((x) => [normalizeName(x.name), x.id]))
+  return (id: string): string => {
+    if (ids.has(id)) return id
+    const same = twin(id)
+    if (same && ids.has(same)) return same
+    for (const l of LOCALES) {
+      const name = read(messagesFor(l), id)
+      const mine = name === undefined ? undefined : byName.get(normalizeName(name))
+      if (mine) return mine
+    }
+    return id
+  }
+}
+
+/** The demo as it fits the library: what is already there under the same name is used, and not added again. */
+function fitted(data: DemoData, library: DemoLibrary): DemoData {
+  const exercise = idsIn(
+    library.exercises,
+    (m, id) => (m.demo.exercises as Record<string, string>)[id],
+    (id) => {
+      const slug = (PRESET_TWINS as Record<string, string | undefined>)[id]
+      return slug && `preset-${slug}`
+    },
+  )
+  const discipline = idsIn(
+    library.disciplines,
+    (m, id) => (m.demo.disciplines as Record<string, string>)[id.replace(/^demo-/, '')],
+  )
+  const inDiscipline = <T extends { disciplineId?: string | undefined }>(x: T): T =>
+    x.disciplineId ? { ...x, disciplineId: discipline(x.disciplineId) } : x
+  const ofExercise = <T extends { exerciseId?: string | undefined }>(x: T): T =>
+    x.exerciseId ? { ...x, exerciseId: exercise(x.exerciseId) } : x
+  return {
+    disciplines: data.disciplines.filter((d) => discipline(d.id) === d.id),
+    exercises: data.exercises.filter((e) => exercise(e.id) === e.id).map(inDiscipline),
+    programs: data.programs.map((p) => ({
+      ...p,
+      weeks: p.weeks.map((w) => ({
+        ...w,
+        days: w.days.map((d) => ({ ...inDiscipline(d), blocks: d.blocks.map(ofExercise) })),
+      })),
+    })),
+    sessions: data.sessions.map((s) => ({ ...inDiscipline(s), entries: s.entries.map(ofExercise) })),
+    goals: data.goals.map(ofExercise),
+  }
+}
+
+/** What starting from a sport brings in all, on an empty library: how many exercises, and its programs. */
+export function demoContents(sport: DemoSport): { exercises: number; programs: string[] } {
+  const library = { exercises: [], disciplines: [] }
+  const preset = buildPreset({ sports: [PRESET_OF[sport]], withPrograms: true, library, exerciseLanguage: 'en' })
+  const demo = buildDemo({ sports: [sport], withSessions: false, today: '', library: preset })
+  return {
+    exercises: preset.exercises.length + demo.exercises.length,
+    programs: [...preset.programs, ...demo.programs].map((p) => p.name),
+  }
+}
+
 /**
- * The demo for the chosen sports: their disciplines, exercises and programs, and optionally example sessions and
+ * The demo for the chosen sports, added over their presets (`PRESET_OF`): their disciplines, exercises and programs, and optionally example sessions and
  * goals. An exercise a chosen program needs from a sport not chosen comes along, in the program's own discipline.
  * Everything is written in the displayed language.
  */
-export function buildDemo({ sports, withSessions, today, now = new Date() }: DemoOptions): DemoData {
+export function buildDemo({ sports, withSessions, today, library, now = new Date() }: DemoOptions): DemoData {
   const chosen = new Set(sports)
   const disciplines = [...chosen].map((s) => DEMO_DISCIPLINES[s])
   const programs = TEMPLATES.filter((t) => chosen.has(t.sport)).map((t) => instantiate(t, chosen, now))
@@ -51,7 +128,7 @@ export function buildDemo({ sports, withSessions, today, now = new Date() }: Dem
   }
   const data: DemoData = { disciplines, exercises: [...exercises.values()], programs, sessions: [], goals: [] }
   if (withSessions) addHistory(data, chosen, today, now)
-  return data
+  return library ? fitted(data, library) : data
 }
 
 function addHistory(data: DemoData, sports: ReadonlySet<DemoSport>, today: string, now: Date): void {

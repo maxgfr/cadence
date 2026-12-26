@@ -12,6 +12,7 @@ const tab = (page: Page, name: string) =>
 
 async function startFullBody(page: Page) {
   await page
+    .getByRole('region', { name: 'Beginner full body' })
     .getByRole('button', { name: /^Full body A/ })
     .first()
     .click()

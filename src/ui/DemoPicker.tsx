@@ -1,15 +1,15 @@
+import { useMemo } from 'react'
 import { useT } from '../app/i18n.tsx'
-import { DEMO_DISCIPLINES, DEMO_EXERCISES, DEMO_SPORTS, type DemoSport } from '../core/demo/catalog.ts'
-import { TEMPLATES } from '../core/demo/programs.ts'
+import { DEMO_DISCIPLINES, DEMO_SPORTS, type DemoSport } from '../core/demo/catalog.ts'
+import { demoContents } from '../core/demo/demo.ts'
 import type { Messages } from '../core/i18n/index.ts'
 import { ColorDot } from './components/Discipline.tsx'
 import styles from './DemoPicker.module.css'
 
-/** What a demo sport brings: its kind of exercises, how many, and its programs. */
-export function sportSummary(s: DemoSport, t: Messages): string {
-  const n = DEMO_EXERCISES.filter((e) => e.sport === s).length
-  const programs = TEMPLATES.filter((p) => p.sport === s).map((p) => p.name)
-  return t.forms.demo.summary(t.forms.demo.sport[s], n, programs.length, programs.join(', '))
+/** What starting from a sport brings: its kind of exercises, how many, and its programs. */
+function sportSummary(s: DemoSport, t: Messages): string {
+  const { exercises, programs } = demoContents(s)
+  return t.forms.demo.summary(t.forms.demo.sport[s], exercises, programs.length, programs.join(', '))
 }
 
 interface DemoPickerProps {
@@ -22,6 +22,7 @@ interface DemoPickerProps {
 /** Pick the demo sports to start from, any combination, and whether to add example history. */
 export function DemoPicker({ sports, onSports, withSessions, onWithSessions }: DemoPickerProps) {
   const t = useT()
+  const summaries = useMemo(() => new Map(DEMO_SPORTS.map((s) => [s, sportSummary(s, t)])), [t])
   return (
     <div className={styles.picker}>
       <fieldset className={styles.group}>
@@ -40,7 +41,7 @@ export function DemoPicker({ sports, onSports, withSessions, onWithSessions }: D
                   <ColorDot color={d.color} />
                   {d.name}
                 </span>
-                <span className={styles.body}>{sportSummary(s, t)}</span>
+                <span className={styles.body}>{summaries.get(s)}</span>
               </span>
             </label>
           )

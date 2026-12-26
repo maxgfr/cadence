@@ -19,11 +19,11 @@ starting point. AI, to design programs and propose exercises, is optional and us
   sprint, and pace per 100 m or per km). Nothing is chosen for you: an exercise, a day or a session has a discipline
   only if you pick one. Exercises can be created from the picker, in the middle of a session, or proposed by AI.
 - **Demo**: on the welcome screen or in *Settings › Demo*, pick Gym, Swimming, Track and field, or several: each brings
-  its discipline, exercises (main lifts and accessories; strokes and drills; sprints, runs, drills and plyometrics) and
-  programs (beginner full body, 5/3/1-style strength, push/pull/legs as a set of sessions, 1500 m swim build,
-  100 m sprinter block). Ten weeks of example
+  its whole exercise library and programs (those of *Settings › Presets*: about 290 exercises for the gym, 60 for
+  swimming, 70 for running and track), and a few more programs (beginner full body, 5/3/1-style strength, 1500 m swim
+  build, 100 m sprinter block). Ten weeks of example
   sessions and a goal per sport can be added to see the charts. Everything stays editable, and *Remove the demo* takes
-  it away again, keeping what your own records use.
+  it away again, keeping the exercise library and what your own records use.
 - **Presets**: in *Settings › Presets*, add real exercise libraries (machines included) and programs for gym, swimming
   and running. Exercises you already have are reused. New exercise and machine names are in English unless changed in
   *Settings › Language*; the coach can also list every exercise of a sport, checked on the web when the model can search.

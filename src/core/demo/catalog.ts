@@ -1,5 +1,6 @@
 import { currentMessages, type Messages } from '../i18n/index.ts'
 import type { Discipline, Exercise } from '../model/schemas.ts'
+import type { PresetSlug, PresetSport } from '../presets/catalog.ts'
 
 /**
  * Demo content: three sports a new user can load as a starting point. Ids are stable (`demo-*` for disciplines,
@@ -9,6 +10,9 @@ import type { Discipline, Exercise } from '../model/schemas.ts'
 
 export const DEMO_SPORTS = ['gym', 'swim', 'track'] as const
 export type DemoSport = (typeof DEMO_SPORTS)[number]
+
+/** The preset sport each demo sport comes with: its whole exercise library and its programs. */
+export const PRESET_OF: Readonly<Record<DemoSport, PresetSport>> = { gym: 'gym', swim: 'swim', track: 'running' }
 
 /** The demo's texts in the displayed language. */
 export const demoText = (): Messages['demo'] => currentMessages().demo
@@ -29,6 +33,53 @@ export const DEMO_DISCIPLINES: Readonly<Record<DemoSport, Discipline>> = {
 type DemoExerciseId = keyof Messages['demo']['exercises']
 type DemoExercise = Omit<Exercise, 'disciplineId'> & { sport: DemoSport }
 type Spec = Omit<DemoExercise, 'sport' | 'name' | 'id'> & { id: DemoExerciseId }
+
+/** The demo's exercises that are also in the presets' library, whatever each is called: a library has only one of them. */
+export const PRESET_TWINS: Readonly<Partial<Record<DemoExerciseId, PresetSlug>>> = {
+  'back-squat': 'back-squat',
+  'front-squat': 'front-squat',
+  deadlift: 'deadlift',
+  'romanian-deadlift': 'romanian-deadlift',
+  'bench-press': 'barbell-bench-press',
+  'overhead-press': 'overhead-press',
+  'barbell-row': 'barbell-row',
+  'power-clean': 'power-clean',
+  'hip-thrust': 'hip-thrust',
+  'pull-up': 'pull-up',
+  'push-up': 'push-up',
+  dip: 'chest-dip',
+  'lat-pulldown': 'lat-pulldown',
+  'dumbbell-row': 'dumbbell-row',
+  'incline-db-press': 'incline-dumbbell-press',
+  'bulgarian-split-squat': 'bulgarian-split-squat',
+  'walking-lunge': 'walking-lunge',
+  'nordic-curl': 'nordic-curl',
+  'lateral-raise': 'lateral-raise',
+  'face-pull': 'face-pull',
+  plank: 'plank',
+  'hanging-leg-raise': 'hanging-leg-raise',
+  'swim-free': 'swim-freestyle',
+  'swim-back': 'swim-backstroke',
+  'swim-breast': 'swim-breaststroke',
+  'swim-fly': 'swim-butterfly',
+  'swim-im': 'swim-medley',
+  'swim-kick': 'swim-kick',
+  'swim-pull': 'swim-pull',
+  'drill-catch-up': 'drill-catch-up',
+  'drill-fingertip': 'drill-fingertip-drag',
+  'drill-single-arm': 'drill-single-arm',
+  'sprint-60': 'run-60',
+  'sprint-100': 'run-100',
+  'sprint-200': 'run-200',
+  'sprint-400': 'run-400',
+  'flying-30': 'sprint-flying-30',
+  'tempo-run': 'run-tempo',
+  'easy-run': 'run-easy',
+  bounding: 'drill-bounding',
+  'box-jump': 'box-jump',
+  'broad-jump': 'broad-jump',
+  'depth-jump': 'depth-jump',
+}
 
 /** A demo exercise whose name follows the displayed language (`demoExercise` copies it as it reads then). */
 const make =

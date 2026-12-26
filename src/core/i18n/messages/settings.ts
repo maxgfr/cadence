@@ -102,7 +102,7 @@ export const settings = namespace(
       loadAgain: 'Loading again never overwrites what you changed: only what is missing is added.',
       remove: 'Remove the demo',
       contents: (programs: number, sessions: number, goals: number, exercises: number, disciplines: number) =>
-        `${programs} programs, ${sessions} example sessions, ${goals} goals, ${exercises} exercises and ${disciplines} disciplines. Exercises and disciplines your own sessions or programs use are kept.`,
+        `${programs} programs, ${sessions} example sessions, ${goals} goals, ${exercises} exercises and ${disciplines} disciplines. The exercise library and its programs stay, and so does what your own sessions or programs use.`,
       removeConfirm: 'Remove all of it?',
       removed: 'Demo removed',
       keep: 'Keep it',
@@ -209,7 +209,7 @@ export const settings = namespace(
       loadAgain: 'Recharger n’écrase jamais vos modifications : seul ce qui manque est ajouté.',
       remove: 'Retirer la démo',
       contents: (programs: number, sessions: number, goals: number, exercises: number, disciplines: number) =>
-        `${pluralFr(programs, `${programs} programme`, `${programs} programmes`)}, ${pluralFr(sessions, `${sessions} séance d’exemple`, `${sessions} séances d’exemple`)}, ${pluralFr(goals, `${goals} objectif`, `${goals} objectifs`)}, ${pluralFr(exercises, `${exercises} exercice`, `${exercises} exercices`)} et ${pluralFr(disciplines, `${disciplines} discipline`, `${disciplines} disciplines`)}. Les exercices et disciplines utilisés par vos propres séances ou programmes sont conservés.`,
+        `${pluralFr(programs, `${programs} programme`, `${programs} programmes`)}, ${pluralFr(sessions, `${sessions} séance d’exemple`, `${sessions} séances d’exemple`)}, ${pluralFr(goals, `${goals} objectif`, `${goals} objectifs`)}, ${pluralFr(exercises, `${exercises} exercice`, `${exercises} exercices`)} et ${pluralFr(disciplines, `${disciplines} discipline`, `${disciplines} disciplines`)}. La bibliothèque d’exercices et ses programmes restent, ainsi que ce qu’utilisent vos propres séances ou programmes.`,
       removeConfirm: 'Tout retirer ?',
       removed: 'Démo retirée',
       keep: 'La garder',
@@ -316,7 +316,7 @@ export const settings = namespace(
       loadAgain: 'Erneutes Laden überschreibt nie deine Änderungen: Nur Fehlendes wird ergänzt.',
       remove: 'Demo entfernen',
       contents: (programs: number, sessions: number, goals: number, exercises: number, disciplines: number) =>
-        `${plural(programs, `${programs} Programm`, `${programs} Programme`)}, ${plural(sessions, `${sessions} Beispieleinheit`, `${sessions} Beispieleinheiten`)}, ${plural(goals, `${goals} Ziel`, `${goals} Ziele`)}, ${plural(exercises, `${exercises} Übung`, `${exercises} Übungen`)} und ${plural(disciplines, `${disciplines} Disziplin`, `${disciplines} Disziplinen`)}. Übungen und Disziplinen, die deine eigenen Einheiten oder Programme nutzen, bleiben erhalten.`,
+        `${plural(programs, `${programs} Programm`, `${programs} Programme`)}, ${plural(sessions, `${sessions} Beispieleinheit`, `${sessions} Beispieleinheiten`)}, ${plural(goals, `${goals} Ziel`, `${goals} Ziele`)}, ${plural(exercises, `${exercises} Übung`, `${exercises} Übungen`)} und ${plural(disciplines, `${disciplines} Disziplin`, `${disciplines} Disziplinen`)}. Die Übungsbibliothek und ihre Programme bleiben, ebenso alles, was deine eigenen Einheiten oder Programme nutzen.`,
       removeConfirm: 'Alles entfernen?',
       removed: 'Demo entfernt',
       keep: 'Behalten',

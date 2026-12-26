@@ -17,6 +17,7 @@ test('the coach logs what was said, only once applied', async ({ page }) => {
   await setUp(page)
   await page.goto('./')
   await page
+    .getByRole('region', { name: 'Beginner full body' })
     .getByRole('button', { name: /^Full body A/ })
     .first()
     .click()
@@ -121,6 +122,7 @@ test('on the logging screen, what the coach is told shows in the session at once
   await setUp(page)
   await page.goto('./')
   await page
+    .getByRole('region', { name: 'Beginner full body' })
     .getByRole('button', { name: /^Full body A/ })
     .first()
     .click()

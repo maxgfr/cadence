@@ -34,6 +34,8 @@ test is fixed in the code. A release step rejected by GitHub with no change on o
 - Disciplines are user data: nothing in the app may assume a sport. Demo content lives in `src/core/demo` (stable
   `demo-*` ids so it can be removed), never in defaults. Stored data of an older shape is migrated in
   `core/storage/migrate.ts`, both on load and on backup import.
+- Loading a demo sport loads its preset first (`PRESET_OF` in `core/demo/catalog.ts`): the whole library, never a sample.
+  The demo's records then use the library's exercises of the same name (`buildDemo`'s `library`).
 - Presets (`src/core/presets`) are real exercise libraries and programs the athlete adds on purpose, apart from the demo's
   example data: stable `preset-*` ids, written through `app/data.tsx`, and an exercise or discipline they already have
   (under any language's name) is reused, not duplicated. New exercise and machine names follow

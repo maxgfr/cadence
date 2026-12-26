@@ -210,6 +210,7 @@ test('a session logged on the phone and a day deleted on the computer both hold 
 
   // At the gym: the second day of the plan, on the phone.
   await phone
+    .getByRole('region', { name: 'Beginner full body' })
     .getByRole('button', { name: /^Full body B/ })
     .first()
     .click()

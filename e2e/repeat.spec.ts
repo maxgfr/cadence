@@ -10,6 +10,7 @@ async function startWithGym(page: Page) {
 /** Starts Full body A, lifts `kg` on the first set of squat, and finishes. */
 async function doFullBodyA(page: Page, kg: string) {
   await page
+    .getByRole('region', { name: 'Beginner full body' })
     .getByRole('button', { name: /^Full body A/ })
     .first()
     .click()
@@ -36,7 +37,7 @@ test('a session done this week can be done again, starting from what was lifted'
   await expect(squat.getByLabel(/^Back squat, set \d+, kg$/)).toHaveCount(1)
   await expect(squat.getByText(/^Plan 3×5/)).toBeVisible()
   // An exercise with no history says nothing.
-  await expect(page.getByRole('article', { name: 'Bench press' }).getByText(/Last time/)).toHaveCount(0)
+  await expect(page.getByRole('article', { name: 'Barbell bench press' }).getByText(/Last time/)).toHaveCount(0)
 
   // Back on Today it shows as in progress, and coming back opens the same session.
   const session = page.url()
@@ -53,6 +54,7 @@ test('several sessions run at once, and each is restarted or discarded with undo
 
   // Two sessions in progress, the first keeping what was ticked.
   await page
+    .getByRole('region', { name: 'Beginner full body' })
     .getByRole('button', { name: /^Full body A/ })
     .first()
     .click()
@@ -124,6 +126,7 @@ test('a week is reset and a program restarted, the history staying whole', async
 test('an exercise is replaced in the session, undone, or carried into the program', async ({ page }) => {
   await startWithGym(page)
   await page
+    .getByRole('region', { name: 'Beginner full body' })
     .getByRole('button', { name: /^Full body A/ })
     .first()
     .click()
@@ -195,13 +198,13 @@ test('an exercise created while changing a planned one becomes the new choice', 
     .first()
     .click()
   await page.getByRole('button', { name: 'Back squat', exact: true }).click()
-  await page.getByRole('searchbox', { name: 'Search exercises' }).fill('Zercher squat')
-  await page.getByRole('button', { name: 'Create “Zercher squat”' }).click()
+  await page.getByRole('searchbox', { name: 'Search exercises' }).fill('Garage squat')
+  await page.getByRole('button', { name: 'Create “Garage squat”' }).click()
   await page.getByRole('dialog', { name: 'New exercise' }).getByRole('button', { name: 'Add exercise' }).click()
   // Still on the block, which now shows the new exercise: creating it did not save the block behind it.
-  await expect(page.getByRole('button', { name: 'Zercher squat', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Garage squat', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Done', exact: true }).click()
-  await expect(page.getByRole('button', { name: /^Zercher squat/ }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Garage squat/ }).first()).toBeVisible()
 })
 
 test('a free session starts as the last one of its sport did, in one tap, with undo', async ({ page }) => {
@@ -217,6 +220,7 @@ test('a free session starts as the last one of its sport did, in one tap, with u
 test('the top bar shows how long the session has run and the exercise under way, and goes to it', async ({ page }) => {
   await startWithGym(page)
   await page
+    .getByRole('region', { name: 'Beginner full body' })
     .getByRole('button', { name: /^Full body A/ })
     .first()
     .click()
@@ -234,14 +238,14 @@ test('the top bar shows how long the session has run and the exercise under way,
   await expect(bar.getByRole('button', { name: 'Exercise 1 of 4, Back squat' })).toBeVisible()
   for (const n of [1, 2, 3]) await page.getByRole('button', { name: `Back squat, set ${n} done` }).click()
   await expect(bar.getByText(/^3 of \d+ sets$/)).toBeVisible()
-  const next = bar.getByRole('button', { name: 'Exercise 2 of 4, Bench press' })
+  const next = bar.getByRole('button', { name: 'Exercise 2 of 4, Barbell bench press' })
   await expect(next).toBeVisible()
 
   // A tap brings that card into view, under the bar, and moves focus to it.
   await next.click()
-  const card = page.getByRole('article', { name: 'Bench press' })
+  const card = page.getByRole('article', { name: 'Barbell bench press' })
   await expect(card).toBeFocused()
-  const heading = card.getByRole('heading', { name: 'Bench press' })
+  const heading = card.getByRole('heading', { name: 'Barbell bench press' })
   await expect(heading).toBeInViewport()
   await expect
     .poll(async () => {

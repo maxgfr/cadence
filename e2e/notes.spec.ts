@@ -50,6 +50,7 @@ test('an exercise has its own description and notes, read while training', async
 
   await page.goto('./')
   await page
+    .getByRole('region', { name: 'Beginner full body' })
     .getByRole('button', { name: /^Full body A/ })
     .first()
     .click()
@@ -94,6 +95,7 @@ test('an exercise keeps a photo of its machine, made small, and shows it while t
   await page.reload()
   await page.goto('./')
   await page
+    .getByRole('region', { name: 'Beginner full body' })
     .getByRole('button', { name: /^Full body A/ })
     .first()
     .click()
