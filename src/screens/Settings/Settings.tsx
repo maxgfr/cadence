@@ -5,7 +5,6 @@ import {
   ExternalLink,
   Info,
   LayoutTemplate,
-  MapPinned,
   RefreshCw,
   ShieldCheck,
   Sparkles,
@@ -226,12 +225,6 @@ export function Settings() {
           title={t.settings.importBackup}
           subtitle={t.settings.importBackupHint}
           onClick={() => file.current?.click()}
-        />
-        <ListRow
-          leading={<MapPinned size={20} strokeWidth={1.75} />}
-          title={t.settings.moved}
-          subtitle={t.settings.movedHint}
-          onClick={() => window.location.assign('./move.html')}
         />
         <ListRow
           leading={<Database size={20} strokeWidth={1.75} />}

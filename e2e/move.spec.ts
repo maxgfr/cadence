@@ -130,8 +130,7 @@ test('the data of the old address joins what was saved here since', async ({ pag
     session('since', 'Session logged since the move'),
   )
 
-  await page.goto('./#/settings')
-  await page.getByRole('button', { name: /Data from the old address/ }).click()
+  await page.goto('./move.html')
   await bring(page)
 
   expect((await ids(page, 'cadence', 'sessions')).sort()).toEqual(['before', 'since'])
@@ -143,10 +142,11 @@ test('the data of the old address joins what was saved here since', async ({ pag
   await expect(page.getByText('My own press')).toBeVisible()
 })
 
-test('the first screen leads to the data of the old address', async ({ page }) => {
+test('the data of the old address fills an app not used yet', async ({ page }) => {
   await oldAddress(page, old)
   await page.goto('./')
-  await page.getByRole('link', { name: 'Used Cadence at maxgfr.github.io? Bring your data here' }).click()
+  await expect(page.getByRole('button', { name: 'Start empty' })).toBeVisible()
+  await page.goto('./move.html')
   await bring(page)
   expect(await ids(page, 'cadence', 'sessions')).toEqual(['before'])
   expect(await ids(page, 'cadence', 'exercises')).toEqual(['mine'])

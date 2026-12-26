@@ -16,7 +16,6 @@ export const welcome = namespace(
     startDemo: 'Start with the demo',
     startEmpty: 'Start empty',
     syncInstead: 'Already use Cadence on another device? Sync from it',
-    moved: 'Used Cadence at maxgfr.github.io? Bring your data here',
   },
   {
     lead: 'Planifiez et notez vos entraînements, quel que soit le sport, et voyez ce qu’ils donnent. Tout reste sur cet appareil.',
@@ -33,7 +32,6 @@ export const welcome = namespace(
     startDemo: 'Commencer avec la démo',
     startEmpty: 'Commencer à vide',
     syncInstead: 'Vous utilisez déjà Cadence sur un autre appareil ? Synchronisez-le',
-    moved: 'Vous utilisiez Cadence sur maxgfr.github.io ? Récupérez vos données',
   },
   {
     lead: 'Plane und protokolliere dein Training, egal welcher Sport, und sieh, was es bringt. Alles bleibt auf diesem Gerät.',
@@ -50,6 +48,5 @@ export const welcome = namespace(
     startDemo: 'Mit der Demo starten',
     startEmpty: 'Leer starten',
     syncInstead: 'Nutzt du Cadence schon auf einem anderen Gerät? Synchronisiere von dort',
-    moved: 'Hast du Cadence unter maxgfr.github.io genutzt? Hol deine Daten hierher',
   },
 )
