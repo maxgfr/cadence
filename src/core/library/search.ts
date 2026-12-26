@@ -110,7 +110,7 @@ export interface ExerciseSearch {
 }
 
 const RELATED_MAX = 8
-const PRESETS_MAX = 6
+const PRESETS_MAX = 12
 
 /**
  * Searches the athlete's exercises as they type when adding one: what it is called, then what is related to it (same

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { LOCALES, messagesFor, setDisplayLocale } from '../i18n/index.ts'
+import { normalizeName } from '../library/exercises.ts'
 import { isOptional, requiredBlocks } from '../model/program.ts'
 import { Discipline, Exercise, Program } from '../model/schemas.ts'
 import { PRESET_EXERCISES, PRESET_SPORTS } from './catalog.ts'
@@ -48,6 +49,24 @@ describe('presets', () => {
     expect(name('en')).toBe('Barbell bench press')
     expect(name('fr')).toBe('Développé couché barre')
     expect(name('de')).toBe('Bankdrücken mit Langhantel')
+  })
+
+  test('no two exercises share a name, in one language or across them', () => {
+    // An exercise the athlete has under a preset's name is that preset: two presets of one name would be one exercise.
+    const owner = new Map<string, string>()
+    for (const l of LOCALES)
+      for (const e of PRESET_EXERCISES) {
+        const name = normalizeName(messagesFor(l).presets.exercises[e.slug])
+        expect([name, owner.get(name) ?? e.slug]).toEqual([name, e.slug])
+        owner.set(name, e.slug)
+      }
+  })
+
+  test('the whole library of the three sports is added at once', () => {
+    const { exercises } = all()
+    expect(exercises).toHaveLength(PRESET_EXERCISES.length)
+    const count = (sport: string) => PRESET_EXERCISES.filter((e) => e.sport === sport).length
+    expect([count('gym'), count('swim'), count('running')]).toEqual([288, 64, 61])
   })
 
   test('every language names every exercise', () => {

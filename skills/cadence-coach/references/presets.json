@@ -1633,6 +1633,2408 @@
       }
     },
     {
+      "slug": "low-to-high-cable-fly",
+      "id": "preset-low-to-high-cable-fly",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["chest", "shoulders"],
+      "assisted": false,
+      "names": {
+        "en": "Low-to-high cable fly",
+        "fr": "Écarté à la poulie basse",
+        "de": "Fliegende am Kabelzug von unten"
+      },
+      "words": {
+        "en": "crossover",
+        "fr": "crossover pectoraux",
+        "de": "Crossover Brust"
+      }
+    },
+    {
+      "slug": "high-to-low-cable-fly",
+      "id": "preset-high-to-low-cable-fly",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["chest"],
+      "assisted": false,
+      "names": {
+        "en": "High-to-low cable fly",
+        "fr": "Écarté à la poulie haute",
+        "de": "Fliegende am Kabelzug von oben"
+      },
+      "words": {
+        "en": "crossover",
+        "fr": "crossover pectoraux",
+        "de": "Crossover Brust"
+      }
+    },
+    {
+      "slug": "incline-dumbbell-fly",
+      "id": "preset-incline-dumbbell-fly",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["chest", "shoulders"],
+      "assisted": false,
+      "names": {
+        "en": "Incline dumbbell fly",
+        "fr": "Écarté incliné haltères",
+        "de": "Schrägbank-Fliegende mit Kurzhanteln"
+      }
+    },
+    {
+      "slug": "decline-dumbbell-press",
+      "id": "preset-decline-dumbbell-press",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["chest", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Decline dumbbell press",
+        "fr": "Développé décliné haltères",
+        "de": "Negativ-Bankdrücken mit Kurzhanteln"
+      }
+    },
+    {
+      "slug": "floor-press",
+      "id": "preset-floor-press",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["triceps", "chest"],
+      "assisted": false,
+      "names": {
+        "en": "Floor press",
+        "fr": "Développé au sol",
+        "de": "Bodendrücken"
+      }
+    },
+    {
+      "slug": "cable-chest-press",
+      "id": "preset-cable-chest-press",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["chest", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Cable chest press",
+        "fr": "Développé debout à la poulie",
+        "de": "Brustdrücken am Kabelzug"
+      }
+    },
+    {
+      "slug": "smith-machine-incline-press",
+      "id": "preset-smith-machine-incline-press",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["chest", "shoulders", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Smith machine incline press",
+        "fr": "Développé incliné à la Smith machine",
+        "de": "Schrägbankdrücken an der Multipresse"
+      }
+    },
+    {
+      "slug": "plate-press",
+      "id": "preset-plate-press",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["chest"],
+      "assisted": false,
+      "names": {
+        "en": "Svend press",
+        "fr": "Svend press",
+        "de": "Svend Press"
+      }
+    },
+    {
+      "slug": "landmine-press",
+      "id": "preset-landmine-press",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["shoulders", "chest", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Landmine press",
+        "fr": "Développé landmine",
+        "de": "Landmine Press"
+      }
+    },
+    {
+      "slug": "weighted-dip",
+      "id": "preset-weighted-dip",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["chest", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Weighted dip",
+        "fr": "Dips lestés",
+        "de": "Dips mit Zusatzgewicht"
+      },
+      "words": {
+        "en": "dipping",
+        "fr": "dips",
+        "de": "Barrenstütz"
+      }
+    },
+    {
+      "slug": "ring-dip",
+      "id": "preset-ring-dip",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["chest", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Ring dip",
+        "fr": "Dips aux anneaux",
+        "de": "Dips an Ringen"
+      },
+      "words": {
+        "en": "dipping",
+        "fr": "dips",
+        "de": "Barrenstütz"
+      }
+    },
+    {
+      "slug": "incline-push-up",
+      "id": "preset-incline-push-up",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["chest", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Incline push-up",
+        "fr": "Pompe inclinée",
+        "de": "Liegestütz erhöht"
+      }
+    },
+    {
+      "slug": "decline-push-up",
+      "id": "preset-decline-push-up",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["chest", "shoulders", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Decline push-up",
+        "fr": "Pompe déclinée",
+        "de": "Liegestütz mit erhöhten Füßen"
+      }
+    },
+    {
+      "slug": "knee-push-up",
+      "id": "preset-knee-push-up",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["chest", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Knee push-up",
+        "fr": "Pompe sur les genoux",
+        "de": "Liegestütz auf den Knien"
+      }
+    },
+    {
+      "slug": "diamond-push-up",
+      "id": "preset-diamond-push-up",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["triceps", "chest"],
+      "assisted": false,
+      "names": {
+        "en": "Diamond push-up",
+        "fr": "Pompe diamant",
+        "de": "Diamant-Liegestütz"
+      }
+    },
+    {
+      "slug": "wide-push-up",
+      "id": "preset-wide-push-up",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["chest"],
+      "assisted": false,
+      "names": {
+        "en": "Wide push-up",
+        "fr": "Pompe prise large",
+        "de": "Breiter Liegestütz"
+      }
+    },
+    {
+      "slug": "archer-push-up",
+      "id": "preset-archer-push-up",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["chest", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Archer push-up",
+        "fr": "Pompe archer",
+        "de": "Archer-Liegestütz"
+      }
+    },
+    {
+      "slug": "plyometric-push-up",
+      "id": "preset-plyometric-push-up",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["chest", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Plyometric push-up",
+        "fr": "Pompe claquée",
+        "de": "Klatsch-Liegestütz"
+      },
+      "words": {
+        "en": "clap",
+        "fr": "pliométrique",
+        "de": "plyometrisch"
+      }
+    },
+    {
+      "slug": "ring-push-up",
+      "id": "preset-ring-push-up",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["chest", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Ring push-up",
+        "fr": "Pompe aux anneaux",
+        "de": "Liegestütz an Ringen"
+      }
+    },
+    {
+      "slug": "pendlay-row",
+      "id": "preset-pendlay-row",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["back", "biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Pendlay row",
+        "fr": "Rowing Pendlay",
+        "de": "Pendlay-Rudern"
+      }
+    },
+    {
+      "slug": "underhand-barbell-row",
+      "id": "preset-underhand-barbell-row",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["back", "biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Underhand barbell row",
+        "fr": "Rowing barre en supination",
+        "de": "Langhantelrudern im Untergriff"
+      }
+    },
+    {
+      "slug": "chest-supported-row",
+      "id": "preset-chest-supported-row",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["back", "biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Chest-supported dumbbell row",
+        "fr": "Rowing haltères sur banc incliné",
+        "de": "Kurzhantelrudern auf der Schrägbank"
+      }
+    },
+    {
+      "slug": "seal-row",
+      "id": "preset-seal-row",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["back", "biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Seal row",
+        "fr": "Rowing allongé sur banc",
+        "de": "Seal Row"
+      }
+    },
+    {
+      "slug": "meadows-row",
+      "id": "preset-meadows-row",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["back", "biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Meadows row",
+        "fr": "Rowing Meadows",
+        "de": "Meadows-Rudern"
+      }
+    },
+    {
+      "slug": "single-arm-cable-row",
+      "id": "preset-single-arm-cable-row",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["back", "biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Single-arm cable row",
+        "fr": "Rowing à un bras à la poulie",
+        "de": "Einarmiges Rudern am Kabelzug"
+      }
+    },
+    {
+      "slug": "chest-supported-t-bar-row",
+      "id": "preset-chest-supported-t-bar-row",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["back", "biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Chest-supported T-bar row",
+        "fr": "Rowing barre en T avec appui",
+        "de": "T-Bar-Rudern mit Brustauflage"
+      }
+    },
+    {
+      "slug": "machine-low-row",
+      "id": "preset-machine-low-row",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["back", "biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Machine low row",
+        "fr": "Tirage bas à la machine",
+        "de": "Low Row an der Maschine"
+      }
+    },
+    {
+      "slug": "kettlebell-row",
+      "id": "preset-kettlebell-row",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["back", "biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Kettlebell row",
+        "fr": "Rowing kettlebell",
+        "de": "Kettlebell-Rudern"
+      }
+    },
+    {
+      "slug": "renegade-row",
+      "id": "preset-renegade-row",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["back", "core"],
+      "assisted": false,
+      "names": {
+        "en": "Renegade row",
+        "fr": "Rowing renegade",
+        "de": "Renegade Row"
+      }
+    },
+    {
+      "slug": "close-grip-lat-pulldown",
+      "id": "preset-close-grip-lat-pulldown",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["back", "biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Close-grip lat pulldown",
+        "fr": "Tirage vertical prise serrée",
+        "de": "Latziehen mit engem Griff"
+      }
+    },
+    {
+      "slug": "reverse-grip-lat-pulldown",
+      "id": "preset-reverse-grip-lat-pulldown",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["back", "biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Reverse-grip lat pulldown",
+        "fr": "Tirage vertical en supination",
+        "de": "Latziehen im Untergriff"
+      }
+    },
+    {
+      "slug": "single-arm-lat-pulldown",
+      "id": "preset-single-arm-lat-pulldown",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["back", "biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Single-arm lat pulldown",
+        "fr": "Tirage vertical à un bras",
+        "de": "Einarmiges Latziehen"
+      }
+    },
+    {
+      "slug": "wide-grip-pull-up",
+      "id": "preset-wide-grip-pull-up",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["back", "biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Wide-grip pull-up",
+        "fr": "Traction prise large",
+        "de": "Klimmzug mit weitem Griff"
+      }
+    },
+    {
+      "slug": "neutral-grip-pull-up",
+      "id": "preset-neutral-grip-pull-up",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["back", "biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Neutral-grip pull-up",
+        "fr": "Traction prise neutre",
+        "de": "Klimmzug im Parallelgriff"
+      }
+    },
+    {
+      "slug": "weighted-pull-up",
+      "id": "preset-weighted-pull-up",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["back", "biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Weighted pull-up",
+        "fr": "Traction lestée",
+        "de": "Klimmzug mit Zusatzgewicht"
+      }
+    },
+    {
+      "slug": "band-assisted-pull-up",
+      "id": "preset-band-assisted-pull-up",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["back", "biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Band-assisted pull-up",
+        "fr": "Traction assistée à l’élastique",
+        "de": "Klimmzug mit Widerstandsband"
+      }
+    },
+    {
+      "slug": "scapular-pull-up",
+      "id": "preset-scapular-pull-up",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["back"],
+      "assisted": false,
+      "names": {
+        "en": "Scapular pull-up",
+        "fr": "Traction scapulaire",
+        "de": "Schulterblatt-Klimmzug"
+      }
+    },
+    {
+      "slug": "muscle-up",
+      "id": "preset-muscle-up",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["back", "chest", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Muscle-up",
+        "fr": "Muscle-up",
+        "de": "Muscle-up"
+      }
+    },
+    {
+      "slug": "ring-row",
+      "id": "preset-ring-row",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["back", "biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Ring row",
+        "fr": "Rowing aux anneaux",
+        "de": "Rudern an Ringen"
+      }
+    },
+    {
+      "slug": "rope-climb",
+      "id": "preset-rope-climb",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["back", "biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Rope climb",
+        "fr": "Grimper à la corde",
+        "de": "Seilklettern"
+      }
+    },
+    {
+      "slug": "dead-hang",
+      "id": "preset-dead-hang",
+      "sport": "gym",
+      "metric": "time",
+      "muscles": ["back"],
+      "assisted": false,
+      "names": {
+        "en": "Dead hang",
+        "fr": "Suspension à la barre",
+        "de": "Aushängen an der Stange"
+      },
+      "words": {
+        "en": "grip",
+        "fr": "grip prise",
+        "de": "Griffkraft"
+      }
+    },
+    {
+      "slug": "front-lever",
+      "id": "preset-front-lever",
+      "sport": "gym",
+      "metric": "time",
+      "muscles": ["back", "core"],
+      "assisted": false,
+      "names": {
+        "en": "Front lever",
+        "fr": "Planche avant",
+        "de": "Front Lever"
+      }
+    },
+    {
+      "slug": "rack-pull",
+      "id": "preset-rack-pull",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["back", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Rack pull",
+        "fr": "Rack pull",
+        "de": "Rack Pull"
+      }
+    },
+    {
+      "slug": "deficit-deadlift",
+      "id": "preset-deficit-deadlift",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["hamstrings", "glutes", "back"],
+      "assisted": false,
+      "names": {
+        "en": "Deficit deadlift",
+        "fr": "Soulevé de terre en déficit",
+        "de": "Defizit-Kreuzheben"
+      }
+    },
+    {
+      "slug": "stiff-leg-deadlift",
+      "id": "preset-stiff-leg-deadlift",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["hamstrings", "glutes", "back"],
+      "assisted": false,
+      "names": {
+        "en": "Stiff-leg deadlift",
+        "fr": "Soulevé de terre jambes tendues",
+        "de": "Kreuzheben mit gestreckten Beinen"
+      },
+      "words": {
+        "en": "straight legs",
+        "fr": "jambes raides",
+        "de": "Beinrückseite"
+      }
+    },
+    {
+      "slug": "dumbbell-romanian-deadlift",
+      "id": "preset-dumbbell-romanian-deadlift",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["hamstrings", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Dumbbell Romanian deadlift",
+        "fr": "Soulevé de terre roumain haltères",
+        "de": "Rumänisches Kreuzheben mit Kurzhanteln"
+      }
+    },
+    {
+      "slug": "single-leg-romanian-deadlift",
+      "id": "preset-single-leg-romanian-deadlift",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["hamstrings", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Single-leg Romanian deadlift",
+        "fr": "Soulevé de terre roumain sur une jambe",
+        "de": "Einbeiniges Rumänisches Kreuzheben"
+      }
+    },
+    {
+      "slug": "reverse-hyperextension",
+      "id": "preset-reverse-hyperextension",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["glutes", "hamstrings", "back"],
+      "assisted": false,
+      "names": {
+        "en": "Reverse hyperextension",
+        "fr": "Extension inversée",
+        "de": "Reverse Hyperextension"
+      }
+    },
+    {
+      "slug": "superman",
+      "id": "preset-superman",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["back", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Superman",
+        "fr": "Superman",
+        "de": "Superman"
+      }
+    },
+    {
+      "slug": "dumbbell-shrug",
+      "id": "preset-dumbbell-shrug",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["back"],
+      "assisted": false,
+      "names": {
+        "en": "Dumbbell shrug",
+        "fr": "Shrug haltères",
+        "de": "Shrugs mit Kurzhanteln"
+      }
+    },
+    {
+      "slug": "dumbbell-shoulder-press",
+      "id": "preset-dumbbell-shoulder-press",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["shoulders", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Standing dumbbell press",
+        "fr": "Développé haltères debout",
+        "de": "Kurzhanteldrücken stehend"
+      }
+    },
+    {
+      "slug": "smith-machine-shoulder-press",
+      "id": "preset-smith-machine-shoulder-press",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["shoulders", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Smith machine shoulder press",
+        "fr": "Développé épaules à la Smith machine",
+        "de": "Schulterdrücken an der Multipresse"
+      }
+    },
+    {
+      "slug": "kettlebell-press",
+      "id": "preset-kettlebell-press",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["shoulders", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Kettlebell press",
+        "fr": "Développé kettlebell",
+        "de": "Kettlebell-Drücken"
+      }
+    },
+    {
+      "slug": "z-press",
+      "id": "preset-z-press",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["shoulders", "triceps", "core"],
+      "assisted": false,
+      "names": {
+        "en": "Z press",
+        "fr": "Z press",
+        "de": "Z Press"
+      }
+    },
+    {
+      "slug": "behind-the-neck-press",
+      "id": "preset-behind-the-neck-press",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["shoulders", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Behind-the-neck press",
+        "fr": "Développé nuque",
+        "de": "Nackendrücken"
+      }
+    },
+    {
+      "slug": "push-jerk",
+      "id": "preset-push-jerk",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["shoulders", "triceps", "quads"],
+      "assisted": false,
+      "names": {
+        "en": "Push jerk",
+        "fr": "Jeté en puissance",
+        "de": "Push Jerk"
+      }
+    },
+    {
+      "slug": "pike-push-up",
+      "id": "preset-pike-push-up",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["shoulders", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Pike push-up",
+        "fr": "Pompe piquée",
+        "de": "Pike-Liegestütz"
+      }
+    },
+    {
+      "slug": "handstand-push-up",
+      "id": "preset-handstand-push-up",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["shoulders", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Handstand push-up",
+        "fr": "Pompe en équilibre",
+        "de": "Handstand-Liegestütz"
+      }
+    },
+    {
+      "slug": "handstand-hold",
+      "id": "preset-handstand-hold",
+      "sport": "gym",
+      "metric": "time",
+      "muscles": ["shoulders", "core"],
+      "assisted": false,
+      "names": {
+        "en": "Handstand hold",
+        "fr": "Équilibre sur les mains",
+        "de": "Handstand halten"
+      }
+    },
+    {
+      "slug": "cable-front-raise",
+      "id": "preset-cable-front-raise",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["shoulders"],
+      "assisted": false,
+      "names": {
+        "en": "Cable front raise",
+        "fr": "Élévation frontale à la poulie",
+        "de": "Frontheben am Kabelzug"
+      }
+    },
+    {
+      "slug": "cable-rear-delt-fly",
+      "id": "preset-cable-rear-delt-fly",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["shoulders", "back"],
+      "assisted": false,
+      "names": {
+        "en": "Cable rear delt fly",
+        "fr": "Oiseau à la poulie",
+        "de": "Reverse Flys am Kabelzug"
+      }
+    },
+    {
+      "slug": "prone-y-raise",
+      "id": "preset-prone-y-raise",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["shoulders", "back"],
+      "assisted": false,
+      "names": {
+        "en": "Prone Y raise",
+        "fr": "Élévation en Y sur banc incliné",
+        "de": "Y-Heben auf der Schrägbank"
+      }
+    },
+    {
+      "slug": "band-pull-apart",
+      "id": "preset-band-pull-apart",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["shoulders", "back"],
+      "assisted": false,
+      "names": {
+        "en": "Band pull-apart",
+        "fr": "Écarté à l’élastique",
+        "de": "Band Pull-Apart"
+      },
+      "words": {
+        "en": "elastic",
+        "fr": "bande",
+        "de": "Gummiband"
+      }
+    },
+    {
+      "slug": "external-rotation",
+      "id": "preset-external-rotation",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["shoulders"],
+      "assisted": false,
+      "names": {
+        "en": "Cable external rotation",
+        "fr": "Rotation externe à la poulie",
+        "de": "Außenrotation am Kabelzug"
+      },
+      "words": {
+        "en": "rotator cuff",
+        "fr": "coiffe des rotateurs",
+        "de": "Rotatorenmanschette"
+      }
+    },
+    {
+      "slug": "internal-rotation",
+      "id": "preset-internal-rotation",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["shoulders"],
+      "assisted": false,
+      "names": {
+        "en": "Cable internal rotation",
+        "fr": "Rotation interne à la poulie",
+        "de": "Innenrotation am Kabelzug"
+      },
+      "words": {
+        "en": "rotator cuff",
+        "fr": "coiffe des rotateurs",
+        "de": "Rotatorenmanschette"
+      }
+    },
+    {
+      "slug": "leaning-lateral-raise",
+      "id": "preset-leaning-lateral-raise",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["shoulders"],
+      "assisted": false,
+      "names": {
+        "en": "Leaning lateral raise",
+        "fr": "Élévation latérale penchée",
+        "de": "Seitheben mit Seitneigung"
+      }
+    },
+    {
+      "slug": "ez-bar-curl",
+      "id": "preset-ez-bar-curl",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["biceps"],
+      "assisted": false,
+      "names": {
+        "en": "EZ-bar curl",
+        "fr": "Curl barre EZ",
+        "de": "SZ-Curl"
+      }
+    },
+    {
+      "slug": "spider-curl",
+      "id": "preset-spider-curl",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Spider curl",
+        "fr": "Curl araignée",
+        "de": "Spider Curl"
+      }
+    },
+    {
+      "slug": "rope-hammer-curl",
+      "id": "preset-rope-hammer-curl",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Rope hammer curl",
+        "fr": "Curl marteau à la corde",
+        "de": "Hammercurl am Seil"
+      }
+    },
+    {
+      "slug": "bayesian-curl",
+      "id": "preset-bayesian-curl",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Bayesian cable curl",
+        "fr": "Curl bayésien à la poulie",
+        "de": "Bayesian Curl am Kabelzug"
+      }
+    },
+    {
+      "slug": "high-cable-curl",
+      "id": "preset-high-cable-curl",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["biceps"],
+      "assisted": false,
+      "names": {
+        "en": "High cable curl",
+        "fr": "Curl à la poulie haute",
+        "de": "Curl am hohen Kabelzug"
+      }
+    },
+    {
+      "slug": "zottman-curl",
+      "id": "preset-zottman-curl",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Zottman curl",
+        "fr": "Curl Zottman",
+        "de": "Zottman-Curl"
+      }
+    },
+    {
+      "slug": "cross-body-hammer-curl",
+      "id": "preset-cross-body-hammer-curl",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Cross-body hammer curl",
+        "fr": "Curl marteau croisé",
+        "de": "Hammercurl vor dem Körper"
+      }
+    },
+    {
+      "slug": "machine-preacher-curl",
+      "id": "preset-machine-preacher-curl",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["biceps"],
+      "assisted": false,
+      "names": {
+        "en": "Machine preacher curl",
+        "fr": "Curl au pupitre à la machine",
+        "de": "Scottcurl an der Maschine"
+      }
+    },
+    {
+      "slug": "rope-pushdown",
+      "id": "preset-rope-pushdown",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Rope pushdown",
+        "fr": "Extension triceps à la corde",
+        "de": "Trizepsdrücken am Seil"
+      }
+    },
+    {
+      "slug": "single-arm-pushdown",
+      "id": "preset-single-arm-pushdown",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Single-arm pushdown",
+        "fr": "Extension triceps à un bras à la poulie",
+        "de": "Einarmiges Trizepsdrücken am Kabelzug"
+      }
+    },
+    {
+      "slug": "dumbbell-overhead-extension",
+      "id": "preset-dumbbell-overhead-extension",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Dumbbell overhead extension",
+        "fr": "Extension haltère au-dessus de la tête",
+        "de": "Kurzhantel-Trizepsstrecken über Kopf"
+      }
+    },
+    {
+      "slug": "triceps-kickback",
+      "id": "preset-triceps-kickback",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["triceps"],
+      "assisted": false,
+      "names": {
+        "en": "Triceps kickback",
+        "fr": "Kickback triceps",
+        "de": "Trizeps-Kickback"
+      }
+    },
+    {
+      "slug": "bench-dip",
+      "id": "preset-bench-dip",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["triceps", "chest"],
+      "assisted": false,
+      "names": {
+        "en": "Bench dip",
+        "fr": "Dips sur banc",
+        "de": "Bankdips"
+      },
+      "words": {
+        "en": "dipping",
+        "fr": "dips",
+        "de": "Barrenstütz"
+      }
+    },
+    {
+      "slug": "jm-press",
+      "id": "preset-jm-press",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["triceps", "chest"],
+      "assisted": false,
+      "names": {
+        "en": "JM press",
+        "fr": "JM press",
+        "de": "JM Press"
+      }
+    },
+    {
+      "slug": "reverse-wrist-curl",
+      "id": "preset-reverse-wrist-curl",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "assisted": false,
+      "names": {
+        "en": "Reverse wrist curl",
+        "fr": "Curl poignets inversé",
+        "de": "Handgelenkcurl im Obergriff"
+      }
+    },
+    {
+      "slug": "wrist-roller",
+      "id": "preset-wrist-roller",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "assisted": false,
+      "names": {
+        "en": "Wrist roller",
+        "fr": "Rouleau à poignets",
+        "de": "Handgelenkroller"
+      }
+    },
+    {
+      "slug": "hand-gripper",
+      "id": "preset-hand-gripper",
+      "sport": "gym",
+      "metric": "reps",
+      "assisted": false,
+      "names": {
+        "en": "Hand gripper",
+        "fr": "Pince de musculation",
+        "de": "Handtrainer"
+      }
+    },
+    {
+      "slug": "plate-pinch",
+      "id": "preset-plate-pinch",
+      "sport": "gym",
+      "metric": "time",
+      "assisted": false,
+      "names": {
+        "en": "Plate pinch",
+        "fr": "Pincement de disques",
+        "de": "Plate Pinch"
+      }
+    },
+    {
+      "slug": "bodyweight-squat",
+      "id": "preset-bodyweight-squat",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["quads", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Bodyweight squat",
+        "fr": "Squat au poids du corps",
+        "de": "Kniebeuge ohne Gewicht"
+      }
+    },
+    {
+      "slug": "box-squat",
+      "id": "preset-box-squat",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["quads", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Box squat",
+        "fr": "Squat sur boîte",
+        "de": "Box Squat"
+      }
+    },
+    {
+      "slug": "paused-squat",
+      "id": "preset-paused-squat",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["quads", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Paused squat",
+        "fr": "Squat avec pause",
+        "de": "Kniebeuge mit Pause"
+      }
+    },
+    {
+      "slug": "overhead-squat",
+      "id": "preset-overhead-squat",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["quads", "shoulders", "core"],
+      "assisted": false,
+      "names": {
+        "en": "Overhead squat",
+        "fr": "Squat barre au-dessus de la tête",
+        "de": "Überkopfkniebeuge"
+      }
+    },
+    {
+      "slug": "zercher-squat",
+      "id": "preset-zercher-squat",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["quads", "glutes", "core"],
+      "assisted": false,
+      "names": {
+        "en": "Zercher squat",
+        "fr": "Squat Zercher",
+        "de": "Zercher-Kniebeuge"
+      }
+    },
+    {
+      "slug": "safety-bar-squat",
+      "id": "preset-safety-bar-squat",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["quads", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Safety bar squat",
+        "fr": "Squat à la barre de sécurité",
+        "de": "Kniebeuge mit Safety Bar"
+      }
+    },
+    {
+      "slug": "sumo-squat",
+      "id": "preset-sumo-squat",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["glutes", "quads"],
+      "assisted": false,
+      "names": {
+        "en": "Dumbbell sumo squat",
+        "fr": "Squat sumo haltère",
+        "de": "Sumo-Kniebeuge mit Kurzhantel"
+      },
+      "words": {
+        "en": "plie",
+        "fr": "plié",
+        "de": "Plié"
+      }
+    },
+    {
+      "slug": "v-squat-machine",
+      "id": "preset-v-squat-machine",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["quads", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "V-squat machine",
+        "fr": "V-squat à la machine",
+        "de": "V-Squat-Maschine"
+      }
+    },
+    {
+      "slug": "jump-squat",
+      "id": "preset-jump-squat",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["quads", "glutes", "calves"],
+      "assisted": false,
+      "names": {
+        "en": "Jump squat",
+        "fr": "Squat sauté",
+        "de": "Sprungkniebeuge"
+      }
+    },
+    {
+      "slug": "pistol-squat",
+      "id": "preset-pistol-squat",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["quads", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Pistol squat",
+        "fr": "Squat sur une jambe",
+        "de": "Einbeinige Kniebeuge"
+      }
+    },
+    {
+      "slug": "cossack-squat",
+      "id": "preset-cossack-squat",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["quads", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Cossack squat",
+        "fr": "Squat cosaque",
+        "de": "Kosaken-Kniebeuge"
+      }
+    },
+    {
+      "slug": "wall-sit",
+      "id": "preset-wall-sit",
+      "sport": "gym",
+      "metric": "time",
+      "muscles": ["quads"],
+      "assisted": false,
+      "names": {
+        "en": "Wall sit",
+        "fr": "Chaise contre le mur",
+        "de": "Wandsitzen"
+      },
+      "words": {
+        "en": "isometric",
+        "fr": "isométrique",
+        "de": "isometrisch"
+      }
+    },
+    {
+      "slug": "split-squat",
+      "id": "preset-split-squat",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["quads", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Split squat",
+        "fr": "Squat fendu",
+        "de": "Split Squat"
+      }
+    },
+    {
+      "slug": "reverse-lunge",
+      "id": "preset-reverse-lunge",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["quads", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Reverse lunge",
+        "fr": "Fente arrière",
+        "de": "Ausfallschritt rückwärts"
+      }
+    },
+    {
+      "slug": "forward-lunge",
+      "id": "preset-forward-lunge",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["quads", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Forward lunge",
+        "fr": "Fente avant",
+        "de": "Ausfallschritt vorwärts"
+      }
+    },
+    {
+      "slug": "lateral-lunge",
+      "id": "preset-lateral-lunge",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["glutes", "quads"],
+      "assisted": false,
+      "names": {
+        "en": "Lateral lunge",
+        "fr": "Fente latérale",
+        "de": "Seitlicher Ausfallschritt"
+      }
+    },
+    {
+      "slug": "curtsy-lunge",
+      "id": "preset-curtsy-lunge",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["glutes", "quads"],
+      "assisted": false,
+      "names": {
+        "en": "Curtsy lunge",
+        "fr": "Fente croisée",
+        "de": "Knicks-Ausfallschritt"
+      }
+    },
+    {
+      "slug": "jumping-lunge",
+      "id": "preset-jumping-lunge",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["quads", "glutes", "calves"],
+      "assisted": false,
+      "names": {
+        "en": "Jumping lunge",
+        "fr": "Fente sautée",
+        "de": "Sprung-Ausfallschritt"
+      }
+    },
+    {
+      "slug": "single-leg-press",
+      "id": "preset-single-leg-press",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["quads", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Single-leg press",
+        "fr": "Presse à cuisses à une jambe",
+        "de": "Einbeinige Beinpresse"
+      }
+    },
+    {
+      "slug": "horizontal-leg-press",
+      "id": "preset-horizontal-leg-press",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["quads", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Seated leg press",
+        "fr": "Presse à cuisses horizontale",
+        "de": "Beinpresse horizontal"
+      }
+    },
+    {
+      "slug": "single-leg-extension",
+      "id": "preset-single-leg-extension",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["quads"],
+      "assisted": false,
+      "names": {
+        "en": "Single-leg extension",
+        "fr": "Leg extension à une jambe",
+        "de": "Einbeiniger Beinstrecker"
+      }
+    },
+    {
+      "slug": "reverse-nordic-curl",
+      "id": "preset-reverse-nordic-curl",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["quads"],
+      "assisted": false,
+      "names": {
+        "en": "Reverse Nordic curl",
+        "fr": "Nordic curl inversé",
+        "de": "Reverse Nordic Curl"
+      }
+    },
+    {
+      "slug": "stability-ball-leg-curl",
+      "id": "preset-stability-ball-leg-curl",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["hamstrings", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Stability ball leg curl",
+        "fr": "Leg curl au ballon",
+        "de": "Beinbeuger mit Gymnastikball"
+      }
+    },
+    {
+      "slug": "sliding-leg-curl",
+      "id": "preset-sliding-leg-curl",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["hamstrings", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Sliding leg curl",
+        "fr": "Leg curl glissé",
+        "de": "Gleitender Beinbeuger"
+      }
+    },
+    {
+      "slug": "smith-machine-hip-thrust",
+      "id": "preset-smith-machine-hip-thrust",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["glutes", "hamstrings"],
+      "assisted": false,
+      "names": {
+        "en": "Smith machine hip thrust",
+        "fr": "Hip thrust à la Smith machine",
+        "de": "Hip Thrust an der Multipresse"
+      }
+    },
+    {
+      "slug": "single-leg-hip-thrust",
+      "id": "preset-single-leg-hip-thrust",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["glutes", "hamstrings"],
+      "assisted": false,
+      "names": {
+        "en": "Single-leg hip thrust",
+        "fr": "Hip thrust à une jambe",
+        "de": "Einbeiniger Hip Thrust"
+      }
+    },
+    {
+      "slug": "single-leg-glute-bridge",
+      "id": "preset-single-leg-glute-bridge",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["glutes", "hamstrings"],
+      "assisted": false,
+      "names": {
+        "en": "Single-leg glute bridge",
+        "fr": "Pont fessier à une jambe",
+        "de": "Einbeinige Glute Bridge"
+      }
+    },
+    {
+      "slug": "frog-pump",
+      "id": "preset-frog-pump",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Frog pump",
+        "fr": "Pont fessier en grenouille",
+        "de": "Frog Pump"
+      }
+    },
+    {
+      "slug": "donkey-kick",
+      "id": "preset-donkey-kick",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Donkey kick",
+        "fr": "Kickback au sol",
+        "de": "Donkey Kick"
+      }
+    },
+    {
+      "slug": "fire-hydrant",
+      "id": "preset-fire-hydrant",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Fire hydrant",
+        "fr": "Abduction à quatre pattes",
+        "de": "Fire Hydrant"
+      }
+    },
+    {
+      "slug": "clamshell",
+      "id": "preset-clamshell",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Clamshell",
+        "fr": "Ouverture de hanche au sol",
+        "de": "Clamshell"
+      }
+    },
+    {
+      "slug": "banded-lateral-walk",
+      "id": "preset-banded-lateral-walk",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Banded lateral walk",
+        "fr": "Marche latérale à l’élastique",
+        "de": "Seitgehen mit Band"
+      }
+    },
+    {
+      "slug": "cable-hip-abduction",
+      "id": "preset-cable-hip-abduction",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Cable hip abduction",
+        "fr": "Abduction de hanche à la poulie",
+        "de": "Hüftabduktion am Kabelzug"
+      }
+    },
+    {
+      "slug": "cable-hip-adduction",
+      "id": "preset-cable-hip-adduction",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "assisted": false,
+      "names": {
+        "en": "Cable hip adduction",
+        "fr": "Adduction de hanche à la poulie",
+        "de": "Hüftadduktion am Kabelzug"
+      }
+    },
+    {
+      "slug": "single-leg-calf-raise",
+      "id": "preset-single-leg-calf-raise",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["calves"],
+      "assisted": false,
+      "names": {
+        "en": "Single-leg calf raise",
+        "fr": "Mollets sur une jambe",
+        "de": "Einbeiniges Wadenheben"
+      }
+    },
+    {
+      "slug": "smith-machine-calf-raise",
+      "id": "preset-smith-machine-calf-raise",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["calves"],
+      "assisted": false,
+      "names": {
+        "en": "Smith machine calf raise",
+        "fr": "Mollets à la Smith machine",
+        "de": "Wadenheben an der Multipresse"
+      }
+    },
+    {
+      "slug": "sit-up",
+      "id": "preset-sit-up",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["core"],
+      "assisted": false,
+      "names": {
+        "en": "Sit-up",
+        "fr": "Relevé de buste",
+        "de": "Sit-up"
+      }
+    },
+    {
+      "slug": "decline-sit-up",
+      "id": "preset-decline-sit-up",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["core"],
+      "assisted": false,
+      "names": {
+        "en": "Decline sit-up",
+        "fr": "Relevé de buste décliné",
+        "de": "Sit-up auf der Negativbank"
+      }
+    },
+    {
+      "slug": "bicycle-crunch",
+      "id": "preset-bicycle-crunch",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["core"],
+      "assisted": false,
+      "names": {
+        "en": "Bicycle crunch",
+        "fr": "Crunch bicyclette",
+        "de": "Fahrrad-Crunch"
+      }
+    },
+    {
+      "slug": "reverse-crunch",
+      "id": "preset-reverse-crunch",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["core"],
+      "assisted": false,
+      "names": {
+        "en": "Reverse crunch",
+        "fr": "Crunch inversé",
+        "de": "Reverse Crunch"
+      }
+    },
+    {
+      "slug": "side-crunch",
+      "id": "preset-side-crunch",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["core"],
+      "assisted": false,
+      "names": {
+        "en": "Oblique crunch",
+        "fr": "Crunch oblique",
+        "de": "Seitlicher Crunch"
+      }
+    },
+    {
+      "slug": "lying-leg-raise",
+      "id": "preset-lying-leg-raise",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["core"],
+      "assisted": false,
+      "names": {
+        "en": "Lying leg raise",
+        "fr": "Relevé de jambes allongé",
+        "de": "Beinheben liegend"
+      }
+    },
+    {
+      "slug": "captains-chair-knee-raise",
+      "id": "preset-captains-chair-knee-raise",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["core"],
+      "assisted": false,
+      "names": {
+        "en": "Captain’s chair knee raise",
+        "fr": "Relevé de genoux à la chaise romaine",
+        "de": "Knieheben im Stützgerät"
+      }
+    },
+    {
+      "slug": "toes-to-bar",
+      "id": "preset-toes-to-bar",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["core", "back"],
+      "assisted": false,
+      "names": {
+        "en": "Toes to bar",
+        "fr": "Pieds à la barre",
+        "de": "Toes to Bar"
+      }
+    },
+    {
+      "slug": "v-up",
+      "id": "preset-v-up",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["core"],
+      "assisted": false,
+      "names": {
+        "en": "V-up",
+        "fr": "V-up",
+        "de": "Klappmesser"
+      }
+    },
+    {
+      "slug": "hollow-hold",
+      "id": "preset-hollow-hold",
+      "sport": "gym",
+      "metric": "time",
+      "muscles": ["core"],
+      "assisted": false,
+      "names": {
+        "en": "Hollow hold",
+        "fr": "Gainage creux",
+        "de": "Hollow Hold"
+      }
+    },
+    {
+      "slug": "dead-bug",
+      "id": "preset-dead-bug",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["core"],
+      "assisted": false,
+      "names": {
+        "en": "Dead bug",
+        "fr": "Dead bug",
+        "de": "Dead Bug"
+      }
+    },
+    {
+      "slug": "bird-dog",
+      "id": "preset-bird-dog",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["core", "back"],
+      "assisted": false,
+      "names": {
+        "en": "Bird dog",
+        "fr": "Bird dog",
+        "de": "Vierfüßlerstand diagonal"
+      }
+    },
+    {
+      "slug": "mountain-climber",
+      "id": "preset-mountain-climber",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["core", "quads"],
+      "assisted": false,
+      "names": {
+        "en": "Mountain climber",
+        "fr": "Mountain climber",
+        "de": "Bergsteiger"
+      }
+    },
+    {
+      "slug": "flutter-kick",
+      "id": "preset-flutter-kick",
+      "sport": "gym",
+      "metric": "time",
+      "muscles": ["core"],
+      "assisted": false,
+      "names": {
+        "en": "Flutter kicks",
+        "fr": "Battements de jambes au sol",
+        "de": "Flatterkicks"
+      }
+    },
+    {
+      "slug": "dragon-flag",
+      "id": "preset-dragon-flag",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["core"],
+      "assisted": false,
+      "names": {
+        "en": "Dragon flag",
+        "fr": "Dragon flag",
+        "de": "Dragon Flag"
+      }
+    },
+    {
+      "slug": "l-sit",
+      "id": "preset-l-sit",
+      "sport": "gym",
+      "metric": "time",
+      "muscles": ["core", "triceps"],
+      "assisted": false,
+      "names": {
+        "en": "L-sit",
+        "fr": "Équerre",
+        "de": "L-Sitz"
+      }
+    },
+    {
+      "slug": "pallof-press",
+      "id": "preset-pallof-press",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["core"],
+      "assisted": false,
+      "names": {
+        "en": "Pallof press",
+        "fr": "Pallof press",
+        "de": "Pallof Press"
+      }
+    },
+    {
+      "slug": "dumbbell-side-bend",
+      "id": "preset-dumbbell-side-bend",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["core"],
+      "assisted": false,
+      "names": {
+        "en": "Dumbbell side bend",
+        "fr": "Flexion latérale haltère",
+        "de": "Seitbeugen mit Kurzhantel"
+      }
+    },
+    {
+      "slug": "landmine-rotation",
+      "id": "preset-landmine-rotation",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["core", "shoulders"],
+      "assisted": false,
+      "names": {
+        "en": "Landmine rotation",
+        "fr": "Rotation landmine",
+        "de": "Landmine-Rotation"
+      }
+    },
+    {
+      "slug": "plank-shoulder-tap",
+      "id": "preset-plank-shoulder-tap",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["core", "shoulders"],
+      "assisted": false,
+      "names": {
+        "en": "Plank shoulder tap",
+        "fr": "Planche avec touche d’épaule",
+        "de": "Plank mit Schultertippen"
+      }
+    },
+    {
+      "slug": "copenhagen-plank",
+      "id": "preset-copenhagen-plank",
+      "sport": "gym",
+      "metric": "time",
+      "muscles": ["core"],
+      "assisted": false,
+      "names": {
+        "en": "Copenhagen plank",
+        "fr": "Gainage de Copenhague",
+        "de": "Copenhagen Plank"
+      }
+    },
+    {
+      "slug": "reverse-plank",
+      "id": "preset-reverse-plank",
+      "sport": "gym",
+      "metric": "time",
+      "muscles": ["core", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Reverse plank",
+        "fr": "Gainage inversé",
+        "de": "Umgekehrter Stütz"
+      }
+    },
+    {
+      "slug": "bear-crawl",
+      "id": "preset-bear-crawl",
+      "sport": "gym",
+      "metric": "time",
+      "muscles": ["core", "shoulders"],
+      "assisted": false,
+      "names": {
+        "en": "Bear crawl",
+        "fr": "Marche de l’ours",
+        "de": "Bärengang"
+      }
+    },
+    {
+      "slug": "stability-ball-rollout",
+      "id": "preset-stability-ball-rollout",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["core"],
+      "assisted": false,
+      "names": {
+        "en": "Stability ball rollout",
+        "fr": "Roulement au ballon",
+        "de": "Rollout mit Gymnastikball"
+      }
+    },
+    {
+      "slug": "clean-and-jerk",
+      "id": "preset-clean-and-jerk",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["full_body"],
+      "assisted": false,
+      "names": {
+        "en": "Clean and jerk",
+        "fr": "Épaulé-jeté",
+        "de": "Umsetzen und Stoßen"
+      },
+      "words": {
+        "en": "olympic weightlifting",
+        "fr": "haltérophilie",
+        "de": "Gewichtheben"
+      }
+    },
+    {
+      "slug": "snatch",
+      "id": "preset-snatch",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["full_body"],
+      "assisted": false,
+      "names": {
+        "en": "Snatch",
+        "fr": "Arraché",
+        "de": "Reißen"
+      },
+      "words": {
+        "en": "full olympic weightlifting",
+        "fr": "haltérophilie complet",
+        "de": "Gewichtheben"
+      }
+    },
+    {
+      "slug": "power-snatch",
+      "id": "preset-power-snatch",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["full_body"],
+      "assisted": false,
+      "names": {
+        "en": "Power snatch",
+        "fr": "Arraché en puissance",
+        "de": "Standreißen"
+      }
+    },
+    {
+      "slug": "hang-power-clean",
+      "id": "preset-hang-power-clean",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["full_body"],
+      "assisted": false,
+      "names": {
+        "en": "Hang power clean",
+        "fr": "Épaulé en puissance départ suspendu",
+        "de": "Hang Power Clean"
+      }
+    },
+    {
+      "slug": "squat-clean",
+      "id": "preset-squat-clean",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["full_body"],
+      "assisted": false,
+      "names": {
+        "en": "Clean",
+        "fr": "Épaulé",
+        "de": "Umsetzen in die Hocke"
+      },
+      "words": {
+        "en": "full olympic weightlifting",
+        "fr": "haltérophilie complet",
+        "de": "Gewichtheben"
+      }
+    },
+    {
+      "slug": "clean-pull",
+      "id": "preset-clean-pull",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["full_body"],
+      "assisted": false,
+      "names": {
+        "en": "Clean pull",
+        "fr": "Tirage d’épaulé",
+        "de": "Zug zum Umsetzen"
+      }
+    },
+    {
+      "slug": "thruster",
+      "id": "preset-thruster",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["quads", "shoulders", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Thruster",
+        "fr": "Thruster",
+        "de": "Thruster"
+      }
+    },
+    {
+      "slug": "kettlebell-clean",
+      "id": "preset-kettlebell-clean",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["full_body"],
+      "assisted": false,
+      "names": {
+        "en": "Kettlebell clean",
+        "fr": "Épaulé kettlebell",
+        "de": "Kettlebell Clean"
+      }
+    },
+    {
+      "slug": "kettlebell-snatch",
+      "id": "preset-kettlebell-snatch",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["full_body"],
+      "assisted": false,
+      "names": {
+        "en": "Kettlebell snatch",
+        "fr": "Arraché kettlebell",
+        "de": "Kettlebell-Reißen"
+      }
+    },
+    {
+      "slug": "turkish-get-up",
+      "id": "preset-turkish-get-up",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["full_body"],
+      "assisted": false,
+      "names": {
+        "en": "Turkish get-up",
+        "fr": "Relevé turc",
+        "de": "Türkisches Aufstehen"
+      }
+    },
+    {
+      "slug": "burpee",
+      "id": "preset-burpee",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["full_body"],
+      "assisted": false,
+      "names": {
+        "en": "Burpee",
+        "fr": "Burpee",
+        "de": "Burpee"
+      }
+    },
+    {
+      "slug": "devil-press",
+      "id": "preset-devil-press",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["full_body"],
+      "assisted": false,
+      "names": {
+        "en": "Devil press",
+        "fr": "Devil press",
+        "de": "Devil Press"
+      }
+    },
+    {
+      "slug": "wall-ball",
+      "id": "preset-wall-ball",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["quads", "shoulders", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Wall ball",
+        "fr": "Wall ball",
+        "de": "Wall Ball"
+      }
+    },
+    {
+      "slug": "medicine-ball-slam",
+      "id": "preset-medicine-ball-slam",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["core", "back"],
+      "assisted": false,
+      "names": {
+        "en": "Medicine ball slam",
+        "fr": "Slam au médecine-ball",
+        "de": "Medizinball-Slam"
+      }
+    },
+    {
+      "slug": "medicine-ball-rotational-throw",
+      "id": "preset-medicine-ball-rotational-throw",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["core"],
+      "assisted": false,
+      "names": {
+        "en": "Rotational medicine ball throw",
+        "fr": "Lancer rotatif au médecine-ball",
+        "de": "Medizinball-Rotationswurf"
+      }
+    },
+    {
+      "slug": "box-jump",
+      "id": "preset-box-jump",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["quads", "glutes", "calves"],
+      "assisted": false,
+      "names": {
+        "en": "Box jump",
+        "fr": "Saut sur boîte",
+        "de": "Boxsprung"
+      }
+    },
+    {
+      "slug": "broad-jump",
+      "id": "preset-broad-jump",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["quads", "glutes"],
+      "assisted": false,
+      "names": {
+        "en": "Broad jump",
+        "fr": "Saut en longueur sans élan",
+        "de": "Standweitsprung"
+      }
+    },
+    {
+      "slug": "depth-jump",
+      "id": "preset-depth-jump",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["quads", "calves"],
+      "assisted": false,
+      "names": {
+        "en": "Depth jump",
+        "fr": "Saut en contrebas",
+        "de": "Tiefsprung"
+      }
+    },
+    {
+      "slug": "sled-push",
+      "id": "preset-sled-push",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["quads", "glutes", "calves"],
+      "assisted": false,
+      "names": {
+        "en": "Sled push",
+        "fr": "Poussée de traîneau",
+        "de": "Schlittenschieben"
+      }
+    },
+    {
+      "slug": "sled-pull",
+      "id": "preset-sled-pull",
+      "sport": "gym",
+      "metric": "weight_reps",
+      "muscles": ["back", "hamstrings"],
+      "assisted": false,
+      "names": {
+        "en": "Sled pull",
+        "fr": "Traction de traîneau",
+        "de": "Schlittenziehen"
+      }
+    },
+    {
+      "slug": "tire-flip",
+      "id": "preset-tire-flip",
+      "sport": "gym",
+      "metric": "reps",
+      "muscles": ["full_body"],
+      "assisted": false,
+      "names": {
+        "en": "Tire flip",
+        "fr": "Retournement de pneu",
+        "de": "Reifen umdrehen"
+      }
+    },
+    {
+      "slug": "sandbag-carry",
+      "id": "preset-sandbag-carry",
+      "sport": "gym",
+      "metric": "time",
+      "muscles": ["full_body"],
+      "assisted": false,
+      "names": {
+        "en": "Sandbag carry",
+        "fr": "Porté de sac de sable",
+        "de": "Sandsack tragen"
+      }
+    },
+    {
+      "slug": "suitcase-carry",
+      "id": "preset-suitcase-carry",
+      "sport": "gym",
+      "metric": "time",
+      "muscles": ["core"],
+      "assisted": false,
+      "names": {
+        "en": "Suitcase carry",
+        "fr": "Marche de la valise",
+        "de": "Suitcase Carry"
+      }
+    },
+    {
+      "slug": "overhead-carry",
+      "id": "preset-overhead-carry",
+      "sport": "gym",
+      "metric": "time",
+      "muscles": ["shoulders", "core"],
+      "assisted": false,
+      "names": {
+        "en": "Overhead carry",
+        "fr": "Porté au-dessus de la tête",
+        "de": "Überkopftragen"
+      }
+    },
+    {
+      "slug": "battle-ropes",
+      "id": "preset-battle-ropes",
+      "sport": "gym",
+      "metric": "time",
+      "muscles": ["shoulders", "core"],
+      "assisted": false,
+      "names": {
+        "en": "Battle ropes",
+        "fr": "Corde ondulatoire",
+        "de": "Battle Ropes"
+      }
+    },
+    {
+      "slug": "jump-rope",
+      "id": "preset-jump-rope",
+      "sport": "gym",
+      "metric": "time",
+      "muscles": ["calves"],
+      "assisted": false,
+      "names": {
+        "en": "Jump rope",
+        "fr": "Corde à sauter",
+        "de": "Seilspringen"
+      },
+      "words": {
+        "en": "skipping double unders",
+        "fr": "sauts double unders",
+        "de": "Springseil"
+      }
+    },
+    {
+      "slug": "rowing-machine",
+      "id": "preset-rowing-machine",
+      "sport": "gym",
+      "metric": "distance_time",
+      "muscles": ["full_body"],
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Rowing machine",
+        "fr": "Rameur",
+        "de": "Rudergerät"
+      },
+      "words": {
+        "en": "rower erg ergometer indoor rowing",
+        "fr": "ergomètre rowing",
+        "de": "Ruderergometer"
+      }
+    },
+    {
+      "slug": "stationary-bike",
+      "id": "preset-stationary-bike",
+      "sport": "gym",
+      "metric": "distance_time",
+      "muscles": ["quads"],
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Stationary bike",
+        "fr": "Vélo d’appartement",
+        "de": "Fahrradergometer"
+      },
+      "words": {
+        "en": "cycling spinning exercise bike",
+        "fr": "cyclisme spinning biking",
+        "de": "Radfahren Spinning Heimtrainer"
+      }
+    },
+    {
+      "slug": "air-bike",
+      "id": "preset-air-bike",
+      "sport": "gym",
+      "metric": "distance_time",
+      "muscles": ["full_body"],
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Air bike",
+        "fr": "Vélo à air",
+        "de": "Air Bike"
+      },
+      "words": {
+        "en": "assault fan",
+        "fr": "assault",
+        "de": "Assault"
+      }
+    },
+    {
+      "slug": "ski-erg",
+      "id": "preset-ski-erg",
+      "sport": "gym",
+      "metric": "distance_time",
+      "muscles": ["back", "core", "triceps"],
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Ski erg",
+        "fr": "Ski-ergomètre",
+        "de": "Ski-Ergometer"
+      },
+      "words": {
+        "en": "skierg ergometer",
+        "fr": "skieur ergomètre",
+        "de": "Skilanglauf"
+      }
+    },
+    {
+      "slug": "elliptical",
+      "id": "preset-elliptical",
+      "sport": "gym",
+      "metric": "time",
+      "muscles": ["full_body"],
+      "assisted": false,
+      "names": {
+        "en": "Elliptical trainer",
+        "fr": "Vélo elliptique",
+        "de": "Crosstrainer"
+      },
+      "words": {
+        "en": "cross trainer",
+        "fr": "cross trainer",
+        "de": "Ellipsentrainer"
+      }
+    },
+    {
+      "slug": "stair-climber",
+      "id": "preset-stair-climber",
+      "sport": "gym",
+      "metric": "time",
+      "muscles": ["glutes", "quads"],
+      "assisted": false,
+      "names": {
+        "en": "Stair climber",
+        "fr": "Simulateur d’escalier",
+        "de": "Treppensteiger"
+      },
+      "words": {
+        "en": "stairmaster stepper",
+        "fr": "escalier stepper",
+        "de": "Stepper"
+      }
+    },
+    {
       "slug": "swim-freestyle",
       "id": "preset-swim-freestyle",
       "sport": "swim",
@@ -1857,6 +4259,707 @@
       }
     },
     {
+      "slug": "swim-pull-paddles",
+      "id": "preset-swim-pull-paddles",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "free",
+      "assisted": false,
+      "names": {
+        "en": "Freestyle with paddles",
+        "fr": "Crawl avec plaquettes",
+        "de": "Kraul mit Paddles"
+      },
+      "words": {
+        "en": "hand",
+        "fr": "mains",
+        "de": "Hände"
+      }
+    },
+    {
+      "slug": "swim-fins",
+      "id": "preset-swim-fins",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "free",
+      "assisted": false,
+      "names": {
+        "en": "Freestyle with fins",
+        "fr": "Crawl avec palmes",
+        "de": "Kraul mit Flossen"
+      }
+    },
+    {
+      "slug": "swim-snorkel",
+      "id": "preset-swim-snorkel",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "free",
+      "assisted": false,
+      "names": {
+        "en": "Freestyle with snorkel",
+        "fr": "Crawl avec tuba frontal",
+        "de": "Kraul mit Frontschnorchel"
+      }
+    },
+    {
+      "slug": "swim-open-water",
+      "id": "preset-swim-open-water",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "free",
+      "assisted": false,
+      "names": {
+        "en": "Open-water swim",
+        "fr": "Nage en eau libre",
+        "de": "Freiwasserschwimmen"
+      }
+    },
+    {
+      "slug": "swim-pull-breaststroke",
+      "id": "preset-swim-pull-breaststroke",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "breast",
+      "assisted": false,
+      "names": {
+        "en": "Breaststroke pull",
+        "fr": "Brasse, bras seuls",
+        "de": "Brust-Armzug"
+      }
+    },
+    {
+      "slug": "swim-pull-backstroke",
+      "id": "preset-swim-pull-backstroke",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "back",
+      "assisted": false,
+      "names": {
+        "en": "Backstroke pull",
+        "fr": "Dos, bras seuls",
+        "de": "Rücken-Armzug"
+      }
+    },
+    {
+      "slug": "kick-freestyle",
+      "id": "preset-kick-freestyle",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "kick",
+      "assisted": false,
+      "names": {
+        "en": "Freestyle kick without board",
+        "fr": "Battements de crawl sans planche",
+        "de": "Kraul-Beinschlag ohne Brett"
+      },
+      "words": {
+        "en": "legs only",
+        "fr": "jambes",
+        "de": "nur Beine"
+      }
+    },
+    {
+      "slug": "kick-backstroke",
+      "id": "preset-kick-backstroke",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "kick",
+      "assisted": false,
+      "names": {
+        "en": "Backstroke kick",
+        "fr": "Battements sur le dos",
+        "de": "Rücken-Beinschlag"
+      },
+      "words": {
+        "en": "legs only",
+        "fr": "jambes",
+        "de": "nur Beine"
+      }
+    },
+    {
+      "slug": "kick-breaststroke",
+      "id": "preset-kick-breaststroke",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "kick",
+      "assisted": false,
+      "names": {
+        "en": "Breaststroke kick",
+        "fr": "Ciseaux de brasse",
+        "de": "Brust-Beinschlag"
+      },
+      "words": {
+        "en": "legs only",
+        "fr": "jambes",
+        "de": "nur Beine"
+      }
+    },
+    {
+      "slug": "kick-butterfly",
+      "id": "preset-kick-butterfly",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "kick",
+      "assisted": false,
+      "names": {
+        "en": "Dolphin kick",
+        "fr": "Ondulations papillon",
+        "de": "Delfin-Beinschlag"
+      }
+    },
+    {
+      "slug": "kick-underwater-dolphin",
+      "id": "preset-kick-underwater-dolphin",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "kick",
+      "assisted": false,
+      "names": {
+        "en": "Underwater dolphin kick",
+        "fr": "Ondulations sous l’eau",
+        "de": "Delfinkicks unter Wasser"
+      }
+    },
+    {
+      "slug": "kick-vertical",
+      "id": "preset-kick-vertical",
+      "sport": "swim",
+      "metric": "time",
+      "stroke": "kick",
+      "assisted": false,
+      "names": {
+        "en": "Vertical kick",
+        "fr": "Battements verticaux",
+        "de": "Vertikaler Beinschlag"
+      }
+    },
+    {
+      "slug": "drill-six-kick-switch",
+      "id": "preset-drill-six-kick-switch",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "Six-kick switch",
+        "fr": "Éducatif six battements",
+        "de": "Sechs-Kick-Wechsel"
+      }
+    },
+    {
+      "slug": "drill-zipper",
+      "id": "preset-drill-zipper",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "Zipper drill",
+        "fr": "Éducatif fermeture éclair",
+        "de": "Reißverschluss-Übung"
+      }
+    },
+    {
+      "slug": "drill-shark-fin",
+      "id": "preset-drill-shark-fin",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "Shark fin drill",
+        "fr": "Éducatif aileron de requin",
+        "de": "Haifischflossen-Übung"
+      }
+    },
+    {
+      "slug": "drill-tarzan",
+      "id": "preset-drill-tarzan",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "Head-up freestyle",
+        "fr": "Crawl tête hors de l’eau",
+        "de": "Wasserballkraul"
+      },
+      "words": {
+        "en": "tarzan water polo",
+        "fr": "tarzan water polo",
+        "de": "Kopf über Wasser"
+      }
+    },
+    {
+      "slug": "drill-long-dog",
+      "id": "preset-drill-long-dog",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "Long dog paddle",
+        "fr": "Éducatif du chien",
+        "de": "Hundepaddeln lang"
+      }
+    },
+    {
+      "slug": "drill-superman",
+      "id": "preset-drill-superman",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "Superman glide",
+        "fr": "Glisse superman",
+        "de": "Superman-Gleiten"
+      },
+      "words": {
+        "en": "float",
+        "fr": "flotter",
+        "de": "Schweben"
+      }
+    },
+    {
+      "slug": "drill-breathing-3-5-7",
+      "id": "preset-drill-breathing-3-5-7",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "3-5-7 breathing",
+        "fr": "Respiration 3-5-7",
+        "de": "3-5-7-Atmung"
+      }
+    },
+    {
+      "slug": "drill-kick-on-front-snorkel",
+      "id": "preset-drill-kick-on-front-snorkel",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "Balance kick",
+        "fr": "Éducatif équilibre sur le ventre",
+        "de": "Gleichgewichts-Beinschlag"
+      }
+    },
+    {
+      "slug": "drill-backstroke-single-arm",
+      "id": "preset-drill-backstroke-single-arm",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "Single-arm backstroke",
+        "fr": "Dos à un bras",
+        "de": "Einarmig Rücken"
+      }
+    },
+    {
+      "slug": "drill-double-arm-backstroke",
+      "id": "preset-drill-double-arm-backstroke",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "Double-arm backstroke",
+        "fr": "Dos à deux bras",
+        "de": "Rücken-Gleichschlag"
+      }
+    },
+    {
+      "slug": "drill-backstroke-shoulder-roll",
+      "id": "preset-drill-backstroke-shoulder-roll",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "Backstroke shoulder roll",
+        "fr": "Dos, roulis des épaules",
+        "de": "Rücken-Schulterrolle"
+      }
+    },
+    {
+      "slug": "drill-breaststroke-two-kicks",
+      "id": "preset-drill-breaststroke-two-kicks",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "Two kicks, one pull",
+        "fr": "Brasse deux ciseaux, un bras",
+        "de": "Brust: zwei Beinschläge, ein Armzug"
+      }
+    },
+    {
+      "slug": "drill-breaststroke-dolphin",
+      "id": "preset-drill-breaststroke-dolphin",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "Breaststroke with dolphin kick",
+        "fr": "Brasse avec ondulations",
+        "de": "Brust mit Delfinkick"
+      }
+    },
+    {
+      "slug": "drill-breaststroke-pullout",
+      "id": "preset-drill-breaststroke-pullout",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "Breaststroke pullout",
+        "fr": "Coulée de brasse",
+        "de": "Brust-Tauchzug"
+      }
+    },
+    {
+      "slug": "drill-butterfly-single-arm",
+      "id": "preset-drill-butterfly-single-arm",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "Single-arm butterfly",
+        "fr": "Papillon à un bras",
+        "de": "Einarmig Schmetterling"
+      }
+    },
+    {
+      "slug": "drill-butterfly-body-wave",
+      "id": "preset-drill-butterfly-body-wave",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "Body dolphin",
+        "fr": "Ondulation du corps",
+        "de": "Delfin-Körperwelle"
+      }
+    },
+    {
+      "slug": "drill-front-scull",
+      "id": "preset-drill-front-scull",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "Front scull",
+        "fr": "Godille avant",
+        "de": "Wriggen vorne"
+      }
+    },
+    {
+      "slug": "drill-streamline-push-off",
+      "id": "preset-drill-streamline-push-off",
+      "sport": "swim",
+      "metric": "distance_time",
+      "pace": "100m",
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "Streamline push-off",
+        "fr": "Poussée au mur",
+        "de": "Abstoß in Stromlinie"
+      }
+    },
+    {
+      "slug": "drill-flip-turn",
+      "id": "preset-drill-flip-turn",
+      "sport": "swim",
+      "metric": "distance_time",
+      "distance": 15,
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "Flip turn",
+        "fr": "Virage culbute",
+        "de": "Rollwende"
+      }
+    },
+    {
+      "slug": "drill-dive-start",
+      "id": "preset-drill-dive-start",
+      "sport": "swim",
+      "metric": "distance_time",
+      "distance": 15,
+      "stroke": "drill",
+      "assisted": false,
+      "names": {
+        "en": "Dive start",
+        "fr": "Départ plongé",
+        "de": "Startsprung"
+      }
+    },
+    {
+      "slug": "swim-25-free",
+      "id": "preset-swim-25-free",
+      "sport": "swim",
+      "metric": "distance_time",
+      "distance": 25,
+      "stroke": "free",
+      "assisted": false,
+      "names": {
+        "en": "25 m freestyle",
+        "fr": "25 m crawl",
+        "de": "25 m Kraul"
+      }
+    },
+    {
+      "slug": "swim-200-free",
+      "id": "preset-swim-200-free",
+      "sport": "swim",
+      "metric": "distance_time",
+      "distance": 200,
+      "stroke": "free",
+      "assisted": false,
+      "names": {
+        "en": "200 m freestyle",
+        "fr": "200 m crawl",
+        "de": "200 m Kraul"
+      }
+    },
+    {
+      "slug": "swim-800-free",
+      "id": "preset-swim-800-free",
+      "sport": "swim",
+      "metric": "distance_time",
+      "distance": 800,
+      "stroke": "free",
+      "assisted": false,
+      "names": {
+        "en": "800 m freestyle",
+        "fr": "800 m crawl",
+        "de": "800 m Kraul"
+      }
+    },
+    {
+      "slug": "swim-1500-free",
+      "id": "preset-swim-1500-free",
+      "sport": "swim",
+      "metric": "distance_time",
+      "distance": 1500,
+      "stroke": "free",
+      "assisted": false,
+      "names": {
+        "en": "1500 m freestyle",
+        "fr": "1500 m crawl",
+        "de": "1500 m Kraul"
+      }
+    },
+    {
+      "slug": "swim-50-back",
+      "id": "preset-swim-50-back",
+      "sport": "swim",
+      "metric": "distance_time",
+      "distance": 50,
+      "stroke": "back",
+      "assisted": false,
+      "names": {
+        "en": "50 m backstroke",
+        "fr": "50 m dos",
+        "de": "50 m Rücken"
+      }
+    },
+    {
+      "slug": "swim-100-back",
+      "id": "preset-swim-100-back",
+      "sport": "swim",
+      "metric": "distance_time",
+      "distance": 100,
+      "stroke": "back",
+      "assisted": false,
+      "names": {
+        "en": "100 m backstroke",
+        "fr": "100 m dos",
+        "de": "100 m Rücken"
+      }
+    },
+    {
+      "slug": "swim-200-back",
+      "id": "preset-swim-200-back",
+      "sport": "swim",
+      "metric": "distance_time",
+      "distance": 200,
+      "stroke": "back",
+      "assisted": false,
+      "names": {
+        "en": "200 m backstroke",
+        "fr": "200 m dos",
+        "de": "200 m Rücken"
+      }
+    },
+    {
+      "slug": "swim-50-breast",
+      "id": "preset-swim-50-breast",
+      "sport": "swim",
+      "metric": "distance_time",
+      "distance": 50,
+      "stroke": "breast",
+      "assisted": false,
+      "names": {
+        "en": "50 m breaststroke",
+        "fr": "50 m brasse",
+        "de": "50 m Brust"
+      }
+    },
+    {
+      "slug": "swim-100-breast",
+      "id": "preset-swim-100-breast",
+      "sport": "swim",
+      "metric": "distance_time",
+      "distance": 100,
+      "stroke": "breast",
+      "assisted": false,
+      "names": {
+        "en": "100 m breaststroke",
+        "fr": "100 m brasse",
+        "de": "100 m Brust"
+      }
+    },
+    {
+      "slug": "swim-200-breast",
+      "id": "preset-swim-200-breast",
+      "sport": "swim",
+      "metric": "distance_time",
+      "distance": 200,
+      "stroke": "breast",
+      "assisted": false,
+      "names": {
+        "en": "200 m breaststroke",
+        "fr": "200 m brasse",
+        "de": "200 m Brust"
+      }
+    },
+    {
+      "slug": "swim-50-fly",
+      "id": "preset-swim-50-fly",
+      "sport": "swim",
+      "metric": "distance_time",
+      "distance": 50,
+      "stroke": "fly",
+      "assisted": false,
+      "names": {
+        "en": "50 m butterfly",
+        "fr": "50 m papillon",
+        "de": "50 m Schmetterling"
+      }
+    },
+    {
+      "slug": "swim-100-fly",
+      "id": "preset-swim-100-fly",
+      "sport": "swim",
+      "metric": "distance_time",
+      "distance": 100,
+      "stroke": "fly",
+      "assisted": false,
+      "names": {
+        "en": "100 m butterfly",
+        "fr": "100 m papillon",
+        "de": "100 m Schmetterling"
+      }
+    },
+    {
+      "slug": "swim-200-fly",
+      "id": "preset-swim-200-fly",
+      "sport": "swim",
+      "metric": "distance_time",
+      "distance": 200,
+      "stroke": "fly",
+      "assisted": false,
+      "names": {
+        "en": "200 m butterfly",
+        "fr": "200 m papillon",
+        "de": "200 m Schmetterling"
+      }
+    },
+    {
+      "slug": "swim-100-medley",
+      "id": "preset-swim-100-medley",
+      "sport": "swim",
+      "metric": "distance_time",
+      "distance": 100,
+      "stroke": "im",
+      "assisted": false,
+      "names": {
+        "en": "100 m individual medley",
+        "fr": "100 m 4 nages",
+        "de": "100 m Lagen"
+      }
+    },
+    {
+      "slug": "swim-200-medley",
+      "id": "preset-swim-200-medley",
+      "sport": "swim",
+      "metric": "distance_time",
+      "distance": 200,
+      "stroke": "im",
+      "assisted": false,
+      "names": {
+        "en": "200 m individual medley",
+        "fr": "200 m 4 nages",
+        "de": "200 m Lagen"
+      }
+    },
+    {
+      "slug": "swim-400-medley",
+      "id": "preset-swim-400-medley",
+      "sport": "swim",
+      "metric": "distance_time",
+      "distance": 400,
+      "stroke": "im",
+      "assisted": false,
+      "names": {
+        "en": "400 m individual medley",
+        "fr": "400 m 4 nages",
+        "de": "400 m Lagen"
+      }
+    },
+    {
       "slug": "run-easy",
       "id": "preset-run-easy",
       "sport": "running",
@@ -2049,6 +5152,639 @@
         "en": "Marathon",
         "fr": "Marathon",
         "de": "Marathon"
+      }
+    },
+    {
+      "slug": "run-recovery",
+      "id": "preset-run-recovery",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Recovery run",
+        "fr": "Footing de récupération",
+        "de": "Regenerationslauf"
+      }
+    },
+    {
+      "slug": "run-steady",
+      "id": "preset-run-steady",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Steady run",
+        "fr": "Course en endurance active",
+        "de": "Zügiger Dauerlauf"
+      }
+    },
+    {
+      "slug": "run-marathon-pace",
+      "id": "preset-run-marathon-pace",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Marathon-pace run",
+        "fr": "Course à allure marathon",
+        "de": "Lauf im Marathontempo"
+      }
+    },
+    {
+      "slug": "run-half-pace",
+      "id": "preset-run-half-pace",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Half-marathon-pace run",
+        "fr": "Course à allure semi-marathon",
+        "de": "Lauf im Halbmarathontempo"
+      }
+    },
+    {
+      "slug": "run-cruise-intervals",
+      "id": "preset-run-cruise-intervals",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Cruise intervals",
+        "fr": "Intervalles au seuil",
+        "de": "Schwellenintervalle"
+      },
+      "words": {
+        "en": "interval",
+        "fr": "fractionné",
+        "de": "Intervalltraining"
+      }
+    },
+    {
+      "slug": "run-vo2max",
+      "id": "preset-run-vo2max",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "VO2max intervals",
+        "fr": "Intervalles VMA",
+        "de": "VO2max-Intervalle"
+      },
+      "words": {
+        "en": "mas vma interval",
+        "fr": "fractionné court",
+        "de": "Intervalltraining"
+      }
+    },
+    {
+      "slug": "run-30-30",
+      "id": "preset-run-30-30",
+      "sport": "running",
+      "metric": "time",
+      "assisted": false,
+      "names": {
+        "en": "30/30 intervals",
+        "fr": "30/30",
+        "de": "30/30-Intervalle"
+      },
+      "words": {
+        "en": "vo2max",
+        "fr": "fractionné vma",
+        "de": "Intervalltraining"
+      }
+    },
+    {
+      "slug": "run-trail",
+      "id": "preset-run-trail",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Trail run",
+        "fr": "Trail",
+        "de": "Traillauf"
+      },
+      "words": {
+        "en": "off road path",
+        "fr": "sentier",
+        "de": "Gelände"
+      }
+    },
+    {
+      "slug": "run-treadmill",
+      "id": "preset-run-treadmill",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Treadmill run",
+        "fr": "Course sur tapis",
+        "de": "Laufbandlauf"
+      },
+      "words": {
+        "en": "indoor",
+        "fr": "intérieur",
+        "de": "drinnen"
+      }
+    },
+    {
+      "slug": "run-incline-walk",
+      "id": "preset-run-incline-walk",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Incline treadmill walk",
+        "fr": "Marche inclinée sur tapis",
+        "de": "Gehen auf dem Laufband mit Steigung"
+      }
+    },
+    {
+      "slug": "run-walk",
+      "id": "preset-run-walk",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Run-walk",
+        "fr": "Alternance course et marche",
+        "de": "Laufen und Gehen im Wechsel"
+      }
+    },
+    {
+      "slug": "run-downhill",
+      "id": "preset-run-downhill",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Downhill run",
+        "fr": "Course en descente",
+        "de": "Bergablauf"
+      }
+    },
+    {
+      "slug": "run-stairs",
+      "id": "preset-run-stairs",
+      "sport": "running",
+      "metric": "time",
+      "assisted": false,
+      "names": {
+        "en": "Stair run",
+        "fr": "Montées d’escaliers",
+        "de": "Treppenlauf"
+      }
+    },
+    {
+      "slug": "run-hill-sprints",
+      "id": "preset-run-hill-sprints",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Hill sprints",
+        "fr": "Sprints en côte",
+        "de": "Bergsprints"
+      }
+    },
+    {
+      "slug": "run-cross-country",
+      "id": "preset-run-cross-country",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Cross-country run",
+        "fr": "Cross",
+        "de": "Crosslauf"
+      }
+    },
+    {
+      "slug": "run-shuttle",
+      "id": "preset-run-shuttle",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Shuttle run",
+        "fr": "Course navette",
+        "de": "Pendellauf"
+      },
+      "words": {
+        "en": "beep",
+        "fr": "luc léger",
+        "de": "Beep-Test"
+      }
+    },
+    {
+      "slug": "run-cooper-test",
+      "id": "preset-run-cooper-test",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "12-minute Cooper test",
+        "fr": "Test de Cooper",
+        "de": "Cooper-Test"
+      }
+    },
+    {
+      "slug": "walk-brisk",
+      "id": "preset-walk-brisk",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Brisk walk",
+        "fr": "Marche rapide",
+        "de": "Zügiges Gehen"
+      }
+    },
+    {
+      "slug": "hike",
+      "id": "preset-hike",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Hike",
+        "fr": "Randonnée",
+        "de": "Wandern"
+      }
+    },
+    {
+      "slug": "sprint-acceleration",
+      "id": "preset-sprint-acceleration",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Acceleration sprint",
+        "fr": "Accélération progressive",
+        "de": "Beschleunigungslauf"
+      }
+    },
+    {
+      "slug": "sprint-block-start",
+      "id": "preset-sprint-block-start",
+      "sport": "running",
+      "metric": "reps",
+      "assisted": false,
+      "names": {
+        "en": "Block start",
+        "fr": "Départ en starting-blocks",
+        "de": "Startblock-Start"
+      }
+    },
+    {
+      "slug": "sprint-flying-30",
+      "id": "preset-sprint-flying-30",
+      "sport": "running",
+      "metric": "distance_time",
+      "distance": 30,
+      "assisted": false,
+      "names": {
+        "en": "Flying 30 m",
+        "fr": "30 m lancé",
+        "de": "30 m fliegend"
+      },
+      "words": {
+        "en": "fly",
+        "fr": "vitesse",
+        "de": "Geschwindigkeit"
+      }
+    },
+    {
+      "slug": "run-60",
+      "id": "preset-run-60",
+      "sport": "running",
+      "metric": "distance_time",
+      "distance": 60,
+      "assisted": false,
+      "names": {
+        "en": "60 m sprint",
+        "fr": "Sprint 60 m",
+        "de": "60-m-Sprint"
+      }
+    },
+    {
+      "slug": "run-100",
+      "id": "preset-run-100",
+      "sport": "running",
+      "metric": "distance_time",
+      "distance": 100,
+      "assisted": false,
+      "names": {
+        "en": "100 m sprint",
+        "fr": "Sprint 100 m",
+        "de": "100-m-Sprint"
+      }
+    },
+    {
+      "slug": "run-300",
+      "id": "preset-run-300",
+      "sport": "running",
+      "metric": "distance_time",
+      "distance": 300,
+      "assisted": false,
+      "names": {
+        "en": "300 m repeat",
+        "fr": "Répétition 300 m",
+        "de": "300-m-Wiederholung"
+      }
+    },
+    {
+      "slug": "run-600",
+      "id": "preset-run-600",
+      "sport": "running",
+      "metric": "distance_time",
+      "distance": 600,
+      "assisted": false,
+      "names": {
+        "en": "600 m repeat",
+        "fr": "Répétition 600 m",
+        "de": "600-m-Wiederholung"
+      }
+    },
+    {
+      "slug": "run-1200",
+      "id": "preset-run-1200",
+      "sport": "running",
+      "metric": "distance_time",
+      "distance": 1200,
+      "assisted": false,
+      "names": {
+        "en": "1200 m repeat",
+        "fr": "Répétition 1200 m",
+        "de": "1200-m-Wiederholung"
+      }
+    },
+    {
+      "slug": "run-1500",
+      "id": "preset-run-1500",
+      "sport": "running",
+      "metric": "distance_time",
+      "distance": 1500,
+      "assisted": false,
+      "names": {
+        "en": "1500 m",
+        "fr": "1500 m",
+        "de": "1500 m"
+      }
+    },
+    {
+      "slug": "run-mile",
+      "id": "preset-run-mile",
+      "sport": "running",
+      "metric": "distance_time",
+      "distance": 1609.344,
+      "assisted": false,
+      "names": {
+        "en": "Mile",
+        "fr": "Mile",
+        "de": "Meile"
+      }
+    },
+    {
+      "slug": "run-2000",
+      "id": "preset-run-2000",
+      "sport": "running",
+      "metric": "distance_time",
+      "distance": 2000,
+      "assisted": false,
+      "names": {
+        "en": "2000 m repeat",
+        "fr": "Répétition 2000 m",
+        "de": "2000-m-Wiederholung"
+      }
+    },
+    {
+      "slug": "run-3000",
+      "id": "preset-run-3000",
+      "sport": "running",
+      "metric": "distance_time",
+      "distance": 3000,
+      "assisted": false,
+      "names": {
+        "en": "3000 m",
+        "fr": "3000 m",
+        "de": "3000 m"
+      }
+    },
+    {
+      "slug": "run-15k",
+      "id": "preset-run-15k",
+      "sport": "running",
+      "metric": "distance_time",
+      "distance": 15000,
+      "assisted": false,
+      "names": {
+        "en": "15 km",
+        "fr": "15 km",
+        "de": "15 km"
+      }
+    },
+    {
+      "slug": "run-10-miles",
+      "id": "preset-run-10-miles",
+      "sport": "running",
+      "metric": "distance_time",
+      "distance": 16093.44,
+      "assisted": false,
+      "names": {
+        "en": "10 miles",
+        "fr": "10 miles",
+        "de": "10 Meilen"
+      }
+    },
+    {
+      "slug": "run-30k",
+      "id": "preset-run-30k",
+      "sport": "running",
+      "metric": "distance_time",
+      "distance": 30000,
+      "assisted": false,
+      "names": {
+        "en": "30 km",
+        "fr": "30 km",
+        "de": "30 km"
+      }
+    },
+    {
+      "slug": "run-50k",
+      "id": "preset-run-50k",
+      "sport": "running",
+      "metric": "distance_time",
+      "distance": 50000,
+      "assisted": false,
+      "names": {
+        "en": "50 km ultra",
+        "fr": "Ultra 50 km",
+        "de": "50-km-Ultralauf"
+      }
+    },
+    {
+      "slug": "run-100k",
+      "id": "preset-run-100k",
+      "sport": "running",
+      "metric": "distance_time",
+      "distance": 100000,
+      "assisted": false,
+      "names": {
+        "en": "100 km ultra",
+        "fr": "Ultra 100 km",
+        "de": "100-km-Ultralauf"
+      }
+    },
+    {
+      "slug": "drill-a-skip",
+      "id": "preset-drill-a-skip",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "A-skip",
+        "fr": "A-skip",
+        "de": "A-Skip"
+      }
+    },
+    {
+      "slug": "drill-b-skip",
+      "id": "preset-drill-b-skip",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "B-skip",
+        "fr": "B-skip",
+        "de": "B-Skip"
+      }
+    },
+    {
+      "slug": "drill-high-knees",
+      "id": "preset-drill-high-knees",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "High knees",
+        "fr": "Montées de genoux",
+        "de": "Kniehebelauf"
+      }
+    },
+    {
+      "slug": "drill-butt-kicks",
+      "id": "preset-drill-butt-kicks",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Butt kicks",
+        "fr": "Talons-fesses",
+        "de": "Anfersen"
+      }
+    },
+    {
+      "slug": "drill-bounding",
+      "id": "preset-drill-bounding",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Bounding",
+        "fr": "Foulées bondissantes",
+        "de": "Sprunglauf"
+      }
+    },
+    {
+      "slug": "drill-carioca",
+      "id": "preset-drill-carioca",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Carioca",
+        "fr": "Pas croisés",
+        "de": "Kreuzschritte"
+      },
+      "words": {
+        "en": "grapevine",
+        "fr": "carioca",
+        "de": "Überkreuzlauf"
+      }
+    },
+    {
+      "slug": "drill-straight-leg-run",
+      "id": "preset-drill-straight-leg-run",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Straight-leg run",
+        "fr": "Course jambes tendues",
+        "de": "Lauf mit gestreckten Beinen"
+      }
+    },
+    {
+      "slug": "drill-ankling",
+      "id": "preset-drill-ankling",
+      "sport": "running",
+      "metric": "distance_time",
+      "pace": "km",
+      "assisted": false,
+      "names": {
+        "en": "Ankling",
+        "fr": "Griffés de cheville",
+        "de": "Fußgelenkslauf"
+      }
+    },
+    {
+      "slug": "drill-single-leg-hop",
+      "id": "preset-drill-single-leg-hop",
+      "sport": "running",
+      "metric": "reps",
+      "assisted": false,
+      "names": {
+        "en": "Single-leg hop",
+        "fr": "Cloche-pied",
+        "de": "Einbeinsprünge"
+      }
+    },
+    {
+      "slug": "drill-hurdle-hop",
+      "id": "preset-drill-hurdle-hop",
+      "sport": "running",
+      "metric": "reps",
+      "assisted": false,
+      "names": {
+        "en": "Hurdle hop",
+        "fr": "Sauts de haies",
+        "de": "Hürdensprünge"
       }
     }
   ],

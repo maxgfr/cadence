@@ -54,17 +54,23 @@ describe('exercise search', () => {
     const { presets } = searchExercises('high row', library, 'fr')
     expect(presets.map((p) => p.slug)).toEqual(['machine-high-row'])
     expect(presets[0]?.name).toBe('Tirage haut à la machine')
-    expect(searchExercises('lat pulldown', library, 'en').presets).toEqual([])
+    // The one they have is found, its variants are offered.
+    expect(names(searchExercises('lat pulldown', library, 'en').matches)).toEqual(['Lat pulldown'])
+    expect(presetsFor('lat pulldown')).toEqual([
+      'close-grip-lat-pulldown',
+      'reverse-grip-lat-pulldown',
+      'single-arm-lat-pulldown',
+    ])
   })
 
   test('a machine is also found by what a gym calls it', () => {
     const slugs = (query: string) => searchExercises(query, library, 'en').presets.map((p) => p.slug)
     const thighs: PresetSlug[] = ['hip-abduction-machine', 'hip-adduction-machine']
     // One machine closes and opens the thighs: either name brings both movements.
-    expect(slugs('adduction')).toEqual(thighs)
+    expect(slugs('adduction')).toEqual([...thighs, 'cable-hip-adduction'])
     expect(slugs('abductor')).toEqual(thighs)
     expect(slugs('fermer cuisses')).toEqual(thighs)
-    expect(slugs('neck press')).toEqual(['neck-press-machine'])
+    expect(slugs('neck press')).toEqual(['neck-press-machine', 'behind-the-neck-press'])
     const mine = buildPreset({
       sports: ['gym'],
       withPrograms: false,
@@ -86,16 +92,18 @@ describe('exercise search', () => {
     expect(names(searchExercises('chest fly', library, 'en').matches)).toEqual(['Pec deck'])
     expect(presetsFor('military press')).toEqual(['overhead-press'])
     expect(presetsFor('rdl')).toEqual(['romanian-deadlift'])
-    expect(presetsFor('hyperextension')).toEqual(['back-extension'])
-    expect(presetsFor('crunches')).toEqual(['crunch', 'cable-crunch', 'ab-crunch-machine'])
-    expect(presetsFor('pull ups')).toEqual(['pull-up', 'assisted-pull-up'])
+    expect(presetsFor('hyperextension')).toEqual(['back-extension', 'reverse-hyperextension'])
+    expect(presetsFor('crunches').slice(0, 3)).toEqual(['crunch', 'cable-crunch', 'ab-crunch-machine'])
+    expect(presetsFor('pull ups').slice(0, 2)).toEqual(['pull-up', 'assisted-pull-up'])
     expect(presetsFor('tractions')).toContain('pull-up')
     expect(presetsFor('élévations latérales')).toContain('lateral-raise')
     expect(presetsFor('abs')).not.toContain('hip-abduction-machine')
   })
 
   test('a word is found inside another from five letters only', () => {
-    expect(presetsFor('velo')).toEqual([])
+    // "Vélo" is a bike, not the middle of "développé".
+    expect(presetsFor('velo')).toEqual(['stationary-bike', 'air-bike', 'elliptical'])
+    expect(presetsFor('elop')).toEqual([])
     expect(names(searchExercises('latziehen', library, 'en').matches)).toEqual(['Lat pulldown'])
   })
 
