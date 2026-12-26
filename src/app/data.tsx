@@ -3,6 +3,7 @@ import type { DemoSport } from '../core/demo/catalog.ts'
 import { buildDemo, demoRemoval } from '../core/demo/demo.ts'
 import { setDisplayLocale } from '../core/i18n/index.ts'
 import { type ExerciseIndex, indexExercises, sortedExercises } from '../core/library/exercises.ts'
+import { nameExercises } from '../core/library/names.ts'
 import { presetSlugOf } from '../core/library/search.ts'
 import { todayIso } from '../core/model/dates.ts'
 import {
@@ -54,7 +55,7 @@ export interface Data {
   /** The user's disciplines, in the order created. */
   disciplines: Discipline[]
   disciplineIndex: ReadonlyMap<string, Discipline>
-  /** The user's exercises, sorted by name. */
+  /** The user's exercises, named in their language for exercises (`nameExercises`) and sorted by name. */
   exercises: Exercise[]
   index: ExerciseIndex
   programs: Program[]
@@ -603,7 +604,7 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
 
   const value = useMemo<Data | null>(() => {
     if (!state) return null
-    const exercises = sortedExercises(state.exercises)
+    const exercises = sortedExercises(nameExercises(state.exercises, state.settings.exerciseLanguage))
     return {
       ...state,
       saveFailures,

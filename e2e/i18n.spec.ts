@@ -66,18 +66,26 @@ for (const locale of ['fr', 'de'] as const satisfies readonly Locale[]) {
         await check(page, path)
       }
 
-      // Logging: the demo's exercises in the language, and decimals with a comma.
+      // Logging: decimals with a comma, and exercise names in English until another language is chosen for them.
       await page.goto('./')
       await page
         .getByRole('button', { name: new RegExp(`^${t.demo.days.fullBodyA}`) })
         .first()
         .click()
-      const squat = t.demo.exercises['back-squat']
+      const squat = messagesFor('en').demo.exercises['back-squat']
       const weight = page.getByLabel(t.log.setField(squat, 1, 'kg'))
       await weight.fill('82,5')
       await weight.blur()
       await expect(weight).toHaveValue('82,5')
       await check(page, 'log')
+
+      await page.goto('./#/settings')
+      await page
+        .getByRole('combobox', { name: t.settings.exerciseLanguage })
+        .selectOption({ label: LANGUAGE_NAMES[locale] })
+      await page.goto('./#/exercises')
+      await expect(page.getByText(t.demo.exercises['back-squat'], { exact: true })).toBeVisible()
+      await expect(page.getByText(squat, { exact: true })).toHaveCount(0)
     })
 
     test('the language can be changed in Settings, the system one included', async ({ page }) => {

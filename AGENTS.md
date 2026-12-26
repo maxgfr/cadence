@@ -38,6 +38,8 @@ test is fixed in the code. A release step rejected by GitHub with no change on o
   example data: stable `preset-*` ids, written through `app/data.tsx`, and an exercise or discipline they already have
   (under any language's name) is reused, not duplicated. New exercise and machine names follow
   `settings.exerciseLanguage` (English by default), for presets and AI alike; a preset's other text follows the interface.
+  Preset and demo exercises are shown in that language whatever they were added in (`core/library/names.ts`, applied in
+  `app/data.tsx`; what is stored is not rewritten), unless the athlete renamed them.
   Preset programs follow the code: built with stable ids (week, day and block by position), rebuilt on load
   (`core/presets/refresh.ts`, idempotent, never re-adding one deleted), read-only in the interface and changed only
   through a customized copy of the athlete's own (the coach's changes too).

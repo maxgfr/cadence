@@ -7,7 +7,8 @@ export const settings = namespace(
     language: 'Language',
     languageSystem: 'System',
     exerciseLanguage: 'Exercise and machine names',
-    exerciseLanguageHint: 'The language the coach and presets name them in, whatever the language above.',
+    exerciseLanguageHint:
+      'The language of the presets, the demo and the coach, whatever the language above. Names you typed stay.',
     mode: 'Mode',
     units: 'Units and display',
     metres: 'metres',
@@ -114,7 +115,7 @@ export const settings = namespace(
     languageSystem: 'Système',
     exerciseLanguage: 'Noms des exercices et machines',
     exerciseLanguageHint:
-      'La langue dans laquelle le coach et les presets les nomment, quelle que soit la langue ci-dessus.',
+      'La langue des presets, de la démo et du coach, quelle que soit la langue ci-dessus. Les noms que vous avez saisis restent.',
     mode: 'Mode',
     units: 'Unités et affichage',
     metres: 'mètres',
@@ -220,7 +221,8 @@ export const settings = namespace(
     language: 'Sprache',
     languageSystem: 'System',
     exerciseLanguage: 'Namen von Übungen und Geräten',
-    exerciseLanguageHint: 'Die Sprache, in der Coach und Vorlagen sie benennen, unabhängig von der Sprache oben.',
+    exerciseLanguageHint:
+      'Die Sprache von Vorlagen, Demo und Coach, unabhängig von der Sprache oben. Selbst eingegebene Namen bleiben.',
     mode: 'Modus',
     units: 'Einheiten und Anzeige',
     metres: 'Meter',
