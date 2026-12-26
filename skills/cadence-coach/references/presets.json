@@ -2092,7 +2092,7 @@
             },
             {
               "slug": "incline-machine-press",
-              "sets": 4,
+              "sets": 3,
               "reps": 8,
               "intensity": {
                 "kind": "rpe",
@@ -2122,7 +2122,7 @@
             },
             {
               "slug": "pec-deck",
-              "sets": 4,
+              "sets": 3,
               "reps": 10,
               "intensity": {
                 "kind": "rpe",
@@ -2152,13 +2152,28 @@
             },
             {
               "slug": "triceps-pushdown",
-              "sets": 4,
+              "sets": 3,
               "reps": 10,
               "intensity": {
                 "kind": "rpe",
                 "value": 9
               },
               "rest": 90,
+              "notes": {
+                "en": "10–15 reps. Once every set reaches 15, add the smallest load step.",
+                "fr": "10 à 15 répétitions. Dès que chaque série atteint 15, monte la charge du plus petit cran.",
+                "de": "10–15 Wiederholungen. Schaffst du in jedem Satz 15, erhöhe das Gewicht um die kleinste Stufe."
+              }
+            },
+            {
+              "slug": "ab-crunch-machine",
+              "sets": 3,
+              "reps": 10,
+              "intensity": {
+                "kind": "rpe",
+                "value": 8
+              },
+              "rest": 60,
               "notes": {
                 "en": "10–15 reps. Once every set reaches 15, add the smallest load step.",
                 "fr": "10 à 15 répétitions. Dès que chaque série atteint 15, monte la charge du plus petit cran.",
@@ -2179,22 +2194,6 @@
                 "en": "On a cable. 10–15 reps. Once every set reaches 15, add the smallest load step.",
                 "fr": "À la poulie. 10 à 15 répétitions. Dès que chaque série atteint 15, monte la charge du plus petit cran.",
                 "de": "Am Kabelzug. 10–15 Wiederholungen. Schaffst du in jedem Satz 15, erhöhe das Gewicht um die kleinste Stufe."
-              }
-            },
-            {
-              "slug": "ab-crunch-machine",
-              "sets": 3,
-              "reps": 10,
-              "intensity": {
-                "kind": "rpe",
-                "value": 8
-              },
-              "rest": 60,
-              "optional": true,
-              "notes": {
-                "en": "10–15 reps. Once every set reaches 15, add the smallest load step.",
-                "fr": "10 à 15 répétitions. Dès que chaque série atteint 15, monte la charge du plus petit cran.",
-                "de": "10–15 Wiederholungen. Schaffst du in jedem Satz 15, erhöhe das Gewicht um die kleinste Stufe."
               }
             }
           ]
@@ -2282,7 +2281,7 @@
               }
             },
             {
-              "slug": "shrug",
+              "slug": "cable-curl",
               "sets": 3,
               "reps": 10,
               "intensity": {
@@ -2297,35 +2296,19 @@
               }
             },
             {
-              "slug": "lower-back-machine",
+              "slug": "shrug",
               "sets": 3,
-              "reps": 12,
+              "reps": 10,
               "intensity": {
                 "kind": "rpe",
-                "value": 8
+                "value": 9
               },
-              "rest": 90,
+              "rest": 60,
               "optional": true,
               "notes": {
-                "en": "12–15 reps. Once every set reaches 15, add the smallest load step.",
-                "fr": "12 à 15 répétitions. Dès que chaque série atteint 15, monte la charge du plus petit cran.",
-                "de": "12–15 Wiederholungen. Schaffst du in jedem Satz 15, erhöhe das Gewicht um die kleinste Stufe."
-              }
-            },
-            {
-              "slug": "machine-high-row",
-              "sets": 3,
-              "reps": 8,
-              "intensity": {
-                "kind": "rpe",
-                "value": 8
-              },
-              "rest": 120,
-              "optional": true,
-              "notes": {
-                "en": "8–12 reps. Once every set reaches 12, add the smallest load step.",
-                "fr": "8 à 12 répétitions. Dès que chaque série atteint 12, monte la charge du plus petit cran.",
-                "de": "8–12 Wiederholungen. Schaffst du in jedem Satz 12, erhöhe das Gewicht um die kleinste Stufe."
+                "en": "10–15 reps. Once every set reaches 15, add the smallest load step.",
+                "fr": "10 à 15 répétitions. Dès que chaque série atteint 15, monte la charge du plus petit cran.",
+                "de": "10–15 Wiederholungen. Schaffst du in jedem Satz 15, erhöhe das Gewicht um die kleinste Stufe."
               }
             },
             {
@@ -2342,22 +2325,6 @@
                 "en": "On a cable with a rope. 10–15 reps. Once every set reaches 15, add the smallest load step.",
                 "fr": "À la poulie, avec une corde. 10 à 15 répétitions. Dès que chaque série atteint 15, monte la charge du plus petit cran.",
                 "de": "Am Kabelzug mit Seil. 10–15 Wiederholungen. Schaffst du in jedem Satz 15, erhöhe das Gewicht um die kleinste Stufe."
-              }
-            },
-            {
-              "slug": "ab-crunch-machine",
-              "sets": 3,
-              "reps": 10,
-              "intensity": {
-                "kind": "rpe",
-                "value": 8
-              },
-              "rest": 60,
-              "optional": true,
-              "notes": {
-                "en": "10–15 reps. Once every set reaches 15, add the smallest load step.",
-                "fr": "10 à 15 répétitions. Dès que chaque série atteint 15, monte la charge du plus petit cran.",
-                "de": "10–15 Wiederholungen. Schaffst du in jedem Satz 15, erhöhe das Gewicht um die kleinste Stufe."
               }
             }
           ]
@@ -2416,7 +2383,7 @@
             },
             {
               "slug": "hip-adduction-machine",
-              "sets": 4,
+              "sets": 3,
               "reps": 12,
               "intensity": {
                 "kind": "rpe",

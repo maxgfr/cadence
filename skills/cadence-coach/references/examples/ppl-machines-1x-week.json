@@ -172,7 +172,7 @@
         },
         {
           "slug": "hip-adduction-machine",
-          "sets": 4,
+          "sets": 3,
           "reps": 12,
           "intensity": { "kind": "rpe", "value": 8 },
           "rest": 90,

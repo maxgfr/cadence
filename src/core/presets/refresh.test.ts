@@ -70,7 +70,7 @@ describe('preset programs follow the code', () => {
     const current = ppl()
     const legacy: Program = { ...current, weeks: current.weeks.map(cloneWeek) }
     const pull = must(legacy.weeks[0]?.days[1])
-    const hammer = must(pull.blocks[8])
+    const hammer = must(pull.blocks[7])
     const logged = session('s1', { programId: PPL, week: 0, day: 1, dayId: pull.id }, hammer)
     const byPosition = session('s2', { programId: PPL, week: 0, day: 2 })
     const elsewhere = session('s3', { programId: 'mine', week: 0, day: 0, dayId: pull.id })
@@ -84,7 +84,7 @@ describe('preset programs follow the code', () => {
     expect(sessions.map((s) => s.id)).toEqual(['s1'])
     const moved = must(sessions[0])
     expect(moved.programRef).toEqual({ programId: PPL, week: 0, day: 1, dayId: `${PPL}-w0-d1` })
-    expect(moved.entries[0]?.planned?.id).toBe(`${PPL}-w0-d1-b8`)
+    expect(moved.entries[0]?.planned?.id).toBe(`${PPL}-w0-d1-b7`)
     expect(moved.entries[0]?.planned?.exerciseId).toBe(hammer.exerciseId)
     expect(locate(next, must(moved.programRef))).toEqual({ week: 0, day: 1 })
 

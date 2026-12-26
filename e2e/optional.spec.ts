@@ -34,12 +34,13 @@ test('optional exercises are offered beside the session, and one added becomes a
   // A preset program is read, not edited: its planned exercises are items of each day's list, not buttons.
   const block = (text: RegExp) => page.locator('li li', { hasText: text })
   await expect(page.getByRole('button', { name: /^Shrug/ })).toHaveCount(0)
-  const hammer = block(/^Hammer curl\s*Optional/)
-  await expect(hammer).toBeVisible()
-  await expect(block(/^Shrug/)).toBeVisible()
-  await expect(block(/^Shrug\s*Optional/)).toHaveCount(0)
+  await expect(block(/^Hammer curl\s*Optional/)).toBeVisible()
+  await expect(block(/^Shrug\s*Optional/)).toBeVisible()
+  await expect(block(/^Cable curl/)).toBeVisible()
+  await expect(block(/^Cable curl\s*Optional/)).toHaveCount(0)
   await expect(block(/^Overhead triceps extension\s*Optional/)).toBeVisible()
-  await expect(block(/^Ab crunch machine\s*Optional/)).toHaveCount(3)
+  await expect(block(/^Ab crunch machine/)).toHaveCount(2)
+  await expect(block(/^Ab crunch machine\s*Optional/)).toHaveCount(1)
   await expect(block(/^Cable crunch/)).toHaveCount(0)
   await expect(block(/^Leg press/)).toBeVisible()
   await expect(block(/^Leg press\s*Optional/)).toHaveCount(0)
@@ -53,12 +54,13 @@ test('optional exercises are offered beside the session, and one added becomes a
     .click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pull' })).toBeVisible()
   await expect(page.getByText('0 of 23 sets')).toBeVisible()
-  await expect(page.getByRole('article', { name: 'Shrug' })).toBeVisible()
+  await expect(page.getByRole('article', { name: 'Cable curl' })).toBeVisible()
+  await expect(page.getByRole('article', { name: 'Shrug' })).toHaveCount(0)
   await expect(page.getByRole('article', { name: 'Hammer curl' })).toHaveCount(0)
   const offered = page.getByRole('region', { name: 'Optional' })
   await expect(offered.getByText('Hammer curl', { exact: true })).toBeVisible()
   await expect(offered.getByText('3×10').first()).toBeVisible()
-  await expect(offered.getByRole('button', { name: /to the session$/ })).toHaveCount(4)
+  await expect(offered.getByRole('button', { name: /to the session$/ })).toHaveCount(2)
   await accessible(page, 'log with optional exercises')
 
   // One tap: the hammer curl is an entry, pre-filled from its plan, and leaves the offer.
@@ -68,9 +70,9 @@ test('optional exercises are offered beside the session, and one added becomes a
   await expect(entry.getByText('Plan 3×10')).toBeVisible()
   await expect(page.getByText('0 of 26 sets')).toBeVisible()
   await expect(offered.getByText('Hammer curl', { exact: true })).toHaveCount(0)
-  await expect(offered.getByRole('button', { name: /to the session$/ })).toHaveCount(3)
+  await expect(offered.getByRole('button', { name: /to the session$/ })).toHaveCount(1)
 
-  // It is stored with the session, and the others still wait: once the write lands, a reload still shows them all.
+  // It is stored with the session, and the other still waits: once the write lands, a reload still shows both.
   // A reload before the write lands would abort it, so the test waits for it in the database first.
   await expect
     .poll(() =>
@@ -95,9 +97,7 @@ test('optional exercises are offered beside the session, and one added becomes a
   await page.reload()
   await expect(page.getByRole('article', { name: 'Hammer curl' })).toBeVisible()
   const waiting = page.getByRole('region', { name: 'Optional' })
-  await expect(waiting.getByText('Lower back machine', { exact: true })).toBeVisible()
-  await expect(waiting.getByText('Machine high row', { exact: true })).toBeVisible()
-  await expect(waiting.getByText('Ab crunch machine', { exact: true })).toBeVisible()
+  await expect(waiting.getByText('Shrug', { exact: true })).toBeVisible()
 })
 
 test('a planned exercise can be made optional in the editor', async ({ page }) => {
