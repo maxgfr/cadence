@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { BACKUP_VERSION, type Backup, DEFAULT_SETTINGS, type Exercise, type Program } from '../model/schemas.ts'
 import { exportBackup } from '../storage/backup.ts'
+import { idbStore } from '../storage/idb.ts'
 import { memoryStore, type Store } from '../storage/store.ts'
 import { baseOf, type CloudBase, checkConditions, runCloudSync } from './cloud.ts'
 import { type CloudTarget, isSafeUrl, parseCloudConfig, targetId } from './cloudConfig.ts'
@@ -252,6 +253,35 @@ describe('a sync through the athlete’s own storage', () => {
     const file = await sealPayload(key, { backup }, 'cloud')
     await expect(openPayload(key, file)).rejects.toThrow('damaged')
     await expect(openPayload(key, await sealPayload(key, { backup }), 'cloud')).rejects.toThrow('damaged')
+  })
+})
+
+describe('writing the merged data', () => {
+  test('gives way when another tab saved since the data was read', async () => {
+    const name = `cadence-${crypto.randomUUID()}`
+    const [tab, other] = [await idbStore(name), await idbStore(name)]
+    const memory = memoryStore()
+    for (const [store, elsewhere] of [
+      [tab, other],
+      [memory, memory],
+    ] as const) {
+      await store.putSettings({ ...DEFAULT_SETTINGS, updatedAt: T(1) })
+      await store.put('exercises', ex('squat', 'Squat', T(1)))
+      const read = await exportBackup(store)
+      const merged = { ...read, exercises: [...read.exercises, ex('row', 'Row', T(2))] }
+
+      await elsewhere.put('exercises', ex('press', 'Press', T(2)))
+      expect(await store.replaceAll(merged, read)).toBe(false)
+      expect(await names(store, 'exercises')).toEqual(['Press', 'Squat'])
+
+      const again = await exportBackup(store)
+      await elsewhere.putSettings({ ...DEFAULT_SETTINGS, theme: 'dark', updatedAt: T(2) })
+      expect(await store.replaceAll(merged, again)).toBe(false)
+      expect((await store.getSettings())?.theme).toBe('dark')
+
+      expect(await store.replaceAll(merged, await exportBackup(store))).toBe(true)
+      expect(await names(store, 'exercises')).toEqual(['Row', 'Squat'])
+    }
   })
 })
 

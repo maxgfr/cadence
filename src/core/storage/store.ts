@@ -25,14 +25,23 @@ export const COLLECTIONS: readonly CollectionName[] = [
  */
 export type Secrets = Record<string, string>
 
+type Everything = { [C in CollectionName]: Collections[C][] } & { settings: Settings }
+export type Whole = Everything & { deleted: readonly Deleted[] }
+
+/** Whether two readings of a store, in its own order, are the same. Settings are told apart by their date. */
+export function sameRecords(a: Omit<Whole, 'settings'>, b: Omit<Whole, 'settings'>): boolean {
+  return [...COLLECTIONS, 'deleted' as const].every((c) => JSON.stringify(a[c]) === JSON.stringify(b[c]))
+}
+
 export interface Store {
   all<C extends CollectionName>(name: C): Promise<Collections[C][]>
   put<C extends CollectionName>(name: C, value: Collections[C]): Promise<void>
   remove(name: CollectionName, id: string): Promise<void>
-  /** Replaces every collection and the settings at once (an import, a sync); the tombstones too when given. */
-  replaceAll(
-    data: { [C in CollectionName]: Collections[C][] } & { settings: Settings; deleted?: readonly Deleted[] },
-  ): Promise<void>
+  /**
+   * Replaces every collection and the settings at once (an import, a sync); the tombstones too when given. With
+   * `expected`, what `data` was made from: resolves to false, and changes nothing, when another tab saved since.
+   */
+  replaceAll(data: Everything & { deleted?: readonly Deleted[] }, expected?: Whole): Promise<boolean>
   /** Records deleted on this device, kept so a sync deletes them on the other one. */
   tombstones(): Promise<Deleted[]>
   putTombstone(d: Deleted): Promise<void>
@@ -67,7 +76,12 @@ export function memoryStore(): Store {
     async remove(name, id) {
       data[name].delete(id)
     },
-    async replaceAll(next) {
+    async replaceAll(next, expected) {
+      if (expected) {
+        const read = Object.fromEntries(COLLECTIONS.map((c) => [c, [...data[c].values()]])) as unknown as Whole
+        const here = { ...read, deleted: [...deleted.values()] }
+        if (!sameRecords(here, expected) || settings?.updatedAt !== expected.settings.updatedAt) return false
+      }
       for (const name of COLLECTIONS) {
         const m = data[name] as Map<string, { id: string }>
         m.clear()
@@ -78,6 +92,7 @@ export function memoryStore(): Store {
         deleted.clear()
         for (const d of next.deleted) deleted.set(tomb(d), copy(d))
       }
+      return true
     },
     async tombstones() {
       return [...deleted.values()].map(copy)

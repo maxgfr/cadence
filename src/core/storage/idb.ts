@@ -2,7 +2,7 @@ import { type DBSchema, type IDBPDatabase, openDB } from 'idb'
 import { sealedStore } from 'llm-connect'
 import { currentMessages } from '../i18n/index.ts'
 import type { Deleted, Discipline, Exercise, Goal, Note, Program, Session, Settings } from '../model/schemas.ts'
-import { COLLECTIONS, type Store } from './store.ts'
+import { COLLECTIONS, type Store, sameRecords, type Whole } from './store.ts'
 
 interface CadenceDB extends DBSchema {
   disciplines: { key: string; value: Discipline }
@@ -60,11 +60,25 @@ export async function idbStore(
     async remove(collection, id) {
       await db.delete(collection, id)
     },
-    async replaceAll(next) {
+    async replaceAll(next, expected) {
       const tx = db.transaction(
         ['disciplines', 'exercises', 'programs', 'sessions', 'goals', 'notes', 'meta', 'deleted'],
         'readwrite',
       )
+      if (expected) {
+        // Read in the transaction that writes: no other tab can save in between.
+        const lists = await Promise.all(COLLECTIONS.map((c) => tx.objectStore(c as 'goals').getAll()))
+        const here = Object.fromEntries(COLLECTIONS.map((c, i) => [c, lists[i]])) as unknown as Whole
+        const tombs = await tx.objectStore('deleted').getAll()
+        const settings = await tx.objectStore('meta').get('settings')
+        if (
+          !sameRecords({ ...here, deleted: tombs }, expected) ||
+          settings?.updatedAt !== expected.settings.updatedAt
+        ) {
+          await tx.done
+          return false
+        }
+      }
       for (const c of COLLECTIONS) {
         // One store type for all of them: the values were validated against their own schema by the caller.
         const store = tx.objectStore(c as 'goals')
@@ -78,6 +92,7 @@ export async function idbStore(
         for (const d of next.deleted) await tombs.put(d)
       }
       await tx.done
+      return true
     },
     tombstones: () => db.getAll('deleted'),
     async putTombstone(d) {
