@@ -151,3 +151,32 @@ test('the data of the old address fills an app not used yet', async ({ page }) =
   expect(await ids(page, 'cadence', 'sessions')).toEqual(['before'])
   expect(await ids(page, 'cadence', 'exercises')).toEqual(['mine'])
 })
+
+/** The page is the same on every site: where the records of an app may depend on one another, they are not mixed. */
+test('another app has its data replaced, after saying so, but never by nothing', async ({ page }) => {
+  await oldAddress(page, [
+    { name: 'other', stores: [records('items', [{ id: 'old' }])] },
+    { name: 'unused', stores: [records('items', [])] },
+  ])
+  await page.goto('./move.html')
+  await page.evaluate(async () => {
+    for (const name of ['other', 'unused']) {
+      const db = await new Promise<IDBDatabase>((resolve) => {
+        const open = indexedDB.open(name, 4)
+        open.onupgradeneeded = () => open.result.createObjectStore('items', { keyPath: 'id' })
+        open.onsuccess = () => resolve(open.result)
+      })
+      const tx = db.transaction('items', 'readwrite')
+      tx.objectStore('items').put({ id: 'since' })
+      await new Promise((resolve) => {
+        tx.oncomplete = resolve
+      })
+      db.close()
+    }
+  })
+  await page.reload()
+  await expect(page.getByText(/what you made here since the move is lost, so export it first/)).toBeVisible()
+  await bring(page)
+  expect(await ids(page, 'other', 'items')).toEqual(['old'])
+  expect(await ids(page, 'unused', 'items')).toEqual(['since'])
+})

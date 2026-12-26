@@ -19,7 +19,7 @@ label { display: block; margin: 1rem 0; }
 <h1>Bring your data here</h1>
 <p>This site moved from <span id="old"></span> to its own address, <span id="new"></span>. A browser keeps the data of each address apart, so what you had there does not show up here by itself.</p>
 <p>This page copies it, inside this browser: nothing is uploaded, and the old copy stays where it is. Close the other tabs of this site first. Nothing changes here until everything has arrived.</p>
-<label id="replace" hidden><input type="checkbox" id="agree"> This address already has data. Bring the data of the old address too: what only exists here stays, and a record that both have is taken from the old address.</label>
+<label id="replace" hidden><input type="checkbox" id="agree"> This address already has data. <span id="means"></span></label>
 <p><button id="go" type="button" disabled>Copy my data</button></p>
 <p id="status" role="status"></p>
 <p><a href="./">Back to the site</a></p>
@@ -27,16 +27,19 @@ label { display: block; margin: 1rem 0; }
 <noscript>This page needs JavaScript.</noscript>
 <script>
 "use strict";
-// The file of every site of maxgfr.fr, except for MERGED. Its other half is https://maxgfr.github.io/move/,
-// which asks before it sends, and sends an app's data to that app's own address only.
+// The same file on every site of maxgfr.fr. Its other half is https://maxgfr.github.io/move/, which
+// asks before it sends, and sends an app's data to that app's own address only.
 const OLD = "https://maxgfr.github.io";
 const app = location.hostname.split(".")[0];
-/** The databases whose records stand on their own: the old ones join those saved here since the move. */
+/** The apps, and databases, whose records stand on their own: the old ones join those saved here since the move. */
 const MERGED = ["cadence"];
 const $ = (id) => document.getElementById(id);
 const say = (text) => { $("status").textContent = text; };
 $("old").textContent = `maxgfr.github.io/${app}`;
 $("new").textContent = location.host;
+$("means").textContent = MERGED.includes(app)
+  ? "Bring the data of the old address too: what only exists here stays, and a record that both have is taken from the old address."
+  : "Put the data of the old address in its place: what you made here since the move is lost, so export it first if you want to keep it.";
 
 const settled = (request) => new Promise((resolve, reject) => {
   request.onsuccess = () => resolve(request.result);
