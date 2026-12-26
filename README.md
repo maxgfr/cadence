@@ -143,13 +143,36 @@ the link, or choose *Already use Cadence on another device?* on the welcome scre
 device's data. On iPhone, the Camera opens the link in Safari, which keeps its own data apart from Cadence added to the
 home screen: to sync that app, scan from inside it (*Settings › Sync with another device › Scan a code*).
 
+## Sync through your own cloud
+
+*Settings › Sync with your own cloud*, for devices that are rarely on at the same time: Cadence keeps one encrypted file
+on a storage of yours, and each device merges with it, then writes it back. There is still no Cadence server, the browser
+talks to the storage itself. By default it syncs when the app opens or comes back and shortly after a change, never while
+a session is being logged.
+
+- **GitHub**: a private repository (a public one is refused) and a [fine-grained
+  token](https://github.com/settings/personal-access-tokens/new) limited to it, with *Contents: Read and write* only. Each
+  sync that changes something is a commit holding the whole file: with many photos of your own, S3 suits better.
+- **S3** and compatible storages (AWS, Cloudflare R2, Backblaze B2, Scaleway, MinIO…): endpoint, region, bucket and a key
+  allowed to `GetObject`, `PutObject` and `ListBucket`. The bucket's CORS settings must let the site in; the screen gives
+  them ready to paste. The storage must support conditional writes (`If-Match`, `If-None-Match`); Cadence
+  tries it when you connect, and refuses one that does not.
+- **WebDAV**: the address of the file and an app password. The server must accept requests from the site (CORS) and let
+  it read the `ETag` header, which many do not by default.
+
+The file is the same sealed payload as between two devices, under a 256-bit key of its own, generated on the first device
+and pasted on the others (or handed over by one QR code sync). Keep a copy of it: without it the file cannot be read by
+anyone. A write only replaces the version that was read, so two devices syncing at once never lose each other's changes,
+and a file Cadence cannot open is never written over. Erasing, or importing in place of what a device has, turns
+automatic syncing off on that device, or the file would bring it all back.
+
 ## Privacy
 
 - No account, no server, no analytics. Training data lives in IndexedDB in this browser, and goes to another of
-  your devices only during a sync you start, end-to-end encrypted.
+  your devices only through a sync you start or set up, end-to-end encrypted.
 - AI requests go straight from the device to the provider you chose, only when you ask for them.
 - The API key and endpoint are stored on the device, apart from training data, and never included in backups (a sync
-  carries them to your other device, end-to-end encrypted). They are
+  carries them to your other device, end-to-end encrypted). The same goes for the credentials of the cloud sync. They are
   encrypted at rest by `llm-connect` with pqbox (XChaCha20-Poly1305), so they are never written in clear text. The
   random key that seals them is kept in IndexedDB next to them, so a full copy of the site's storage, or script running
   in the page, can still decrypt them: the strict Content-Security-Policy is what guards against the latter.

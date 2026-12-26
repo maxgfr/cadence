@@ -57,6 +57,12 @@ test is fixed in the code. A release step rejected by GitHub with no change on o
 - Sync (`core/sync`): every write is dated (`updatedAt`) and every deletion leaves a tombstone, through `app/data.tsx`;
   never write around it. The merge is symmetric and deterministic. Erase and import leave no tombstones, so a sync never
   deletes on the other device what was only reset here. Trystero and the QR code libraries load with the sync screen only.
+- Cloud sync (`core/sync/{cloudConfig,remote,cloud}.ts`, `app/sync/cloud.tsx`): the same merge with one sealed file on the
+  user's GitHub, S3 or WebDAV. Every write is conditional on the version read (a storage that gives none is refused), and
+  a file that does not open is left alone. The file goes under its own HKDF label (`Use`), so it never opens as a device
+  exchange. Its settings are a secret like the AI key (`cloud.config`): never in a backup nor in the file, handed over by
+  a QR sync only. `remote.ts` and `cloud.ts` load pqbox: import them lazily; `cloudConfig.ts` is safe in the main chunk.
+  Erase and import in place of the device's data turn automatic syncs off first.
 - Cryptography goes through [pqbox](https://github.com/maxgfr/pqbox) (`core/sync/crypto.ts`: pairing key, HKDF-SHA-256
   subkeys, XChaCha20-Poly1305); no `crypto.subtle` and no hand-written primitive (`crypto.getRandomValues` only for
   ids that are not secrets). pqbox is WebAssembly: keep it out of the main chunk, and keep `'wasm-unsafe-eval'` in the

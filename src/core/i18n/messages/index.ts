@@ -1,5 +1,6 @@
 import { ai } from './ai.ts'
 import { charts } from './charts.ts'
+import { cloud } from './cloud.ts'
 import { coach } from './coach.ts'
 import { common } from './common.ts'
 import { core } from './core.ts'
@@ -23,6 +24,7 @@ import { welcome } from './welcome.ts'
 export const namespaces = {
   ai,
   charts,
+  cloud,
   coach,
   common,
   core,

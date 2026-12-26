@@ -29,6 +29,11 @@ const zero = (): Counts => ({ disciplines: 0, exercises: 0, programs: 0, session
 export interface LastSyncs {
   local?: string | undefined
   remote?: string | undefined
+  /**
+   * Known instead of the two dates in a cloud sync: the version of each program this device last saw in the file. A
+   * program neither side still has at that version was changed on both.
+   */
+  base?: Readonly<Record<string, string>> | undefined
 }
 
 /** What uses other records comes first: a deletion is then weighed against what the merge really keeps. */
@@ -128,7 +133,8 @@ export function mergeSnapshots(
       // The older version was changed since either device last synced: it had not left its device, or the other one,
       // which may have synced with a third device since, had not heard of it. The newer does not derive from it, so
       // neither is dropped.
-      const { local: sinceLocal, remote: sinceRemote } = synced
+      const { local: sinceLocal, remote: sinceRemote, base } = synced
+      const seen = base?.[id]
       const loser = kept === a ? b : a
       if (
         c === 'programs' &&
@@ -137,9 +143,11 @@ export function mergeSnapshots(
         kept &&
         !isPresetProgram(kept as Backup['programs'][number]) &&
         !same(a, b) &&
-        sinceLocal !== undefined &&
-        sinceRemote !== undefined &&
-        (stamp(loser) > sinceLocal || stamp(loser) > sinceRemote)
+        (base
+          ? seen !== undefined && stamp(a) !== seen && stamp(b) !== seen
+          : sinceLocal !== undefined &&
+            sinceRemote !== undefined &&
+            (stamp(loser) > sinceLocal || stamp(loser) > sinceRemote))
       ) {
         const copy = conflictCopy(loser as Backup['programs'][number])
         if (!mine.has(copy.id) && !theirs.has(copy.id) && !tombs.has(copy.id)) {
@@ -175,6 +183,14 @@ export function mergeSnapshots(
     received,
     sent,
   }
+}
+
+/** Whether two devices' data is the same, whatever the order of the records and the day it was read. */
+export function sameData(a: Backup, b: Backup): boolean {
+  const sorted = (list: readonly unknown[]) => list.map(canonical).sort()
+  const whole = (x: Backup) =>
+    canonical([x.settings, ...MERGE_ORDER.map((c) => sorted(x[c] as unknown[])), sorted(x.deleted)])
+  return whole(a) === whole(b)
 }
 
 /**

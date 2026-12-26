@@ -7,6 +7,7 @@ import { DraftProvider } from './app/drafts.tsx'
 import { useHashLocation, useHashSearch } from './app/hashLocation.ts'
 import { I18nProvider, useT } from './app/i18n.tsx'
 import { lazyChunk, ScreenBoundary } from './app/lazyChunk.tsx'
+import { CloudProvider } from './app/sync/cloud.tsx'
 import { useTheme } from './app/theme.ts'
 import { ToastProvider, useToast } from './app/toast.tsx'
 import { CoachBubble, OpenCoach } from './screens/Coach/CoachBubble.tsx'
@@ -32,6 +33,7 @@ const ReviewExercises = lazyChunk(() =>
 )
 // Sync carries the WebRTC and QR code libraries: loaded only when opened.
 const Sync = lazyChunk(() => import('./screens/Sync/Sync.tsx').then((m) => m.Sync))
+const Cloud = lazyChunk(() => import('./screens/Sync/Cloud.tsx').then((m) => m.Cloud))
 const AiSettings = lazyChunk(() => import('./screens/Settings/AiSettings.tsx').then((m) => m.AiSettings))
 
 function Routes() {
@@ -40,7 +42,7 @@ function Routes() {
   useTheme(settings.theme)
   // A device not set up yet can still sync: from the code's link, or from the welcome screen. Once synced it has
   // the other device's data, and stays on the same screen.
-  const syncing = location === '/sync' || location === '/settings/sync'
+  const syncing = location === '/sync' || location === '/settings/sync' || location === '/settings/cloud'
   if (!settings.onboarded && !syncing) return <Welcome />
   return (
     <Shell>
@@ -73,6 +75,7 @@ function Routes() {
             <Route path="/settings/demo" component={Demo} />
             <Route path="/settings/presets" component={Presets} />
             <Route path="/settings/sync" component={Sync} />
+            <Route path="/settings/cloud" component={Cloud} />
             {/* The QR code's link: opening it on the other device starts the sync. */}
             <Route path="/sync" component={Sync} />
             <Route component={NotFound} />
@@ -117,15 +120,17 @@ export function App() {
       <DataProvider fallback={null}>
         <I18nProvider>
           <AiProvider>
-            <DraftProvider>
-              <CoachProvider>
-                <ToastProvider>
-                  <NotSavedBanner />
-                  <Routes />
-                  <StorageNotice />
-                </ToastProvider>
-              </CoachProvider>
-            </DraftProvider>
+            <CloudProvider>
+              <DraftProvider>
+                <CoachProvider>
+                  <ToastProvider>
+                    <NotSavedBanner />
+                    <Routes />
+                    <StorageNotice />
+                  </ToastProvider>
+                </CoachProvider>
+              </DraftProvider>
+            </CloudProvider>
           </AiProvider>
         </I18nProvider>
       </DataProvider>

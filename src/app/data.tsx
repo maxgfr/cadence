@@ -122,6 +122,13 @@ interface Loaded {
   notes: Note[]
 }
 
+/** Runs a write in its turn among the tabs: `shared` ones go together, an `exclusive` one goes alone. */
+async function locked<R>(mode: 'shared' | 'exclusive', run: () => Promise<R>): Promise<R> {
+  const locks = typeof navigator === 'undefined' ? undefined : navigator.locks
+  if (!locks) return run()
+  return (await locks.request('cadence-data', { mode }, run)) as R
+}
+
 type ListKey = 'disciplines' | 'exercises' | 'programs' | 'sessions' | 'goals' | 'notes'
 
 async function open(): Promise<{ store: Store; persistent: boolean }> {
@@ -268,7 +275,7 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
   const write = useCallback(async (op: () => Promise<void>): Promise<boolean> => {
     writes.current++
     try {
-      await op()
+      await (holding.current ? op() : locked('shared', op))
       tabs.current?.postMessage('saved')
       return true
     } catch {
@@ -276,6 +283,20 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
       setSaveFailures((n) => n + 1)
       return false
     }
+  }, [])
+  /** True while this tab reads everything, then writes everything: its own writes are part of it. */
+  const holding = useRef(false)
+  /** Runs such a change with the other tabs' writes kept waiting: a record saved in between would be written over. */
+  const whole = useCallback(async <R,>(change: () => Promise<R>): Promise<R> => {
+    if (holding.current) return change()
+    return locked('exclusive', async () => {
+      holding.current = true
+      try {
+        return await change()
+      } finally {
+        holding.current = false
+      }
+    })
   }, [])
   /** Keeps a record as deleted, so a sync deletes it on the other device too (unless changed there since). */
   const bury = useCallback(
@@ -428,8 +449,8 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
   }, [])
 
   const applySync = useCallback(
-    async (merged: Backup, before: Backup) => replaceAll(withSavedSince(merged, before, await snapshot())),
-    [replaceAll, snapshot],
+    (merged: Backup, before: Backup) => whole(async () => replaceAll(withSavedSince(merged, before, await snapshot()))),
+    [whole, replaceAll, snapshot],
   )
 
   /** Puts other data in place of what is here, and returns how to undo it. */
@@ -438,9 +459,9 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
       const after = { ...next, settings: Settings.parse({ ...next.settings, onboarded: true }) }
       await replaceAll(after)
       // Read again then: another tab may have saved in the meantime.
-      return inTurn(async () => replaceAll(undone(before, after, await snapshot())))
+      return inTurn(() => whole(async () => replaceAll(undone(before, after, await snapshot()))))
     },
-    [replaceAll, snapshot, inTurn],
+    [whole, replaceAll, snapshot, inTurn],
   )
 
   const importBackup = useCallback(
@@ -554,8 +575,8 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
       replaceAll: inTurn(replaceAll),
       snapshot: inTurn(snapshot),
       applySync: inTurn(applySync),
-      importBackup: inTurn(importBackup),
-      erase: inTurn(erase),
+      importBackup: inTurn((...args: Parameters<typeof importBackup>) => whole(() => importBackup(...args))),
+      erase: inTurn(() => whole(erase)),
       loadDemo: inTurn(loadDemo),
       loadPreset: inTurn(loadPreset),
       addPresetExercise: inTurn(addPresetExercise),
@@ -563,6 +584,7 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
     }),
     [
       inTurn,
+      whole,
       put,
       remove,
       replaceAll,

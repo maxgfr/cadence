@@ -1,9 +1,10 @@
 import { Check, QrCode as QrIcon, ScanLine } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useLocation, useSearch } from 'wouter'
+import { Link, useLocation, useSearch } from 'wouter'
 import { parseConfig, useAi } from '../../app/ai.tsx'
 import { useData } from '../../app/data.tsx'
 import { useT } from '../../app/i18n.tsx'
+import { useCloud } from '../../app/sync/cloud.tsx'
 import { lastSynced, markSynced } from '../../app/sync/lastSync.ts'
 import { useToast } from '../../app/toast.tsx'
 import { newPairingKey } from '../../core/sync/crypto.ts'
@@ -37,7 +38,7 @@ type Phase =
   | { kind: 'scan' }
   | { kind: 'working' }
   /** `fromLink`: opened from the code's link (on iPhone, in Safari rather than the home-screen app). */
-  | { kind: 'done'; outcome: SyncOutcome; fromLink: boolean }
+  | { kind: 'done'; outcome: SyncOutcome; tookCloud: boolean; fromLink: boolean }
   | { kind: 'error'; message: string }
 
 const wide = () => typeof matchMedia !== 'undefined' && matchMedia('(min-width: 700px)').matches
@@ -65,6 +66,7 @@ export function Sync() {
   const s = t.sync
   const data = useData()
   const ai = useAi()
+  const cloud = useCloud()
   const toast = useToast()
   const search = useSearch()
   const [, navigate] = useLocation()
@@ -108,8 +110,10 @@ export function Sync() {
         setStep('syncing')
         // Everything goes, the AI settings and key included (sealed end to end); the newest win on both devices.
         const previous = lastSynced()
+        const cloudSecrets = await cloud.secrets()
         // What is saved here from now on is new to the other device.
         const since = new Date()
+        let tookCloud = false
         const exchange = runSync(link.channel, pairing.key, {
           snapshot: async () => ({
             backup: await data.snapshot(),
@@ -123,10 +127,12 @@ export function Sync() {
                   },
                 }
               : {}),
+            ...(cloudSecrets ? { cloud: cloudSecrets } : {}),
           }),
-          apply: async (merged, theirs, before) => {
+          apply: async (merged, theirs, before, theirCloud) => {
             await data.applySync(merged, before)
             if (theirs) await ai.save(parseConfig(theirs.config), theirs.key, theirs.savedAt)
+            if (theirCloud) tookCloud = await cloud.take(theirCloud)
           },
         })
         const outcome = await Promise.race([
@@ -134,7 +140,7 @@ export function Sync() {
           new Promise<never>((_, reject) => setTimeout(() => reject(new SyncError('timeout')), EXCHANGE_MS)),
         ])
         markSynced(since)
-        setPhase({ kind: 'done', outcome, fromLink: !shown && opened.current })
+        setPhase({ kind: 'done', outcome, tookCloud, fromLink: !shown && opened.current })
       } catch (e) {
         const reason = e instanceof SyncError ? e : ctrl.signal.reason instanceof SyncError ? ctrl.signal.reason : null
         setPhase({
@@ -148,12 +154,12 @@ export function Sync() {
         busy.current = false
       }
     },
-    [ai, data, s],
+    [ai, cloud, data, s],
   )
 
   // Opened from the QR code's link (the phone's camera app). Anyone can send such a link, and a sync hands over
   // everything, the AI key included: only a device never set up, which has nothing to give, starts right away.
-  const empty = !data.settings.onboarded && !ai.hasKey
+  const empty = !data.settings.onboarded && !ai.hasKey && !cloud.config
   useEffect(() => {
     const p = parsePairing(`?${search}`)
     if (p) {
@@ -205,6 +211,9 @@ export function Sync() {
             ))}
           </div>
           <p className={styles.hint}>{last ? s.lastSynced(last.toLocaleString()) : s.never}</p>
+          <p className={styles.hint}>
+            {s.apart} <Link href="/settings/cloud">{t.cloud.row}</Link>
+          </p>
         </div>
       )}
 
@@ -292,6 +301,7 @@ export function Sync() {
               : `${s.received(total(phase.outcome.received))} · ${s.sent(total(phase.outcome.sent))}`}
           </p>
           {phase.outcome.tookAi && <p className={styles.lead}>{s.tookAi}</p>}
+          {phase.tookCloud && <p className={styles.lead}>{s.tookCloud}</p>}
           {phase.fromLink && iosBrowser() && <p className={styles.note}>{s.safariSynced}</p>}
           <Button variant="primary" size="large" full onClick={() => navigate('/')}>
             {t.common.done}

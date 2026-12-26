@@ -6,7 +6,7 @@ export const sync = namespace(
     title: 'Sync',
     row: 'Sync with another device',
     rowHint: 'Phone and computer, with a QR code',
-    lead: 'One device shows a code, the other scans it. They then talk directly, end-to-end encrypted, and both end up with the same data: the newest change of everything wins, the AI settings and key included.',
+    lead: 'One device shows a code, the other scans it. They then talk directly, end-to-end encrypted, and both end up with the same data: the newest change of everything wins, the AI settings and key and the cloud sync settings included.',
     show: 'Show a code',
     showHint: 'On the device with the bigger screen',
     scan: 'Scan a code',
@@ -25,7 +25,7 @@ export const sync = namespace(
     invalidLink: 'This is not a Cadence pairing link.',
     confirmTitle: 'Sync with the device showing this code?',
     confirmBody:
-      'It will receive everything in Cadence on this device, the AI key included, and its newer changes will replace yours. Continue only if you opened this code yourself, on your own device.',
+      'It will receive everything in Cadence on this device, the AI key and cloud credentials included, and its newer changes will replace yours. Continue only if you opened this code yourself, on your own device.',
     confirm: 'Sync now',
     iosHint:
       'On iPhone, scan from Cadence itself, not the Camera app: Safari and the home-screen app keep separate data.',
@@ -34,6 +34,8 @@ export const sync = namespace(
     sent: (n: number) => (n === 1 ? '1 sent' : `${n} sent`),
     nothingNew: 'Both devices already had the same data.',
     tookAi: 'AI settings received from the other device.',
+    tookCloud: 'Cloud sync settings received from the other device.',
+    apart: 'Devices rarely in the same place?',
     safariSynced:
       'This synced Cadence in Safari. If you added Cadence to your home screen, that app keeps its own data: open it, then Settings › Sync with another device › Scan a code.',
     again: 'Sync again',
@@ -51,7 +53,7 @@ export const sync = namespace(
     title: 'Synchronisation',
     row: 'Synchroniser avec un autre appareil',
     rowHint: 'Téléphone et ordinateur, avec un QR code',
-    lead: 'Un appareil affiche un code, l’autre le scanne. Ils communiquent ensuite directement, chiffrés de bout en bout, et finissent avec les mêmes données : la modification la plus récente l’emporte, réglages IA et clé compris.',
+    lead: 'Un appareil affiche un code, l’autre le scanne. Ils communiquent ensuite directement, chiffrés de bout en bout, et finissent avec les mêmes données : la modification la plus récente l’emporte, réglages IA, clé et réglages de synchronisation cloud compris.',
     show: 'Afficher un code',
     showHint: 'Sur l’appareil au plus grand écran',
     scan: 'Scanner un code',
@@ -70,7 +72,7 @@ export const sync = namespace(
     invalidLink: 'Ce n’est pas un lien d’appairage Cadence.',
     confirmTitle: 'Synchroniser avec l’appareil qui affiche ce code ?',
     confirmBody:
-      'Il recevra tout ce que Cadence contient sur cet appareil, clé IA comprise, et ses modifications plus récentes remplaceront les vôtres. Continuez seulement si vous avez affiché ce code vous-même, sur votre propre appareil.',
+      'Il recevra tout ce que Cadence contient sur cet appareil, clé IA et identifiants cloud compris, et ses modifications plus récentes remplaceront les vôtres. Continuez seulement si vous avez affiché ce code vous-même, sur votre propre appareil.',
     confirm: 'Synchroniser maintenant',
     iosHint:
       'Sur iPhone, scannez depuis Cadence, pas depuis l’app Appareil photo : Safari et l’app de l’écran d’accueil ont des données séparées.',
@@ -79,6 +81,8 @@ export const sync = namespace(
     sent: (n: number) => (n < 2 ? `${n} envoyée` : `${n} envoyées`),
     nothingNew: 'Les deux appareils avaient déjà les mêmes données.',
     tookAi: 'Réglages IA reçus de l’autre appareil.',
+    tookCloud: 'Réglages de synchronisation cloud reçus de l’autre appareil.',
+    apart: 'Des appareils rarement au même endroit ?',
     safariSynced:
       'Cadence est synchronisée dans Safari. Si vous avez ajouté Cadence à l’écran d’accueil, cette app garde ses propres données : ouvrez-la, puis Réglages › Synchroniser avec un autre appareil › Scanner un code.',
     again: 'Resynchroniser',
@@ -96,7 +100,7 @@ export const sync = namespace(
     title: 'Synchronisieren',
     row: 'Mit einem anderen Gerät synchronisieren',
     rowHint: 'Handy und Computer, per QR-Code',
-    lead: 'Ein Gerät zeigt einen Code, das andere scannt ihn. Danach sprechen sie direkt miteinander, Ende-zu-Ende-verschlüsselt, und haben am Ende dieselben Daten: Die neueste Änderung gewinnt, KI-Einstellungen und Schlüssel eingeschlossen.',
+    lead: 'Ein Gerät zeigt einen Code, das andere scannt ihn. Danach sprechen sie direkt miteinander, Ende-zu-Ende-verschlüsselt, und haben am Ende dieselben Daten: Die neueste Änderung gewinnt, KI-Einstellungen, Schlüssel und Cloud-Einstellungen eingeschlossen.',
     show: 'Code anzeigen',
     showHint: 'Auf dem Gerät mit dem größeren Bildschirm',
     scan: 'Code scannen',
@@ -115,7 +119,7 @@ export const sync = namespace(
     invalidLink: 'Das ist kein Cadence-Kopplungslink.',
     confirmTitle: 'Mit dem Gerät synchronisieren, das diesen Code zeigt?',
     confirmBody:
-      'Es erhält alles, was Cadence auf diesem Gerät enthält, auch den KI-Schlüssel, und seine neueren Änderungen ersetzen deine. Fahre nur fort, wenn du den Code selbst auf deinem eigenen Gerät geöffnet hast.',
+      'Es erhält alles, was Cadence auf diesem Gerät enthält, auch den KI-Schlüssel und die Cloud-Zugangsdaten, und seine neueren Änderungen ersetzen deine. Fahre nur fort, wenn du den Code selbst auf deinem eigenen Gerät geöffnet hast.',
     confirm: 'Jetzt synchronisieren',
     iosHint:
       'Scanne auf dem iPhone aus Cadence heraus, nicht mit der Kamera-App: Safari und die Home-Bildschirm-App haben getrennte Daten.',
@@ -124,6 +128,8 @@ export const sync = namespace(
     sent: (n: number) => `${n} gesendet`,
     nothingNew: 'Beide Geräte hatten schon dieselben Daten.',
     tookAi: 'KI-Einstellungen vom anderen Gerät übernommen.',
+    tookCloud: 'Cloud-Einstellungen vom anderen Gerät übernommen.',
+    apart: 'Geräte selten am selben Ort?',
     safariSynced:
       'Cadence ist in Safari synchronisiert. Wenn du Cadence zum Home-Bildschirm hinzugefügt hast, hat diese App eigene Daten: Öffne sie, dann Einstellungen › Mit einem anderen Gerät synchronisieren › Code scannen.',
     again: 'Erneut synchronisieren',

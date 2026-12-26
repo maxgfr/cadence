@@ -2,6 +2,7 @@ import type { LanguageModel, ToolSet } from 'ai'
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ModelRef } from '../core/ai/client.ts'
 import { currentMessages } from '../core/i18n/index.ts'
+import type { AiSecrets } from '../core/sync/protocol.ts'
 import { useData } from './data.tsx'
 
 /** Device-only AI settings; stored encrypted with the key in the secrets store, never exported. */
@@ -25,6 +26,8 @@ interface Ai {
   /** Stores them, dated now, or `savedAt` (as saved on the other device, for a sync). */
   save(config: AiConfig, apiKey: string | undefined, savedAt?: string): Promise<void>
   getKey(): Promise<string>
+  /** What a cloud sync carries, as stored: the settings and key, or that the AI was turned off, and when. */
+  secrets(): Promise<AiSecrets | undefined>
   /** Builds the configured model; loads the AI code on first use. */
   model(): Promise<LanguageModel>
   /** The configured model's own web search; empty when it has none. */
@@ -80,6 +83,16 @@ export function AiProvider({ children }: { children: ReactNode }) {
 
   const getKey = useCallback(async () => (await store.getSecret(KEY_KEY)) ?? '', [store])
 
+  const secrets = useCallback(async (): Promise<AiSecrets | undefined> => {
+    const stored = parseConfig(await store.getSecret(CONFIG_KEY))
+    if (!stored.providerId && !stored.savedAt) return undefined
+    return {
+      config: JSON.stringify(stored),
+      key: await getKey(),
+      ...(stored.savedAt ? { savedAt: stored.savedAt } : {}),
+    }
+  }, [store, getKey])
+
   const modelRef = useCallback(async (): Promise<ModelRef> => {
     const [{ AiConfigError }, { loadBundledCatalog, findProvider }] = await Promise.all([
       import('../core/ai/client.ts'),
@@ -109,8 +122,8 @@ export function AiProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Ai>(() => {
     const ready = Boolean(config.providerId && config.modelId && (hasKey || config.providerId === 'custom'))
-    return { config, hasKey, ready, save, getKey, model, searchTools }
-  }, [config, hasKey, save, getKey, model, searchTools])
+    return { config, hasKey, ready, save, getKey, secrets, model, searchTools }
+  }, [config, hasKey, save, getKey, secrets, model, searchTools])
 
   return <AiContext.Provider value={value}>{children}</AiContext.Provider>
 }

@@ -1,4 +1,5 @@
 import {
+  Cloud as CloudIcon,
   Database,
   Download,
   Dumbbell,
@@ -17,6 +18,7 @@ import { useData } from '../../app/data.tsx'
 import { useDraft } from '../../app/drafts.tsx'
 import { useLocale, useT } from '../../app/i18n.tsx'
 import { askedLocale } from '../../app/locale.ts'
+import { useCloud } from '../../app/sync/cloud.tsx'
 import { lastSynced } from '../../app/sync/lastSync.ts'
 import { useToast } from '../../app/toast.tsx'
 import { browserUpdateHost } from '../../app/update.ts'
@@ -80,6 +82,7 @@ function VersionRow() {
 export function Settings() {
   const data = useData()
   const ai = useAi()
+  const cloud = useCloud()
   const toast = useToast()
   const { forget } = useDraft()
   const t = useT()
@@ -215,6 +218,20 @@ export function Settings() {
           href="/settings/sync"
         />
         <ListRow
+          leading={<CloudIcon size={20} strokeWidth={1.75} />}
+          title={t.cloud.row}
+          subtitle={
+            !cloud.config
+              ? t.cloud.rowHint
+              : cloud.failure
+                ? t.cloud.rowFailed
+                : cloud.last
+                  ? t.cloud.lastSynced(cloud.last.toLocaleString())
+                  : t.cloud.never
+          }
+          href="/settings/cloud"
+        />
+        <ListRow
           leading={<Download size={20} strokeWidth={1.75} />}
           title={t.settings.exportBackup}
           subtitle={t.settings.exportBackupHint}
@@ -284,6 +301,7 @@ export function Settings() {
         {confirmErase ? (
           <div className={styles.danger}>
             <p>{t.settings.eraseConfirm}</p>
+            {cloud.config && <p>{t.cloud.eraseNote}</p>}
             <div className={styles.row}>
               <Button
                 variant="danger"
@@ -291,6 +309,15 @@ export function Settings() {
                 loading={erasing}
                 onClick={async () => {
                   setErasing(true)
+                  const auto = cloud.config?.auto
+                  // First: a sync would bring it all back.
+                  try {
+                    await cloud.setAuto(false)
+                  } catch {
+                    setErasing(false)
+                    toast(t.cloud.notStored)
+                    return
+                  }
                   const undo = await data.erase().finally(() => setErasing(false))
                   setConfirmErase(false)
                   const remember = forget()
@@ -300,6 +327,7 @@ export function Settings() {
                       onClick: async () => {
                         await undo()
                         remember()
+                        if (auto) await cloud.setAuto(true)
                       },
                     },
                   ])

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useData } from '../../app/data.tsx'
 import { useT } from '../../app/i18n.tsx'
+import { useCloud } from '../../app/sync/cloud.tsx'
 import { useToast } from '../../app/toast.tsx'
 import { formatDay, toIsoDate } from '../../core/model/dates.ts'
 import type { Backup, BackupPart } from '../../core/model/schemas.ts'
@@ -12,12 +13,16 @@ import { Sheet } from '../../ui/components/Sheet.tsx'
 import { BackupParts } from './BackupParts.tsx'
 import styles from './Settings.module.css'
 
+/** As long as the toast offers to undo, and a little more. */
+const UNDO_MS = 10_000
+
 /** What an import took and removed, in the order of the parts. */
 const SUMMARY: readonly CollectionName[] = ['sessions', 'exercises', 'disciplines', 'programs', 'goals', 'notes']
 
 /** Imports the parts of a backup file the athlete keeps ticked, added to the device's data or in place of them. */
 export function ImportSheet({ file, onClose }: { file: Backup | undefined; onClose: () => void }) {
   const data = useData()
+  const cloud = useCloud()
   const t = useT()
   const toast = useToast()
   const b = t.settings.backupSheet
@@ -68,6 +73,7 @@ export function ImportSheet({ file, onClose }: { file: Backup | undefined; onClo
               onChange={setMode}
             />
             <p className={styles.muted}>{mode === 'add' ? b.addHint : b.replaceHint}</p>
+            {mode === 'replace' && cloud.config?.auto && <p className={styles.muted}>{t.cloud.replaceNote}</p>}
           </div>
           <Button
             variant="primary"
@@ -77,12 +83,26 @@ export function ImportSheet({ file, onClose }: { file: Backup | undefined; onClo
             loading={busy}
             onClick={async () => {
               setBusy(true)
+              const auto = cloud.config?.auto
               try {
+                // First: a sync would bring back what is replaced.
+                if (mode === 'replace') {
+                  try {
+                    await cloud.setAuto(false)
+                  } catch {
+                    toast(t.cloud.notStored)
+                    return
+                  }
+                } else cloud.wait(UNDO_MS)
                 const done = await data.importBackup(file, parts, mode)
                 if (done) {
                   const took = summary(done.plan)
                   const changed = mode === 'replace' || took !== b.nothingNew
-                  toast(took, changed ? [{ label: t.forms.undo, onClick: done.undo }] : undefined)
+                  const undo = async () => {
+                    await done.undo()
+                    if (mode === 'replace' && auto) await cloud.setAuto(true)
+                  }
+                  toast(took, changed ? [{ label: t.forms.undo, onClick: undo }] : undefined)
                 }
                 onClose()
               } finally {

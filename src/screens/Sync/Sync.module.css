@@ -138,3 +138,24 @@
   color: var(--danger);
   font-weight: 600;
 }
+
+.note > * + * {
+  margin-top: var(--space-2);
+}
+
+.code {
+  overflow-x: auto;
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-size: var(--text-footnote);
+}
+
+.file {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.keyActions {
+  display: flex;
+}
