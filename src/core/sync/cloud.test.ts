@@ -21,6 +21,8 @@ const program = (id: string, name: string, updatedAt: string): Program => ({
   updatedAt,
 })
 
+const atOnce = async () => {}
+
 /** A storage in memory that holds one file and refuses to replace a version it was not given. */
 function memoryRemote() {
   let file: { bytes: Uint8Array; version: string } | undefined
@@ -58,6 +60,8 @@ async function device(ai?: AiSecrets) {
         },
       },
       state.base,
+      undefined,
+      atOnce,
     )
     state.base = baseOf(done.merged)
     return done
@@ -152,7 +156,30 @@ describe('a sync through the athlete’s own storage', () => {
         throw new CloudError('conflict')
       },
     }
-    await expect(checkConditions(never)).rejects.toMatchObject({ code: 'unsafe' })
+    await expect(checkConditions(never, atOnce)).rejects.toMatchObject({ code: 'unsafe' })
+  })
+
+  test('a storage that takes back a version only once it is a second old is waited for', async () => {
+    const { remote } = memoryRemote()
+    const key = newPairingKey()
+    let age = 0
+    const rest = async (ms: number) => {
+      age += ms
+    }
+    const young: Remote = {
+      read: remote.read,
+      write: async (bytes, version) => {
+        if (version !== undefined && age < 1000) throw new CloudError('conflict')
+        await remote.write(bytes, version)
+        age = 0
+      },
+    }
+    const store = memoryStore()
+    const side = { snapshot: async () => ({ backup: await exportBackup(store) }), apply: async () => {} }
+    await runCloudSync(young, key, side, undefined, undefined, rest)
+    await checkConditions(young, rest)
+    await store.put('exercises', ex('squat', 'Squat', T(1)))
+    expect(await runCloudSync(young, key, side, undefined, undefined, rest)).toMatchObject({ wrote: true })
   })
 
   test('a program changed on both sides keeps both versions; an older one seen before does not', async () => {

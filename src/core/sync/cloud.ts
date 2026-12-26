@@ -31,6 +31,13 @@ export const baseOf = (b: Backup): CloudBase => Object.fromEntries(b.programs.ma
 
 /** Another device can write between the reading and the writing: how many times to start again. */
 const ATTEMPTS = 5
+/**
+ * How long before starting again. More than a second: a web server such as Apache only vouches for the version of a file
+ * (a strong `ETag`) once it is a second old, and refuses to replace a younger one.
+ */
+const REST_MS = 1_200
+type Rest = (ms: number) => Promise<void>
+const sleep: Rest = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export async function runCloudSync(
   remote: Remote,
@@ -38,8 +45,10 @@ export async function runCloudSync(
   side: CloudSide,
   base: CloudBase | undefined,
   now: () => Date = () => new Date(),
+  rest: Rest = sleep,
 ): Promise<CloudOutcome> {
   for (let i = 0; i < ATTEMPTS; i++) {
+    if (i > 0) await rest(REST_MS)
     const file = await remote.read()
     // The device's data is read last: what is saved while the file comes is part of the merge.
     const theirs = file && (await openFile(key, file.bytes))
@@ -77,7 +86,7 @@ export async function runCloudSync(
  * version they gave. Asked once, when a storage is
  * set up, by writing the file's own bytes, so that a storage that does not refuse loses nothing.
  */
-export async function checkConditions(remote: Remote): Promise<void> {
+export async function checkConditions(remote: Remote, rest: Rest = sleep): Promise<void> {
   const accepts = (bytes: Uint8Array, version: string | undefined) =>
     remote.write(bytes, version).then(
       () => true,
@@ -93,6 +102,7 @@ export async function checkConditions(remote: Remote): Promise<void> {
     if (await accepts(file.bytes, '"another-version"')) throw new CloudError('unsafe')
     if (await accepts(file.bytes, undefined)) throw new CloudError('unsafe')
     if (await accepts(file.bytes, file.version)) return
+    await rest(REST_MS)
   }
 }
 
