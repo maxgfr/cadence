@@ -123,6 +123,21 @@ describe('demo', () => {
     expect(demoRemoval(changed).disciplines).toEqual([])
   })
 
+  test('removed, the exercises of the first demo go from beside a library, but for those it counts on', () => {
+    const track = ATHLETE.exercises.filter((e) => e.disciplineId === 'demo-track')
+    const disciplines = ATHLETE.disciplines.filter((d) => d.id === 'demo-track')
+    const library = (own: typeof track) =>
+      buildPreset({ sports: ['running'], library: { exercises: own, disciplines: [] }, exerciseLanguage: 'en' })
+    // The library came first: it has all of its own.
+    const after = demoRemoval(both(at('t0', library([])), { exercises: track, disciplines }))
+    expect(after.exercises.sort()).toEqual(track.map((e) => e.id).sort())
+    expect(after.disciplines).toEqual(['demo-track'])
+    // The library came second and was built on them: only those with no twin in it go (jumps are in the one of the gym).
+    const before = demoRemoval(both(at('t0', library(track)), { exercises: track, disciplines }))
+    expect(before.exercises.sort()).toEqual(['block-start', 'box-jump', 'broad-jump', 'depth-jump', 'sprint-30'])
+    expect(before.disciplines).toEqual([])
+  })
+
   test('removed, it leaves a program of the first demo changed since', () => {
     const old = { ...program('five-three-one'), id: 'demo-program-five-three-one', updatedAt: '2026-12-01T00:00:00Z' }
     expect(demoRemoval(both({ programs: [old] }, {})).programs).toEqual([])

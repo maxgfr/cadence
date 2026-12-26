@@ -3,7 +3,7 @@ import { addDays } from '../model/dates.ts'
 import type { Discipline, Exercise, ExerciseLanguage, Goal, Program, Session, SetLog } from '../model/schemas.ts'
 import { PRESET_EXERCISES, PRESET_SPORTS, type PresetSlug, type PresetSport } from '../presets/catalog.ts'
 import { buildPreset, isUntouchedDemo } from '../presets/presets.ts'
-import { DEMO_EXERCISE_IDS, DEMO_EXERCISES } from './catalog.ts'
+import { DEMO_EXERCISE_IDS, PRESET_TWINS } from './catalog.ts'
 
 /**
  * The demo is example data and nothing else: ten weeks of sessions nobody did and a goal per sport, to see the records
@@ -18,11 +18,8 @@ export const DEMO_USES = {
 } as const satisfies Record<PresetSport, readonly PresetSlug[]>
 
 const USED_IDS: ReadonlySet<string> = new Set(Object.values(DEMO_USES).flatMap((s) => s.map((x) => `preset-${x}`)))
-/** The sport of each exercise of the presets, and of the older demo. */
-const SPORT_OF: ReadonlyMap<string, PresetSport> = new Map([
-  ...PRESET_EXERCISES.map((e) => [`preset-${e.slug}`, e.sport] as const),
-  ...DEMO_EXERCISES.map((e) => [e.id, e.sport === 'track' ? 'running' : e.sport] as const),
-])
+/** The sport of each exercise of the presets. */
+const SPORT_OF: ReadonlyMap<string, PresetSport> = new Map(PRESET_EXERCISES.map((e) => [`preset-${e.slug}`, e.sport]))
 
 export interface DemoData {
   disciplines: Discipline[]
@@ -183,9 +180,17 @@ export function demoRemoval(data: DemoData): { [K in keyof DemoData]: string[] }
       e.id.startsWith('preset-') && !USED_IDS.has(e.id) ? (SPORT_OF.get(e.id) ?? []) : [],
     ),
   )
+  const ids = new Set(data.exercises.map((e) => e.id))
+  const twins: Readonly<Record<string, string>> = PRESET_TWINS
+  // An exercise of the older demo is part of such a library only when it stands in it for a preset.
+  const inLibrary = (id: string) => {
+    const preset = id.startsWith('preset-') ? id : `preset-${twins[id]}`
+    const sport = SPORT_OF.get(preset)
+    return sport !== undefined && libraries.has(sport) && (preset === id || !ids.has(preset))
+  }
   const exercises = data.exercises.filter((e) => {
-    const sport = DEMO_EXERCISE_IDS.has(e.id) || USED_IDS.has(e.id) ? SPORT_OF.get(e.id) : undefined
-    return sport === undefined || !brought(e) || libraries.has(sport) || usedExercises.has(e.id)
+    const fromDemo = DEMO_EXERCISE_IDS.has(e.id) || USED_IDS.has(e.id)
+    return !fromDemo || !brought(e) || inLibrary(e.id) || usedExercises.has(e.id)
   })
   const usedDisciplines = new Set<string | undefined>([
     ...exercises.map((e) => e.disciplineId),
