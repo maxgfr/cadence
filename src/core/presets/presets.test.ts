@@ -98,10 +98,15 @@ describe('presets', () => {
     const ppl = all({ sports: ['gym'] }).programs.find((p) => p.id === 'preset-program-gym-machines-ppl')
     const days = ppl?.weeks[0]?.days ?? []
     expect(days.map((d) => d.blocks.filter(isOptional).map((b) => [b.exerciseId, b.sets]))).toEqual([
-      [['preset-overhead-triceps-extension', 3]],
       [
-        ['preset-shrug', 3],
+        ['preset-overhead-triceps-extension', 3],
+        ['preset-ab-crunch-machine', 3],
+      ],
+      [
+        ['preset-lower-back-machine', 3],
+        ['preset-machine-high-row', 3],
         ['preset-hammer-curl', 3],
+        ['preset-ab-crunch-machine', 3],
       ],
       [['preset-ab-crunch-machine', 3]],
     ])
@@ -111,29 +116,35 @@ describe('presets', () => {
     expect(hammer?.rest).toBe(60)
   })
 
-  test('the Push Pull Legs has 23 required sets on Push and on Pull: the ab crunch on Push, two biceps curls on Pull', () => {
+  test('the Push Pull Legs Push day has 23 sets without the abs, the ab crunch only if there is time', () => {
     const ppl = all({ sports: ['gym'] }).programs.find((p) => p.id === 'preset-program-gym-machines-ppl')
-    const [push, pull] = ppl?.weeks[0]?.days ?? []
-    const sets = (d: typeof push) => d?.blocks.map((b) => [b.exerciseId, b.sets, b.optional ?? false])
-    expect(sets(push)).toEqual([
+    const push = ppl?.weeks[0]?.days[0]?.blocks ?? []
+    expect(push.map((b) => [b.exerciseId, b.sets, b.optional ?? false])).toEqual([
       ['preset-machine-chest-press', 4, false],
-      ['preset-incline-machine-press', 3, false],
+      ['preset-incline-machine-press', 4, false],
       ['preset-seated-dip-machine', 3, false],
-      ['preset-pec-deck', 3, false],
+      ['preset-pec-deck', 4, false],
       ['preset-machine-lateral-raise', 4, false],
-      ['preset-triceps-pushdown', 3, false],
-      ['preset-ab-crunch-machine', 3, false],
+      ['preset-triceps-pushdown', 4, false],
       ['preset-overhead-triceps-extension', 3, true],
+      ['preset-ab-crunch-machine', 3, true],
     ])
-    expect(sets(pull)).toEqual([
+  })
+
+  test('the Push Pull Legs Pull day has one biceps curl and the shrug, the lower back machine, the high row, the hammer curl and the ab crunch only if there is time', () => {
+    const ppl = all({ sports: ['gym'] }).programs.find((p) => p.id === 'preset-program-gym-machines-ppl')
+    const pull = ppl?.weeks[0]?.days[1]?.blocks ?? []
+    expect(pull.map((b) => [b.exerciseId, b.sets, b.optional ?? false])).toEqual([
       ['preset-lat-pulldown', 4, false],
       ['preset-machine-row', 4, false],
       ['preset-reverse-pec-deck', 4, false],
       ['preset-machine-lateral-raise', 4, false],
       ['preset-machine-biceps-curl', 4, false],
-      ['preset-cable-curl', 3, false],
-      ['preset-shrug', 3, true],
+      ['preset-shrug', 3, false],
+      ['preset-lower-back-machine', 3, true],
+      ['preset-machine-high-row', 3, true],
       ['preset-hammer-curl', 3, true],
+      ['preset-ab-crunch-machine', 3, true],
     ])
   })
 
@@ -144,7 +155,7 @@ describe('presets', () => {
       ['preset-leg-press', 4, false],
       ['preset-leg-extension', 4, false],
       ['preset-lying-leg-curl', 5, false],
-      ['preset-hip-adduction-machine', 3, false],
+      ['preset-hip-adduction-machine', 4, false],
       ['preset-hip-abduction-machine', 4, false],
       ['preset-standing-calf-raise', 5, false],
       ['preset-ab-crunch-machine', 3, true],
