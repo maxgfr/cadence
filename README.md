@@ -176,9 +176,7 @@ automatic syncing off on that device, or the file would bring it all back.
   encrypted at rest by `llm-connect` with pqbox (XChaCha20-Poly1305), so they are never written in clear text. The
   random key that seals them is kept in IndexedDB next to them, so a full copy of the site's storage, or script running
   in the page, can still decrypt them: the strict Content-Security-Policy is what guards against the latter.
-- Cadence has an address of its own, so no other site can read what it stores. Its old address, `maxgfr.github.io`, is
-  shared by every site the author publishes on GitHub Pages: [this page](https://cadence.maxgfr.fr/move.html) copies the
-  data left there. Export a backup now and then.
+- Cadence has an address of its own, so no other site can read what it stores. Export a backup now and then.
 
 ## Agent skill
 
