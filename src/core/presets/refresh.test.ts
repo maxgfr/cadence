@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { setDisplayLocale } from '../i18n/index.ts'
+import { messagesFor, setDisplayLocale } from '../i18n/index.ts'
+import { namePrograms } from '../library/names.ts'
 import { cloneWeek, locate, restartProgram } from '../model/program.ts'
 import type { Exercise, Program, Session } from '../model/schemas.ts'
 import { buildPreset, programsOf } from './presets.ts'
@@ -118,6 +119,16 @@ describe('preset programs follow the code', () => {
     // Under its own name, it is told apart; only restarted, it is still the preset.
     const same = refreshPresetPrograms({ programs: [{ ...edited, name: current.name }], sessions: [] }, gym().programs)
     expect(same.programs.map((p) => p.name)).toEqual([`${current.name} (copy)`, current.name])
+    const frenchName = messagesFor('fr').presets.programs['gym-machines-full-body'].name
+    const fullBody = must(gym().programs.find((p) => p.templateId === 'gym-machines-full-body'))
+    const cut = {
+      ...fullBody,
+      name: frenchName,
+      weeks: fullBody.weeks.map((w) => ({ ...cloneWeek(w), days: cloneWeek(w).days.slice(1) })),
+      updatedAt: '2026-01-20T00:00:00Z',
+    }
+    const inFrench = refreshPresetPrograms({ programs: [cut], sessions: [] }, gym().programs)
+    expect(inFrench.programs.map((p) => p.name)).toEqual([`${frenchName} (copy)`, fullBody.name])
     const restarted = {
       ...restartProgram(current, new Date('2026-01-20T00:00:00Z')),
       weeks: current.weeks.map(cloneWeek),
@@ -154,7 +165,13 @@ describe('preset programs follow the code', () => {
     })
   })
 
-  test('the program text follows the interface language, exercise names their own setting', () => {
+  test('names in another language alone are not written: each device shows its own', () => {
+    const french = namePrograms(gym().programs, 'fr').filter((p) => p.id === PPL)
+    expect(french[0]?.weeks[0]?.days[0]?.name).toBe('Poussée')
+    expect(refreshPresetPrograms({ programs: french, sessions: [] }, gym().programs).programs).toEqual([])
+  })
+
+  test('goals and notes follow the interface language, every name its own setting', () => {
     const stored = ppl()
     setDisplayLocale('fr')
     const { programs, exercises } = refreshPresets(
@@ -162,7 +179,9 @@ describe('preset programs follow the code', () => {
       'en',
     )
     expect(programs).toHaveLength(1)
-    expect(programs[0]?.weeks[0]?.days[0]?.name).not.toBe(stored.weeks[0]?.days[0]?.name)
+    expect(programs[0]?.goal).not.toBe(stored.goal)
+    expect(programs[0]?.name).toBe(stored.name)
+    expect(programs[0]?.weeks[0]?.days.map((d) => d.name)).toEqual(['Push', 'Pull', 'Legs'])
     expect(exercises).toEqual([])
   })
 })

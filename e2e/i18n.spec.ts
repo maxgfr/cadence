@@ -66,11 +66,12 @@ for (const locale of ['fr', 'de'] as const satisfies readonly Locale[]) {
         await check(page, path)
       }
 
-      // Logging: decimals with a comma, and exercise names in English until another language is chosen for them.
+      // Logging: decimals with a comma, and names in English until another language is chosen for them.
+      const { programs, plans } = messagesFor('en').presets
       await page.goto('./')
       await page
-        .getByRole('region', { name: t.presets.programs['beginner-full-body'].name })
-        .getByRole('button', { name: new RegExp(`^${t.presets.plans.days.fullBodyA}`) })
+        .getByRole('region', { name: programs['beginner-full-body'].name })
+        .getByRole('button', { name: new RegExp(`^${plans.days.fullBodyA}`) })
         .first()
         .click()
       const squat = messagesFor('en').presets.exercises['back-squat']
@@ -87,6 +88,9 @@ for (const locale of ['fr', 'de'] as const satisfies readonly Locale[]) {
       await page.goto('./#/exercises')
       await expect(page.getByText(t.presets.exercises['back-squat'], { exact: true })).toBeVisible()
       await expect(page.getByText(squat, { exact: true })).toHaveCount(0)
+      await page.goto('./#/programs')
+      await expect(page.getByText(t.presets.programs['beginner-full-body'].name, { exact: true }).first()).toBeVisible()
+      await expect(page.getByText(programs['beginner-full-body'].name, { exact: true })).toHaveCount(0)
     })
 
     test('the language can be changed in Settings, the system one included', async ({ page }) => {

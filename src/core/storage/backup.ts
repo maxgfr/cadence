@@ -1,5 +1,6 @@
 import { currentMessages } from '../i18n/index.ts'
 import { type ExerciseIndex, normalizeName } from '../library/exercises.ts'
+import { disciplineNames } from '../library/names.ts'
 import {
   BACKUP_VERSION,
   Backup,
@@ -266,13 +267,23 @@ function remapper(
   }
 }
 
-/** The file's ids named as one of the device's records under another id, mapped to the device's id. */
-function sameNames(mine: readonly { id: string; name: string }[], theirs: readonly { id: string; name: string }[]) {
+type Named = { id: string; name: string }
+
+/**
+ * The file's ids named as one of the device's records under another id, mapped to the device's id. `namesOf` gives
+ * every name a record goes by, its own first: it wins over another record's.
+ */
+function sameNames(mine: readonly Named[], theirs: readonly Named[], namesOf = (x: Named) => [x.name]) {
   const ids = new Set(mine.map((x) => x.id))
-  const byName = new Map(mine.map((x) => [normalizeName(x.name), x.id]))
+  const byName = new Map([
+    ...mine.flatMap((x) => namesOf(x).map((n) => [normalizeName(n), x.id] as const)),
+    ...mine.map((x) => [normalizeName(x.name), x.id] as const),
+  ])
   const out = new Map<string, string>()
   for (const x of theirs) {
-    const local = byName.get(normalizeName(x.name))
+    const local = namesOf(x)
+      .map((n) => byName.get(normalizeName(n)))
+      .find((id) => id !== undefined)
     if (local !== undefined && !ids.has(x.id)) out.set(x.id, local)
   }
   return out
@@ -297,7 +308,7 @@ export function applyImport(
   const chosen = BACKUP_PARTS.filter((p) => parts.includes(p) && held.includes(p))
   const collections = new Set(chosen.flatMap((p) => PART_COLLECTIONS[p]))
   const ex = sameNames(current.exercises, file.exercises)
-  const di = sameNames(current.disciplines, file.disciplines)
+  const di = sameNames(current.disciplines, file.disciplines, disciplineNames)
   const remap = remapper(ex, di)
   const tombs = new Map(current.deleted.map((d) => [`${d.collection}:${d.id}`, d.deletedAt]))
   // Records whose references moved: dated now when written.

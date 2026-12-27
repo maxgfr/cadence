@@ -7,7 +7,7 @@ test('presets add real libraries, named in English even in French, and a block c
   await page.getByRole('button', { name: 'Start empty' }).click()
 
   await page.goto('./#/settings')
-  await expect(page.getByLabel('Exercise and machine names')).toHaveValue('en')
+  await expect(page.getByLabel('Names of exercises, sessions and programs')).toHaveValue('en')
   await page.getByRole('region', { name: 'Language' }).getByLabel('Language').selectOption('fr')
 
   await page.goto('./#/settings/presets')
@@ -19,6 +19,13 @@ test('presets add real libraries, named in English even in French, and a block c
   await page.goto('./#/exercises')
   await expect(page.getByRole('button', { name: /^Leg press/ })).toBeVisible()
   await expect(page.getByRole('button', { name: /^Presse à cuisses/ })).toHaveCount(0)
+
+  // The sessions and programs too.
+  await page.goto('./#/programs')
+  await expect(page.getByRole('link', { name: /^Beginner full body/ })).toBeVisible()
+  await page.getByRole('link', { name: /^Push Pull Legs/ }).click()
+  await expect(page.getByText('Push', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('Poussée', { exact: true })).toHaveCount(0)
 
   await page.goto('./#/programs')
   await page.getByRole('link', { name: /^Upper Lower/ }).click()

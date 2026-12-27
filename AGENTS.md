@@ -41,9 +41,10 @@ test is fixed in the code. A release step rejected by GitHub with no change on o
   older demo brought, still stored by some: never drop it, and list an exercise in both in `PRESET_TWINS`.
 - Presets (`src/core/presets`) are real exercise libraries and programs the athlete picks, whole sports or one by one
   (`PresetChoice`): stable `preset-*` ids, written through `app/data.tsx`, and an exercise or discipline they already have
-  (under any language's name) is reused, not duplicated. New exercise and machine names follow
-  `settings.exerciseLanguage` (English by default), for presets and AI alike; a preset's other text follows the interface.
-  Preset and demo exercises are shown in that language whatever they were added in (`core/library/names.ts`, applied in
+  (under any language's name) is reused, not duplicated. New names (exercises, machines, sessions, programs,
+  disciplines) follow `settings.exerciseLanguage` (English by default, even in French: owner's choice), for presets and AI
+  alike; a preset's other text (goals, weeks, notes) follows the interface.
+  What came from a preset or the demo is shown in that language whatever it was added in (`core/library/names.ts`, applied in
   `app/data.tsx`; what is stored is not rewritten), unless the athlete renamed them.
   Preset programs follow the code: built with stable ids (week, day and block by position), rebuilt on load
   (`core/presets/refresh.ts`, idempotent, never re-adding one deleted), read-only in the interface and changed only

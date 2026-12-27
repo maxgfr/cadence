@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useData } from '../app/data.tsx'
 import { useT } from '../app/i18n.tsx'
+import { messagesFor } from '../core/i18n/index.ts'
 import { PRESET_COLORS, PRESET_EXERCISES, PRESET_SPORTS, type PresetSport } from '../core/presets/catalog.ts'
 import {
   PRESET_PROGRAMS,
@@ -25,6 +26,7 @@ const LAYOUTS: ReadonlyMap<PresetId, { plan: boolean; weeks: number; days: numbe
       p,
       () => ({ id: '', exerciseId: '', sets: 1 }),
       () => ({ id: '', name: '', blocks: [] }),
+      'en',
     )
     return [p.id, { plan: 'plan' in p, weeks: weeks.length, days: weeks[0]?.days.length ?? 0 }]
   }),
@@ -38,7 +40,8 @@ const toggled = <T,>(all: readonly T[], x: T, on: boolean): T[] => (on ? [...all
  */
 export function PresetPicker({ choice, onChoice }: { choice: PresetChoice; onChoice: (c: PresetChoice) => void }) {
   const t = useT()
-  const { exercises, programs } = useData()
+  const { exercises, programs, settings } = useData()
+  const names = messagesFor(settings.exerciseLanguage).presets.programs
   const had = useMemo(() => presetsHad({ exercises, programs }), [exercises, programs])
   return (
     <fieldset className={styles.group}>
@@ -86,7 +89,7 @@ export function PresetPicker({ choice, onChoice }: { choice: PresetChoice; onCho
                   return (
                     <Part
                       key={id}
-                      title={t.presets.programs[id].name}
+                      title={names[id].name}
                       body={
                         layout?.plan
                           ? t.presets.weeks(layout.weeks, layout.days)

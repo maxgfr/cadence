@@ -2,7 +2,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import { buildDemo, demoRemoval } from '../core/demo/demo.ts'
 import { setDisplayLocale } from '../core/i18n/index.ts'
 import { type ExerciseIndex, indexExercises, sortedExercises } from '../core/library/exercises.ts'
-import { nameExercises } from '../core/library/names.ts'
+import { nameDisciplines, nameExercises, namePrograms, nameSessions } from '../core/library/names.ts'
 import { presetSlugOf } from '../core/library/search.ts'
 import { todayIso } from '../core/model/dates.ts'
 import {
@@ -624,13 +624,18 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
 
   const value = useMemo<Data | null>(() => {
     if (!state) return null
-    const exercises = sortedExercises(nameExercises(state.exercises, state.settings.exerciseLanguage))
+    const { exerciseLanguage } = state.settings
+    const exercises = sortedExercises(nameExercises(state.exercises, exerciseLanguage))
+    const disciplines = nameDisciplines(state.disciplines, exerciseLanguage)
     return {
       ...state,
+      disciplines,
+      programs: namePrograms(state.programs, exerciseLanguage),
+      sessions: nameSessions(state.sessions, state.programs, exerciseLanguage),
       saveFailures,
       exercises,
       index: indexExercises(exercises),
-      disciplineIndex: new Map(state.disciplines.map((d) => [d.id, d])),
+      disciplineIndex: new Map(disciplines.map((d) => [d.id, d])),
       today,
       ...actions,
       updateSettings,

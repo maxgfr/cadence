@@ -1,7 +1,8 @@
 import type { ModelMessage } from 'ai'
 import { z } from 'zod'
 import { currentMessages, displayLocale } from '../i18n/index.ts'
-import { type ExerciseIndex, findExercise, normalizeName } from '../library/exercises.ts'
+import { type ExerciseIndex, findExercise } from '../library/exercises.ts'
+import { findDiscipline } from '../library/names.ts'
 import { newId } from '../model/ids.ts'
 import type { UnitPrefs } from '../model/program.ts'
 import {
@@ -275,9 +276,7 @@ function restOf(a: z.infer<typeof AiRest>, c: CoachContext): CoachProposal | und
   const exercise = a.exercise.trim() ? findExercise(c.library.exercises, a.exercise.trim()) : undefined
   if (exercise) return { id, kind: 'rest', target: { exercise }, seconds }
   const name = a.discipline.trim()
-  const discipline = name
-    ? c.library.disciplines.find((d) => normalizeName(d.name) === normalizeName(name) || d.id === name)
-    : undefined
+  const discipline = name ? findDiscipline(c.library.disciplines, name) : undefined
   return discipline ? { id, kind: 'rest', target: { discipline }, seconds } : undefined
 }
 

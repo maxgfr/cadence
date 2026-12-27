@@ -6,6 +6,7 @@ import { useData } from '../app/data.tsx'
 import { useT } from '../app/i18n.tsx'
 import { useToast } from '../app/toast.tsx'
 import { normalizeName, usualMetric } from '../core/library/exercises.ts'
+import { findDiscipline } from '../core/library/names.ts'
 import { newId } from '../core/model/ids.ts'
 import {
   type Discipline,
@@ -129,7 +130,7 @@ export function ExerciseForm({
             setNewError(t.forms.exercise.newDisciplineRequired)
             return
           }
-          const existing = disciplines.find((x) => normalizeName(x.name) === normalizeName(dn))
+          const existing = findDiscipline(disciplines, dn)
           if (existing) did = existing.id
           else {
             created = { id: newId(), name: dn.slice(0, 40), color: newColor }

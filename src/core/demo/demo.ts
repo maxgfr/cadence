@@ -1,4 +1,4 @@
-import { currentMessages } from '../i18n/index.ts'
+import { messagesFor } from '../i18n/index.ts'
 import { addDays } from '../model/dates.ts'
 import type { Discipline, Exercise, ExerciseLanguage, Goal, Program, Session, SetLog } from '../model/schemas.ts'
 import { PRESET_EXERCISES, PRESET_SPORTS, type PresetSlug, type PresetSport } from '../presets/catalog.ts'
@@ -50,7 +50,7 @@ const wobble = (n: number) => Math.sin(n * 12.9898) * 0.5
 
 /**
  * The example sessions and goals of these sports, with the few preset exercises (and their sports) they need that the
- * library lacks. Titles are written in the displayed language.
+ * library lacks. Titles are written in the athlete's language for names.
  */
 export function buildDemo({ sports, today, library, exerciseLanguage, now = new Date() }: DemoOptions): DemoData {
   const only = PRESET_SPORTS.filter((s) => sports.includes(s)).flatMap((s): readonly PresetSlug[] => DEMO_USES[s])
@@ -64,7 +64,7 @@ export function buildDemo({ sports, today, library, exerciseLanguage, now = new 
     return [own, disciplineIds[sport]].find((d) => d !== undefined && disciplineAt.has(d))
   }
   const data: DemoData = { disciplines, exercises, programs: [], sessions: [], goals: [] }
-  const { days } = currentMessages().presets.plans
+  const { days } = messagesFor(exerciseLanguage).presets.plans
   const done = (p: Omit<SetLog, 'done'>): SetLog => ({ ...p, done: true })
   const sets = (n: number, make: (i: number) => Omit<SetLog, 'done'>) =>
     Array.from({ length: n }, (_, i) => done(make(i + 1)))

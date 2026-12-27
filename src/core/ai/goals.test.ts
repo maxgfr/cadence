@@ -75,6 +75,15 @@ describe('goals from a model', () => {
     ])
   })
 
+  test('a discipline that comes with the app is known by its name in any language', () => {
+    const french = {
+      ...ATHLETE,
+      disciplines: ATHLETE.disciplines.map((d) => (d.id === GYM ? { ...d, name: 'Musculation' } : d)),
+    }
+    const out = goalsFromAi({ goals: [goal({ kind: 'frequency', discipline: 'Gym', target: 4 })] }, french, [], TODAY)
+    expect(out[0]?.goal.disciplineId).toBe(GYM)
+  })
+
   test('generation sends the history and returns proposals, nothing stored', async () => {
     const model = new MockLanguageModelV4({
       doGenerate: {

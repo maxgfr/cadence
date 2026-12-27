@@ -21,7 +21,7 @@ import {
 } from './plans.ts'
 
 export type PresetId = keyof Messages['presets']['programs']
-type Build = (b: AddBlock, d: (name: string, blocks: Block[]) => Day) => Day[]
+type Build = (b: AddBlock, d: (name: string, blocks: Block[]) => Day, names: ExerciseLanguage) => Day[]
 
 interface PresetSessions {
   id: PresetId
@@ -61,8 +61,9 @@ export const PRESET_PROGRAMS: readonly PresetProgram[] = [
   {
     id: 'gym-machines-ppl',
     sport: 'gym',
-    build: (b, d) => {
-      const { days, notes } = currentMessages().presets
+    build: (b, d, names) => {
+      const { days } = messagesFor(names).presets
+      const { notes } = currentMessages().presets
       return [
         d(days.push, [
           b('machine-chest-press', 4, range(6, 10, 8, 150, notes.rampUp)),
@@ -101,8 +102,9 @@ export const PRESET_PROGRAMS: readonly PresetProgram[] = [
   {
     id: 'gym-machines-full-body',
     sport: 'gym',
-    build: (b, d) => {
-      const { days, notes } = currentMessages().presets
+    build: (b, d, names) => {
+      const { days } = messagesFor(names).presets
+      const { notes } = currentMessages().presets
       return [
         d(days.fullBodyA, [
           b('leg-press', 3, range(8, 12, 8, 180, notes.rampUp)),
@@ -139,8 +141,9 @@ export const PRESET_PROGRAMS: readonly PresetProgram[] = [
   {
     id: 'gym-machines-upper-lower',
     sport: 'gym',
-    build: (b, d) => {
-      const { days, notes } = currentMessages().presets
+    build: (b, d, names) => {
+      const { days } = messagesFor(names).presets
+      const { notes } = currentMessages().presets
       const topSetThenBackOff = [
         [6, 8],
         [8, 8],
@@ -188,8 +191,9 @@ export const PRESET_PROGRAMS: readonly PresetProgram[] = [
   {
     id: 'gym-machines-full-body-2x',
     sport: 'gym',
-    build: (b, d) => {
-      const { days, notes } = currentMessages().presets
+    build: (b, d, names) => {
+      const { days } = messagesFor(names).presets
+      const { notes } = currentMessages().presets
       return [
         d(days.fullBodyA, [
           b('leg-press', 3, range(8, 12, 8, 180, notes.rampUp)),
@@ -217,8 +221,9 @@ export const PRESET_PROGRAMS: readonly PresetProgram[] = [
   {
     id: 'swim-endurance',
     sport: 'swim',
-    build: (b, d) => {
-      const { days, notes } = currentMessages().presets
+    build: (b, d, names) => {
+      const { days } = messagesFor(names).presets
+      const { notes } = currentMessages().presets
       return [
         d(days.technique, [
           b('swim-freestyle', 1, { distance: 300, notes: notes.warmUp }),
@@ -246,8 +251,9 @@ export const PRESET_PROGRAMS: readonly PresetProgram[] = [
   {
     id: 'running-10k',
     sport: 'running',
-    build: (b, d) => {
-      const { days, notes } = currentMessages().presets
+    build: (b, d, names) => {
+      const { days } = messagesFor(names).presets
+      const { notes } = currentMessages().presets
       return [
         d(days.easy, [
           b('run-easy', 1, { distance: 6000, notes: notes.conversational }),
@@ -270,13 +276,14 @@ export const PRESET_PROGRAMS: readonly PresetProgram[] = [
   { id: 'sprinter-100', sport: 'running', plan: sprinter100 },
 ]
 
-/** The weeks of a preset program: the one of a set of sessions has no name. */
+/** The weeks of a preset program, its sessions named in `names`: the week of a set of sessions has no name. */
 export function presetWeeks(
   p: PresetProgram,
   b: AddBlock,
   d: (name: string, sport: PresetSport, blocks: Block[]) => Day,
+  names: ExerciseLanguage,
 ): { name?: string; days: Day[] }[] {
-  return 'plan' in p ? p.plan(b, d) : [{ days: p.build(b, (name, blocks) => d(name, p.sport, blocks)) }]
+  return 'plan' in p ? p.plan(b, d, names) : [{ days: p.build(b, (name, blocks) => d(name, p.sport, blocks), names) }]
 }
 
 /** The id of a preset program once added: what stays the same when its definition changes in the code. */
@@ -384,6 +391,7 @@ export function buildPreset({
         usedSports.add(sport)
         return { id: '', name, disciplineId: disciplineOf[sport], blocks }
       },
+      exerciseLanguage,
     )
     // Ids follow the position in the program, so building it again (from newer code) gives the same ids and a
     // stored copy can be refreshed in place.
@@ -398,7 +406,8 @@ export function buildPreset({
         }),
       }
     })
-    const { name, goal } = currentMessages().presets.programs[p.id]
+    const { name } = messagesFor(exerciseLanguage).presets.programs[p.id]
+    const { goal } = currentMessages().presets.programs[p.id]
     return {
       id,
       name,
@@ -414,7 +423,7 @@ export function buildPreset({
   return {
     disciplines: PRESET_SPORTS.filter((s) => usedSports.has(s) && !mine[s]).map((s) => ({
       id: disciplineOf[s],
-      name: currentMessages().presets.disciplines[s],
+      name: messagesFor(exerciseLanguage).presets.disciplines[s],
       color: PRESET_COLORS[s],
     })),
     // In the order of the catalog, whatever asked for them.

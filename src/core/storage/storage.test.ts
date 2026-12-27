@@ -457,6 +457,14 @@ describe('a backup of some parts', () => {
     expect(plan.puts.disciplines).toEqual([])
   })
 
+  test("a discipline that comes with the app is the device's in another language", async () => {
+    const base = await exportBackup(await device(), NOW)
+    const here: Backup = { ...base, disciplines: [{ id: 'preset-running', name: 'Course à pied', color: 'red' }] }
+    const file: Backup = { ...here, disciplines: [{ id: 'other-run', name: 'Running', color: 'red' }] }
+    const { data } = applyImport(here, file, BACKUP_PARTS, 'add', NOW)
+    expect(data.disciplines.map((d) => d.id)).toEqual(['preset-running'])
+  })
+
   test('replaced: only the chosen collections change, and exercises still used stay', async () => {
     const here = await exportBackup(await device(), NOW)
     const file: Backup = {

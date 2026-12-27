@@ -168,10 +168,10 @@ describe('sets that differ', () => {
 })
 
 describe('what a model is told', () => {
-  test('exercises are named in English by default, whatever the interface', () => {
+  test('exercises, sessions and programs are named in English by default, whatever the interface', () => {
     const rule = languageRule('fr')
-    expect(rule).toContain('goal, note and session name in French')
-    expect(rule).toContain('exercise and machine in English')
+    expect(rule).toContain('goal and note in French')
+    expect(rule).toContain('program, session, exercise and machine in English')
   })
 
   test('the chosen language names them', () => {

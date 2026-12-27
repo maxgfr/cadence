@@ -1,10 +1,10 @@
-import { currentMessages } from '../i18n/index.ts'
-import type { Block, Day } from '../model/schemas.ts'
+import { currentMessages, messagesFor } from '../i18n/index.ts'
+import type { Block, Day, ExerciseLanguage } from '../model/schemas.ts'
 import type { PresetSlug, PresetSport } from './catalog.ts'
 
 /**
- * The preset programs that progress week by week to an end. Names and notes are written in the displayed language when
- * a program is built.
+ * The preset programs that progress week by week to an end. Sessions are named in the athlete's language for names,
+ * weeks and notes written in the displayed one, when a program is built.
  */
 
 export type BlockSpec = Omit<Block, 'id' | 'exerciseId' | 'sets'>
@@ -14,15 +14,20 @@ export interface PlanWeek {
   days: Day[]
 }
 /** `d` writes a day of a sport: a runner's plan has its gym days. */
-export type Plan = (b: AddBlock, d: (name: string, sport: PresetSport, blocks: Block[]) => Day) => PlanWeek[]
+export type Plan = (
+  b: AddBlock,
+  d: (name: string, sport: PresetSport, blocks: Block[]) => Day,
+  names: ExerciseLanguage,
+) => PlanWeek[]
 
 const week = (name: string, days: Day[]): PlanWeek => ({ name, days })
 const pct = (value: number) => ({ kind: 'pct1rm' as const, value })
 const rpe = (value: number) => ({ kind: 'rpe' as const, value })
 const pctmax = (value: number) => ({ kind: 'pctmax' as const, value })
 
-export const beginnerFullBody: Plan = (b, d) => {
-  const { weeks, days } = currentMessages().presets.plans
+export const beginnerFullBody: Plan = (b, d, names) => {
+  const { days } = messagesFor(names).presets.plans
+  const { weeks } = currentMessages().presets.plans
   const effort = [7, 7.5, 8, 8.5]
   return effort.map((e, i) =>
     week(weeks.week(i + 1), [
@@ -49,8 +54,9 @@ export const beginnerFullBody: Plan = (b, d) => {
 }
 
 /** 5/3/1-style waves on a training max (90% of the 1RM); week 4 deloads. */
-export const fiveThreeOne: Plan = (b, d) => {
-  const { weeks, days, notes } = currentMessages().presets.plans
+export const fiveThreeOne: Plan = (b, d, names) => {
+  const { days } = messagesFor(names).presets.plans
+  const { weeks, notes } = currentMessages().presets.plans
   const waves: { name: string; deload?: boolean; sets: [number, number][] }[] = [
     {
       name: weeks.fives,
@@ -121,8 +127,9 @@ export const fiveThreeOne: Plan = (b, d) => {
   )
 }
 
-export const sprinter100: Plan = (b, d) => {
-  const { weeks, days, notes } = currentMessages().presets.plans
+export const sprinter100: Plan = (b, d, names) => {
+  const { days } = messagesFor(names).presets.plans
+  const { weeks, notes } = currentMessages().presets.plans
   // Volume rises for three weeks, then drops for a test week.
   const v = [1, 1.25, 1.5, 0.75]
   return v.map((k, i) => {
@@ -160,8 +167,9 @@ export const sprinter100: Plan = (b, d) => {
   })
 }
 
-export const swim1500: Plan = (b, d) => {
-  const { weeks, days, notes } = currentMessages().presets.plans
+export const swim1500: Plan = (b, d, names) => {
+  const { days } = messagesFor(names).presets.plans
+  const { weeks, notes } = currentMessages().presets.plans
   const reps = [8, 10, 12, 6]
   return reps.map((r, i) => {
     const test = i === 3

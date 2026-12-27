@@ -47,6 +47,7 @@ function programWeeks(p: PresetProgram): { names?: Names; days: SkillDay[] }[] {
             sports.set(name, sport)
             return { id: '', name, blocks }
           },
+          l,
         ),
       )
     }

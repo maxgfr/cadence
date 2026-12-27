@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { useData } from '../app/data.tsx'
 import { useT } from '../app/i18n.tsx'
 import { useToast } from '../app/toast.tsx'
-import { normalizeName } from '../core/library/exercises.ts'
+import { findDiscipline } from '../core/library/names.ts'
 import { newId } from '../core/model/ids.ts'
 import { DISCIPLINE_COLORS, type Discipline, type DisciplineColor } from '../core/model/schemas.ts'
 import { Button } from './components/Button.tsx'
@@ -69,7 +69,12 @@ export function DisciplineForm({
           setError(t.forms.discipline.nameRequired)
           return
         }
-        if (data.disciplines.some((d) => d.id !== discipline?.id && normalizeName(d.name) === normalizeName(n))) {
+        if (
+          findDiscipline(
+            data.disciplines.filter((d) => d.id !== discipline?.id),
+            n,
+          )
+        ) {
           setError(t.forms.discipline.nameTaken)
           return
         }

@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { findExercise, normalizeName } from '../library/exercises.ts'
+import { findExercise } from '../library/exercises.ts'
+import { findDiscipline } from '../library/names.ts'
 import { addDays } from '../model/dates.ts'
 import { newId } from '../model/ids.ts'
 import { GOAL_KINDS, type Goal } from '../model/schemas.ts'
@@ -82,9 +83,7 @@ export function goalsFromAi(
       if (kind === 'reps') goal.target = Math.round(a.target)
     } else {
       const name = a.discipline?.trim()
-      const d = name
-        ? library.disciplines.find((x) => normalizeName(x.name) === normalizeName(name) || x.id === name)
-        : undefined
+      const d = name ? findDiscipline(library.disciplines, name) : undefined
       if (d) goal.disciplineId = d.id
       if (a.kind === 'frequency') {
         if (!sane(a.target, 1, 14)) continue

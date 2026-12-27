@@ -1,4 +1,5 @@
 import { currentMessages, LOCALES, messagesFor } from '../i18n/index.ts'
+import { namePrograms } from '../library/names.ts'
 import { cloneWeek } from '../model/program.ts'
 import type { Discipline, Exercise, ExerciseLanguage, Program, Session } from '../model/schemas.ts'
 import { buildPreset, PRESET_PROGRAMS, presetProgramId } from './presets.ts'
@@ -28,15 +29,19 @@ function same(a: unknown, b: unknown): boolean {
 const shapeOf = (p: Program) =>
   p.weeks.map((w) => w.days.map((d) => d.blocks.map(({ id: _id, notes: _notes, ...block }) => block)))
 
+/** Whether this is the preset's name, in any language. */
+function isPresetName(name: string, templateId: string | undefined): boolean {
+  const preset = PRESET_PROGRAMS.find((x) => x.id === templateId)
+  return preset !== undefined && LOCALES.some((l) => messagesFor(l).presets.programs[preset.id].name === name)
+}
+
 /**
  * Whether the athlete changed this copy of a preset. Any save dates it; restarting it was one too, so a program with
  * restarts must also plan something else or have another name.
  */
 function changedInPlace(p: Program, fresh: Program): boolean {
   if (p.updatedAt === p.createdAt) return false
-  const preset = PRESET_PROGRAMS.find((x) => x.id === fresh.templateId)
-  const named = preset && LOCALES.some((l) => messagesFor(l).presets.programs[preset.id].name === p.name)
-  return !p.resets || !named || !same(shapeOf(p), shapeOf(fresh))
+  return !p.resets || !isPresetName(p.name, fresh.templateId) || !same(shapeOf(p), shapeOf(fresh))
 }
 
 export interface PresetRefresh {
@@ -75,7 +80,9 @@ export function refreshPresetPrograms(
     if (before && changedInPlace(p, f)) {
       const { templateId: _template, ...rest } = p
       const id = `${p.id}-own`
-      const name = p.name === f.name ? currentMessages().programs.editor.copyOf(p.name).slice(0, 80) : p.name
+      const name = isPresetName(p.name, f.templateId)
+        ? currentMessages().programs.editor.copyOf(p.name).slice(0, 80)
+        : p.name
       own.set(p.id, id)
       programs.push(
         { ...rest, id, name, source: 'manual' },
@@ -89,7 +96,9 @@ export function refreshPresetPrograms(
       createdAt: p.createdAt,
       updatedAt: p.updatedAt,
     }
-    if (same(next, p)) continue
+    // Names are shown in the athlete's language whatever is stored (`library/names.ts`): not written for that alone, or
+    // two devices on different languages would each write their own after every sync.
+    if (same(namePrograms([next], 'en')[0], namePrograms([p], 'en')[0])) continue
     programs.push(next)
 
     const days = new Map<string, string>()
@@ -139,8 +148,8 @@ export interface PresetLibraryRefresh extends PresetRefresh {
 
 /**
  * Rebuilds the stored preset programs from the code: what to write so the athlete's copies match it. Writing the
- * result and calling this again returns nothing to write. Text other than exercise names follows the interface
- * language at the time of the call.
+ * result and calling this again returns nothing to write. Names are in `exerciseLanguage`; goals,
+ * weeks and notes follow the interface language at the time of the call.
  */
 export function refreshPresets(
   stored: {

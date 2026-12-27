@@ -1,7 +1,8 @@
 import { languageName } from 'llm-connect'
 import { z } from 'zod'
 import { displayLocale, type Locale } from '../i18n/locale.ts'
-import { type ExerciseIndex, findExercise, normalizeName } from '../library/exercises.ts'
+import { type ExerciseIndex, findExercise } from '../library/exercises.ts'
+import { findDiscipline } from '../library/names.ts'
 import { addDays, daysBetween, startOfWeek } from '../model/dates.ts'
 import { newId } from '../model/ids.ts'
 import { describeBlock, nextDay, programsUnderWay } from '../model/program.ts'
@@ -130,9 +131,8 @@ export function disciplineResolver(disciplines: readonly Discipline[]): {
     resolve(name) {
       const n = name?.trim()
       if (!n) return undefined
-      const key = normalizeName(n)
       const all = [...disciplines, ...added]
-      const known = all.find((d) => normalizeName(d.name) === key || d.id === n)
+      const known = findDiscipline(all, n)
       if (known) return known.id
       const taken = new Set(all.map((d) => d.color))
       const d: Discipline = {
@@ -323,11 +323,11 @@ export function draftWeekFromAi(
 // ——— Prompts ———
 
 /**
- * What the model writes goes straight into the athlete's app: names, goals and notes in the language they read it
- * in (the prompts themselves stay in English, which every model follows best).
+ * What the model writes goes straight into the athlete's app: goals and notes in the language they read it in, names
+ * in the one they chose for names (the prompts themselves stay in English, which every model follows best).
  */
 export function languageRule(locale: Locale = displayLocale(), exerciseNames: Locale = 'en'): string {
-  return `Write every goal, note and session name in ${languageName(locale)}, as athletes who speak it write them. Name every exercise and machine in ${languageName(exerciseNames)}, as athletes who speak it name them, whatever language the athlete writes in.`
+  return `Write every goal and note in ${languageName(locale)}, as athletes who speak it write them. Name every program, session, exercise and machine in ${languageName(exerciseNames)}, as athletes who speak it name them, whatever language the athlete writes in.`
 }
 
 /** The language rule of a prompt about this athlete's library. */
